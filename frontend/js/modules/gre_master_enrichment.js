@@ -19,46 +19,68 @@
   }
 
     // 2. Enriched Tab 2: GRE Data Interpretation & End-to-End Connected 30-Min AWA Lab
-  const GRE_AWA_PROMPTS = [
-    {
-      id: "AWA-01",
-      domain: "Higher Education & Curriculum",
-      prompt: "Universities should require every student to take a variety of courses outside the student's field of study because acquiring knowledge of various academic disciplines is the best way to become truly educated.",
-      task: "Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take."
-    },
-    {
-      id: "AWA-02",
-      domain: "Science, Technology & Public Policy",
-      prompt: "Governments should place far fewer restrictions on scientific research and development; the potential benefits of unrestricted inquiry outweigh the foreseeable risks.",
-      task: "Write a response in which you discuss the extent to which you agree or disagree with the claim. In developing and supporting your position, be sure to address the most compelling reasons and/or examples that could be used to challenge your position."
-    },
-    {
-      id: "AWA-03",
-      domain: "Leadership & Institutional Accountability",
-      prompt: "The most effective leaders are those who maintain an unwavering commitment to their core principles, even when changing circumstances seem to call for compromise.",
-      task: "Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take."
-    },
-    {
-      id: "AWA-04",
-      domain: "Economics & Automation",
-      prompt: "As automation and artificial intelligence displace routine labor, societies should prioritize universal retraining programs over direct financial subsidies to displaced workers.",
-      task: "Write a response in which you discuss which policy approach is more effective and under what circumstances the alternative might be warranted."
-    },
-    {
-      id: "AWA-05",
-      domain: "Urban Planning & Sustainability",
-      prompt: "To solve urban congestion and environmental degradation, municipal governments should invest primarily in public transit infrastructure rather than incentivizing private electric vehicles.",
-      task: "Write a response in which you discuss the extent to which you agree or disagree with the recommendation and explain your reasoning."
-    },
-    {
-      id: "AWA-06",
-      domain: "Media, Transparency & Governance",
-      prompt: "Complete transparency in governmental decision-making is essential to democracy, even if public scrutiny slows urgent policy action.",
-      task: "Write a response in which you discuss the extent to which you agree or disagree with the statement and consider counterexamples."
-    }
+    const GRE_AWA_PROMPTS = [
+    { id: "AWA-01", domain: "Higher Education & Curriculum", prompt: "Universities should require every student to take a variety of courses outside the student's field of study because acquiring knowledge of various academic disciplines is the best way to become truly educated.", task: "Discuss the extent to which you agree or disagree with the statement and explain your reasoning." },
+    { id: "AWA-02", domain: "Science, Technology & Policy", prompt: "Governments should place far fewer restrictions on scientific research and development; the potential benefits of unrestricted inquiry outweigh the foreseeable risks.", task: "Discuss the extent to which you agree or disagree, addressing compelling counterarguments." },
+    { id: "AWA-03", domain: "Leadership & Accountability", prompt: "The most effective leaders are those who maintain an unwavering commitment to their core principles, even when changing circumstances seem to call for compromise.", task: "Discuss the extent to which you agree or disagree with the statement and explain your reasoning." },
+    { id: "AWA-04", domain: "Economics & Automation", prompt: "As automation and artificial intelligence displace routine labor, societies should prioritize universal retraining programs over direct financial subsidies to displaced workers.", task: "Discuss which policy approach is more effective and under what circumstances the alternative might be warranted." },
+    { id: "AWA-05", domain: "Urban Planning & Transit", prompt: "To solve urban congestion and environmental degradation, municipal governments should invest primarily in public transit infrastructure rather than incentivizing private electric vehicles.", task: "Discuss the extent to which you agree or disagree with the recommendation and explain your reasoning." },
+    { id: "AWA-06", domain: "Media & Democratic Transparency", prompt: "Complete transparency in governmental decision-making is essential to democracy, even if public scrutiny slows urgent policy action.", task: "Discuss the extent to which you agree or disagree with the statement and consider counterexamples." },
+    { id: "AWA-07", domain: "Technology & Human Cognition", prompt: "As people rely more and more on technology to solve problems, the ability of humans to think for themselves will surely deteriorate.", task: "Discuss the extent to which you agree or disagree with the claim and explain your reasoning." },
+    { id: "AWA-08", domain: "Pedagogy & Incentives", prompt: "The best way to teach—whether as an educator, employer, or parent—is to praise positive actions and ignore negative ones.", task: "Discuss the extent to which you agree or disagree with the statement and explain your reasoning." },
+    { id: "AWA-09", domain: "National Curriculum Standards", prompt: "A nation should require all of its students to study the same national curriculum until they enter college rather than allow schools in different regions to determine their own curricula.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-10", domain: "Innovation & Expertise", prompt: "In any field of inquiry, the beginner is more likely than the expert to make important contributions because the beginner is not constrained by conventional assumptions.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-11", domain: "Corporate Regulation & Climate", prompt: "To protect the environment, governments should focus primarily on regulating large corporations rather than attempting to change the consumption habits of individual citizens.", task: "Discuss the extent to which you agree or disagree with the policy claim." },
+    { id: "AWA-12", domain: "History & Institutional Memory", prompt: "Claiming that the study of history has no practical value, some people argue that societies should focus exclusively on preparing for the future rather than preserving traditions.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-13", domain: "Law & Civil Disobedience", prompt: "In a free society, laws must be subject to change; if a law is perceived to be unjust, citizens have a moral obligation to disobey it openly.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-14", domain: "Workforce & Collaborative Skills", prompt: "Employers should prioritize hiring candidates who demonstrate strong interpersonal and collaborative skills over those who possess superior technical expertise.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-15", domain: "Paradigm Shifts in Scholarship", prompt: "Progress in any academic discipline requires scholars to challenge the foundational theories of their predecessors rather than build incrementally upon them.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-16", domain: "Globalization & Local Culture", prompt: "Economic globalization ultimately strengthens local cultures by exposing them to diverse ideas rather than homogenizing distinct traditions.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-17", domain: "Public Health & Individual Liberty", prompt: "Governments have a duty to restrict individual behaviors that pose significant long-term health risks, even when those behaviors do not directly harm others.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-18", domain: "Corporate Civic Responsibility", prompt: "Wealthy individuals and corporations have a greater responsibility to fund public infrastructure and social programs than to pursue purely commercial expansion.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-19", domain: "Standardized Assessment", prompt: "Standardized testing provides the most objective and equitable measure of student achievement across diverse educational institutions.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-20", domain: "Public Funding for the Arts", prompt: "Governments should allocate public funds to support the arts only when basic economic, healthcare, and educational needs have been fully met.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-21", domain: "Scandals & Institutional Reform", prompt: "Scandals are useful because they focus our attention on problems in ways that no speaker or reformer ever could.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-22", domain: "Legislative Compromise", prompt: "Effective political leaders must maintain their highest ideals rather than compromise those principles to achieve immediate legislative consensus.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-23", domain: "Historical Perspective", prompt: "The greatness of individuals can be decided only by those who live after them, not by their contemporaries.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-24", domain: "Mandatory Community Service", prompt: "Colleges and universities should require all students to complete a full year of community service before receiving their degrees.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-25", domain: "Information Access & Memory", prompt: "The widespread availability of factual information on the internet has made the memorization of facts obsolete in formal education.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-26", domain: "Scientific Accountability", prompt: "Scientists should be held morally responsible for the harmful applications of their discoveries, even if those applications were unintended.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-27", domain: "Delegation & Leadership", prompt: "True leadership requires inspiring others to act independently rather than directing every detail of their execution.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-28", domain: "Academic Advising & Risk", prompt: "Educational institutions have a responsibility to dissuade students from pursuing fields of study in which they are unlikely to succeed.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-29", domain: "Incremental vs. Disruptive R&D", prompt: "Major breakthroughs in business and science occur more frequently through disciplined incremental refinement than through radical disruption.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-30", domain: "Growth vs. Sustainability", prompt: "Economic growth and environmental preservation are fundamentally incompatible goals; nations must ultimately prioritize one over the other.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-31", domain: "Economic Structure & Culture", prompt: "A society that seeks to understand its present challenges should examine its economic structures rather than its cultural traditions.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-32", domain: "Criminal Justice Reform", prompt: "The primary purpose of the criminal justice system should be the rehabilitation of offenders rather than deterrence or punishment.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-33", domain: "Meritocracy vs. Seniority", prompt: "Organizations perform best when promotion decisions are based strictly on measurable output rather than seniority or tenure.", task: "Discuss the extent to which you agree or disagree with the statement." },
+    { id: "AWA-34", domain: "Humanities & STEM Synthesis", prompt: "Humanities disciplines are just as essential to technological progress as mathematics and the natural sciences.", task: "Discuss the extent to which you agree or disagree with the claim." },
+    { id: "AWA-35", domain: "Trade & Labor Standards", prompt: "International trade agreements should require participating nations to enforce uniform labor and environmental standards.", task: "Discuss the extent to which you agree or disagree with the recommendation." },
+    { id: "AWA-36", domain: "Literature & Social Critique", prompt: "Literature and art are most valuable when they challenge prevailing social norms rather than affirm shared cultural values.", task: "Discuss the extent to which you agree or disagree with the statement." }
   ];
 
-  window.evaluateGreAwaEssay = function () {
+  window.downloadTab2AwaPracticePdf = function () {
+    const box = document.getElementById("gre-awa-essay");
+    const essayText = (box ? box.value : "").trim();
+    const wc = essayText ? essayText.split(/\s+/).filter(Boolean).length : 0;
+    const sc = window._LAST_TAB2_AWA_SCORE || "0.0";
+    const pIdx = Number(window._GRE_AWA_PROMPT_IDX || 0) % GRE_AWA_PROMPTS.length;
+    const pObj = GRE_AWA_PROMPTS[pIdx];
+    const win = window.open("", "_blank", "width=900,height=920");
+    if (!win) { alert("Please allow pop-ups in Chrome to download the AWA Practice PDF."); return; }
+    win.document.write('<!doctype html><html><head><title>GOALisB GRE AWA Practice Report</title>' +
+      '<style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;line-height:1.5}' +
+      '.hdr{background:#1e1b4b;color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px}' +
+      '.box{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px;background:#f8fafc}</style></head>' +
+      '<body><div class="hdr"><h2 style="margin:0;">GOALisB GRE Master &bull; AWA Practice Report</h2>' +
+      '<div style="font-size:12px;color:#c7d2fe;">Practice Sprint (Isolated from Tab 7 Full-Mock Baselines) &bull; ' + new Date().toLocaleDateString("en-IN") + '</div></div>' +
+      '<div class="box"><strong>Prompt (' + pObj.id + ' &bull; ' + pObj.domain + '):</strong> "' + pObj.prompt + '"</div>' +
+      '<div class="box"><strong>Estimated ETS Score:</strong> ' + sc + ' / 6.0 &nbsp;|&nbsp; <strong>Word Count:</strong> ' + wc + ' words</div>' +
+      '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;white-space:pre-wrap;">' + (essayText.replace(/</g, "&lt;") || "(No text entered)") + '</div>' +
+      '<scr' + 'ipt>window.onload=function(){window.print();};</scr' + 'ipt></body></html>');
+    win.document.close();
+  };
+
+  window.evaluateGreAwaEssay = async function () {
     const box = document.getElementById("gre-awa-essay");
     const out = document.getElementById("gre-awa-grade");
     if (!box || !out) return;
@@ -70,20 +92,61 @@
     const hasExample = /\b(for example|for instance|consider|historically|empirically|such as|specifically)\b/i.test(txt);
     const uniqueRatio = wc > 0 ? (new Set(words.map(w => w.toLowerCase().replace(/[^a-z]/g, ""))).size / wc) : 0;
 
-    let score = 2.0;
-    if (wc >= 450) score += 2.0;
-    else if (wc >= 320) score += 1.5;
-    else if (wc >= 180) score += 1.0;
-    else if (wc >= 80) score += 0.5;
+    let score = 0.0;
+    if (wc >= 25) {
+      score = 2.0;
+      if (wc >= 450) score += 2.0;
+      else if (wc >= 320) score += 1.5;
+      else if (wc >= 180) score += 1.0;
+      else if (wc >= 80) score += 0.5;
 
-    if (paras >= 4) score += 0.5;
-    if (hasCounter) score += 0.5;
-    if (hasExample) score += 0.5;
-    if (uniqueRatio >= 0.52 && wc >= 250) score += 0.5;
-    score = Math.min(6.0, Math.round(score * 2) / 2);
+      if (paras >= 4) score += 0.5;
+      if (hasCounter) score += 0.5;
+      if (hasExample) score += 0.5;
+      if (uniqueRatio >= 0.52 && wc >= 250) score += 0.5;
+      score = Math.min(6.0, Math.round(score * 2) / 2);
+    }
 
     const pIdx = Number(window._GRE_AWA_PROMPT_IDX || 0) % GRE_AWA_PROMPTS.length;
     const promptObj = GRE_AWA_PROMPTS[pIdx];
+
+    const hdrTxt = (document.querySelector("header")?.textContent || "");
+    const isPaid = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+                   localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+                   localStorage.getItem("user_tier") === "paid" ||
+                   /Dual Pass Active|Pro Learner Active/i.test(hdrTxt);
+    const tier = isPaid ? "paid" : "free";
+
+    out.classList.remove("hidden");
+    if (wc === 0) {
+      out.innerHTML = `
+        <div class="space-y-1">
+          <div class="font-extrabold text-rose-800">ETS AWA Rubric Score: <span class="text-base">0.0 / 6.0</span> (No Essay Submitted)</div>
+          <div class="text-[11px] text-slate-700">Type your response in the editor above (target 420–550 words) or launch <strong>Full-Canvas Sprint &#8599;</strong> for timed latency tracking.</div>
+        </div>
+      `;
+      return;
+    }
+
+    let aiNoteHtml = `<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-900"><strong>Free Explorer Mode:</strong> AI Semantic Grading (prompt relevance &amp; logical coherence critique) activates on the <strong>Paid / Dual Pass Tier</strong>.</div>`;
+    if (isPaid) {
+      out.innerHTML = `<div class="font-bold text-indigo-800">Evaluating essay via AI Semantic Grader (ETS 0.0–6.0 Rubric)...</div>`;
+      try {
+        const res = await fetch("/api/awa/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tier, prompt: promptObj.prompt, essay: txt })
+        });
+        if (res.ok) {
+          const ai = await res.json();
+          if (ai && ai.graded) {
+            if (ai.score !== undefined) score = Number(ai.score);
+            aiNoteHtml = `<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-[11px] text-slate-800"><strong class="text-emerald-800">&#10003; ${ai.provider || "AI Semantic Rater"} (${ai.relevance || "Verified"}):</strong> ${ai.critique || ""}</div>`;
+          }
+        }
+      } catch (_) {}
+    }
+
     const awaPayload = {
       score: score.toFixed(1),
       wordCount: wc,
@@ -97,30 +160,30 @@
     };
     localStorage.setItem("gre_awa_latest_v1", JSON.stringify(awaPayload));
 
-    // Also sync Tab 6 AWA slider immediately if present
-    const awaSlider = document.querySelector("#tab-6 input[type='range']:last-of-type, #main-workspace input[type='range']");
-    if (awaSlider && awaSlider.max === "6") {
+    const awaSlider = document.getElementById("gre-awa-slider");
+    if (awaSlider) {
       awaSlider.value = score.toFixed(1);
       awaSlider.dispatchEvent(new Event("input"));
     }
 
     const pctLabel = score >= 5.5 ? "98th %ile" : (score >= 5.0 ? "91st %ile" : (score >= 4.5 ? "80th %ile" : (score >= 4.0 ? "55th %ile" : "Developing")));
-    out.classList.remove("hidden");
     out.innerHTML = `
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-emerald-900">ETS AWA Rubric Score: <span class="text-base text-indigo-700">${score.toFixed(1)} / 6.0</span> (${pctLabel})</span>
-          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Synced to Tab 6 Forecaster &amp; Marksheet PDF ✓</span>
+          <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold">Practice Sprint (Isolated from Tab 7)</span><button type="button" onclick="window.downloadTab2AwaPracticePdf()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-extrabold cursor-pointer">&#128196; Download Practice PDF</button></div>
         </div>
         <div class="text-[11px] text-slate-700">
-          <strong>Diagnostics:</strong> ${wc} words &bull; ${paras} paragraphs &bull; Counterargument Concession: <strong>${hasCounter ? "Detected ✓" : "Missing (add 'However / Admittedly' rebuttal for +0.5)"}</strong> &bull; Concrete Examples: <strong>${hasExample ? "Detected ✓" : "Missing (add 'For instance' evidence for +0.5)"}</strong>
+          <strong>Diagnostics:</strong> ${wc} words &bull; ${paras} paragraphs &bull; Counterargument Concession: <strong>${hasCounter ? "Detected &#10003;" : "Missing (add 'However / Admittedly' rebuttal for +0.5)"}</strong> &bull; Concrete Examples: <strong>${hasExample ? "Detected &#10003;" : "Missing (add 'For instance' evidence for +0.5)"}</strong>
         </div>
+        ${aiNoteHtml}
       </div>
     `;
   };
 
   window.renderGreDiAndAwaTab2 = function (el) {
     const target = el || document.getElementById("main-workspace");
+    const pgMount = document.getElementById("pgStudioLiveMount"); if (pgMount) pgMount.remove();
     if (!target) return;
     window._GRE_AWA_SECS = window._GRE_AWA_SECS || 1800;
     window._GRE_AWA_PROMPT_IDX = Number(window._GRE_AWA_PROMPT_IDX || 0);
@@ -208,7 +271,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="gre-awa-words" class="text-xs font-bold text-slate-500">0 words (Target: 420–550 words)</span>
             <button type="button" onclick="window.evaluateGreAwaEssay()"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">Grade &amp; Sync AWA Score (0.0–6.0)</button>
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">Grade AWA Practice Essay (0.0–6.0)</button>
           </div>
           <div id="gre-awa-grade" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"></div>
         </div>
@@ -217,43 +280,87 @@
   };
   window.renderTab2 = window.renderGreDiAndAwaTab2;
 
-    // 3. Enriched Tab 3: 7-Chapter GRE Verbal Studio (8+ Drills per Chapter = 56+ Drills + PG Live Sync)
-  window._GRE_VR_PG_EXTRA = window._GRE_VR_PG_EXTRA || [];
+      // 3. Enriched Tab 3: 7-Chapter GRE Verbal Studio (Full PostgreSQL Live Pool Sync)
+  window._GRE_VR_PG_POOL = window._GRE_VR_PG_POOL || [];
   window._GRE_VR_PG_FETCHED = false;
+  window._GRE_VR_SHUFFLE_SEED = 0;
 
-  async function hydrateGreVerbalPg() {
-    if (window._GRE_VR_PG_FETCHED) return window._GRE_VR_PG_EXTRA;
+  async function hydrateGreVerbalPg(forceRefresh) {
+    if (window._GRE_VR_PG_FETCHED && !forceRefresh && window._GRE_VR_PG_POOL.length) {
+      return window._GRE_VR_PG_POOL;
+    }
     window._GRE_VR_PG_FETCHED = true;
     try {
-      const res = await fetch(`/api/questions?section=VARC&limit=30&t=${Date.now()}`);
+      const res = await fetch(`/api/questions?section=VARC&limit=300&t=${Date.now()}`);
       if (res.ok) {
         const data = await res.json();
         const rows = Array.isArray(data) ? data : (data.questions || []);
         const seen = new Set();
-        window._GRE_VR_PG_EXTRA = rows.map(q => {
+        window._GRE_VR_PG_POOL = rows.map(q => {
           let opts = q.options_json || q.options || [];
           if (typeof opts === "string") { try { opts = JSON.parse(opts); } catch (_) { opts = []; } }
-          const stem = q.prompt || q.question || "";
-          const key = stem.slice(0, 65);
-          if (!stem || seen.has(key) || !Array.isArray(opts) || opts.length < 4) return null;
+          const stem = String(q.prompt || q.question || "").trim();
+          const key = stem.slice(0, 75).toLowerCase();
+          if (!stem || seen.has(key) || !Array.isArray(opts) || opts.length < 2) return null;
           seen.add(key);
+          const ansIdx = parseInt(String(q.answer ?? "0"), 10) || 0;
+          const formattedOpts = opts.map((o, oi) => /^[A-E]\)/.test(o) ? o : `${String.fromCharCode(65 + oi)}) ${o}`);
           return {
-            tag: "PostgreSQL Live • GRE Verbal",
+            topic: String(q.topic || q.section || "GRE Verbal"),
+            tag: `PostgreSQL Live • ${q.topic || "GRE Verbal"}`,
             q: stem,
-            opts: opts.map((o, oi) => /^[A-E]\)/.test(o) ? o : `${String.fromCharCode(65 + oi)}) ${o}`),
-            ans: parseInt(String(q.answer ?? "0"), 10) || 0,
-            exp: q.explanation || "Verified GRE Verbal explanation."
+            opts: formattedOpts,
+            ans: ansIdx,
+            correctOpt: formattedOpts[ansIdx] || formattedOpts[0] || "",
+            exp: q.explanation || "Verified GRE Verbal step-by-step derivation."
           };
-        }).filter(Boolean).slice(0, 3);
+        }).filter(Boolean);
       }
     } catch (_) {}
-    return window._GRE_VR_PG_EXTRA;
+    return window._GRE_VR_PG_POOL;
+  }
+
+  window.shuffleGreVerbalFromPg = async function () {
+    window._GRE_VR_SHUFFLE_SEED = (Number(window._GRE_VR_SHUFFLE_SEED || 0) + 1);
+    await hydrateGreVerbalPg(true);
+    window.renderGreVerbalStudio3();
+  };
+
+  function pickChapterPgSlices(pgPool, chIdx, seed) {
+    if (!pgPool || !pgPool.length) return { pgWorked: [], pgDrills: [], matchedTotal: 0 };
+    const kwMap = [
+      /single|text completion|contrast|hinge|vocab/i,
+      /double|two-blank|clause/i,
+      /triple|three-blank|paragraph/i,
+      /sentence equivalence|pair|synonym/i,
+      /reading|rc\b|passage|inference|main idea/i,
+      /multi-select|select all|roman/i,
+      /argument|critical|weaken|strengthen|assumption|paradox/i
+    ];
+    const rx = kwMap[chIdx] || /./;
+    let matched = pgPool.filter(item => rx.test(`${item.topic} ${item.q}`));
+    if (matched.length < 15) matched = pgPool.slice();
+
+    // Deterministic rotation by chapter + shuffle seed so every chapter & shuffle gets distinct items
+    const rotated = matched.slice();
+    const offset = ((chIdx * 17) + (seed * 13)) % rotated.length;
+    const ordered = rotated.slice(offset).concat(rotated.slice(0, offset));
+
+    const pgWorked = ordered.slice(0, 6).map((item, i) => ({
+      tier: `PostgreSQL Worked #${i + 1}`,
+      p: item.q,
+      s: `1. Correct Choice: ${item.correctOpt}
+2. Explanation: ${item.exp}`
+    }));
+
+    const pgDrills = ordered.slice(6, 26); // 20 live PostgreSQL drills per chapter
+    return { pgWorked, pgDrills, matchedTotal: matched.length };
   }
 
   window.renderGreVerbalStudio3 = async function (el) {
     const target = el || document.getElementById("main-workspace");
     if (!target) return;
-    const pgVerbal = await hydrateGreVerbalPg();
+    const pgPool = await hydrateGreVerbalPg(false);
 
     const CHAPTERS = [
       {
@@ -369,7 +476,9 @@
     window._GRE_VR_IDX = Math.min(CHAPTERS.length - 1, Math.max(0, Number(window._GRE_VR_IDX || 0)));
     window._GRE_VR_ATT = window._GRE_VR_ATT || {};
     const ch = CHAPTERS[window._GRE_VR_IDX];
-    const combinedDrills = [...ch.drills, ...pgVerbal];
+    const { pgWorked, pgDrills, matchedTotal } = pickChapterPgSlices(pgPool, window._GRE_VR_IDX, Number(window._GRE_VR_SHUFFLE_SEED || 0));
+    const combinedWorked = [...ch.worked, ...pgWorked];
+    const combinedDrills = [...ch.drills, ...pgDrills];
     const chAtt = window._GRE_VR_ATT[window._GRE_VR_IDX] || {};
     const attCnt = Object.keys(chAtt).length;
     const corCnt = Object.values(chAtt).filter(Boolean).length;
@@ -397,8 +506,8 @@
           </div>
 
           <div class="space-y-2.5">
-            <div class="text-xs font-extrabold uppercase text-amber-800 dark:text-amber-300">Step-by-Step Worked Walkthroughs (${ch.worked.length})</div>
-            ${ch.worked.map(w => `
+            <div class="text-xs font-extrabold uppercase text-amber-800 dark:text-amber-300">Step-by-Step Worked Walkthroughs (${combinedWorked.length} • ${ch.worked.length} Core + ${pgWorked.length} PostgreSQL)</div>
+            ${combinedWorked.map(w => `
               <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-bold text-slate-900 dark:text-white">${w.p}</span>
@@ -411,8 +520,8 @@
 
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold uppercase text-emerald-700">Interactive GRE Verbal Drills (${combinedDrills.length} Questions • PostgreSQL Synced)</div>
-              <div class="text-xs font-bold text-slate-500">Score: <strong class="text-emerald-600">${corCnt}/${attCnt}</strong> attempted</div>
+              <div class="text-xs font-extrabold uppercase text-emerald-700">Interactive GRE Verbal Drills (${combinedDrills.length} Shown from ${matchedTotal + ch.drills.length} PostgreSQL + Bank Pool)</div>
+              <div class="flex items-center gap-2"><button type="button" onclick="window.shuffleGreVerbalFromPg()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold cursor-pointer">&#8635; Shuffle Fresh PostgreSQL Set</button><span class="text-xs font-bold text-slate-500">Score: <strong class="text-emerald-600">${corCnt}/${attCnt}</strong></span></div>
             </div>
             ${combinedDrills.map((d, di) => `
               <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
@@ -551,7 +660,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 id="gre-full-ledger-count" class="text-sm font-extrabold text-slate-900 dark:text-white">GRE General Full-Length Mock Ledger (${fullLogs.length} Full 54-Q Mocks Logged)</h3>
-              <p class="text-[11px] text-slate-500">Only Full-Length 54-Question GRE Section-Adaptive Mocks are logged here to calibrate Tab 6&#39;s 260–340 Forecaster.</p>
+              <p class="text-[11px] text-slate-500">Only Full-Length 54-Question GRE Section-Adaptive Mocks are logged here to calibrate Tab 7&#39;s 260–340 Forecaster.</p>
             </div>
             <button type="button" onclick="if(confirm('Clear GRE Mock Log?')){localStorage.removeItem('ipm_mock_history_v1'); window.renderGreMockSimulator4();}"
               class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">&#128465; Clear GRE Log</button>
@@ -792,7 +901,6 @@
             <td class="py-2.5 px-3 font-bold">${h.blueprint}</td>
             <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore} (${h.scaled340 || 322}/340)</td>
             <td class="py-2.5 px-3 font-bold">${h.accuracy}%</td><td class="py-2.5 px-3"><button type="button" onclick="window.downloadGreMarksheetPdf('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold cursor-pointer">&#128196; Download PDF</button></td>
-            <td class="py-2.5 px-3"><button type="button" onclick="window.downloadGreMarksheetPdf('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold cursor-pointer">&#128196; Download PDF</button></td>
           </tr>
         `).join("");
       }
@@ -842,7 +950,7 @@
       { tag: "GRE 165+ Contender • Problem Solving", q: "If 3^(2x - 1) = 27^(x - 2), what is the value of x?", opts: ["A. 3", "B. 4", "C. 5", "D. 6", "E. 7"], ans: 2, exp: "Rewrite 27^(x - 2) as (3^3)^(x - 2) = 3^(3x - 6). Equating exponents: 2x - 1 = 3x - 6 => x = 5." }
     ],
     [
-      { tag: "GRE 155+ Foundation • Algebra", q: "If 4x - 3y = 19 and 2x + y = 17, what is the value of x + y?", opts: ["A. 6", "B. 7", "C. 8", "D. 9", "E. 10"], ans: 3, exp: "Multiply 2x + y = 17 by 3 -> 6x + 3y = 51. Add to 4x - 3y = 19 -> 10x = 70 -> x = 7, y = 3. Thus x + y = 10 (Wait: 2(7)+3=17, 7+3=10 -> Choice E)." },
+      { tag: "GRE 155+ Foundation • Algebra", q: "If 4x - 3y = 19 and 2x + y = 17, what is the value of x + y?", opts: ["A. 6", "B. 7", "C. 8", "D. 9", "E. 10"], ans: 4, exp: "Multiply 2x + y = 17 by 3 -> 6x + 3y = 51. Add to 4x - 3y = 19 -> 10x = 70 -> x = 7, y = 3. Thus x + y = 10 (Choice E)." },
       { tag: "GRE 165+ Contender • Functions", q: "The function f is defined by f(x) = x^2 - 6x + 14 for all real x. What is the minimum possible value of f(x)?", opts: ["A. 2", "B. 3", "C. 5", "D. 9", "E. 14"], ans: 2, exp: "Complete the square: f(x) = (x - 3)^2 + 5. Since (x - 3)^2 >= 0, minimum value is 5 at x = 3." },
       { tag: "GRE 170 Perfection • Inequalities", q: "How many integer values of x satisfy |2x - 5| <= 9?", opts: ["A. 7", "B. 8", "C. 9", "D. 10", "E. 11"], ans: 3, exp: "-9 <= 2x - 5 <= 9 => -4 <= 2x <= 14 => -2 <= x <= 7. Integer count = 7 - (-2) + 1 = 10." },
       { tag: "GRE 165+ Contender • QC", q: "x < 0\nQuantity A: (x^3)^4\nQuantity B: (x^4)^3", opts: ["A. Quantity A is greater.", "B. Quantity B is greater.", "C. The two quantities are equal.", "D. The relationship cannot be determined from the information given."], ans: 2, exp: "(x^3)^4 = x^12 and (x^4)^3 = x^12. Both equal x^12 > 0 for any x < 0 (Choice C)." }
@@ -859,7 +967,7 @@
     ],
     [
       { tag: "GRE 155+ Foundation • Data Analysis", q: "In a normal distribution with mean 60 and standard deviation 8, what percentage of data lies between 52 and 76?", opts: ["A. 68.0%", "B. 81.5%", "C. 84.0%", "D. 95.0%", "E. 97.5%"], ans: 1, exp: "52 is -1 SD (34% below mean); 76 is +2 SDs (34% + 13.5% = 47.5% above mean). Total = 34% + 47.5% = 81.5%." },
-      { tag: "GRE 165+ Contender • Quartiles & Boxplots", q: "The 5 numbers {12, 15, x, 24, 30} are in ascending order. If the median equals the arithmetic mean, what is x?", opts: ["A. 18", "B. 19", "C. 20", "D. 21", "E. 22"], ans: 1, exp: "Median = x. Mean = (12 + 15 + x + 24 + 30)/5 = (81 + x)/5. Set x = (81 + x)/5 => 4x = 81 => x = 20.25 (or if last term is 29: 80+x=5x => x=20)." }
+      { tag: "GRE 165+ Contender • Quartiles & Boxplots", q: "The 5 numbers {12, 15, x, 24, 29} are in ascending order. If the median equals the arithmetic mean, what is x?", opts: ["A. 18", "B. 19", "C. 20", "D. 21", "E. 22"], ans: 2, exp: "Median = x. Mean = (12 + 15 + x + 24 + 29)/5 = (80 + x)/5. Setting x = (80 + x)/5 gives 4x = 80 => x = 20 (Choice C)." }
     ]
   ];
 
@@ -997,24 +1105,12 @@
         { name: "Law 4: Constant-vs-Constant Choice D Elimination", desc: "If both Quantity A and Quantity B contain zero variables (pure numerical expressions or fixed geometric ratios), Choice D is 100% impossible—a deterministic relationship always exists." }
       ],
       worked: [
-        { tier: "GRE 155+ Foundation", p: "Given x > 0, compare Quantity A: (x + 2)^2 vs. Quantity B: x^2 + 4.", s: "1. Expand Quantity A: (x + 2)^2 = x^2 + 4x + 4.
-2. Subtract identical terms (x^2 + 4) from both quantities -> Compare 4x vs. 0.
-3. Since x > 0 is given, 4x > 0 is guaranteed => Quantity A is greater (Choice A)." },
-        { tier: "GRE 155+ Foundation", p: "Given 3a + 2b = 18 and a > 0, compare Quantity A: 6a + 4b vs. Quantity B: 36.", s: "1. Factor Quantity A: 6a + 4b = 2(3a + 2b).
-2. Substitute 3a + 2b = 18 -> Quantity A = 2(18) = 36.
-3. Both quantities equal 36 for all valid (a, b) => The two quantities are equal (Choice C)." },
-        { tier: "GRE 165+ Contender", p: "Given 0 < x < 1, compare Quantity A: x^2 + x^3 vs. Quantity B: x + x^4.", s: "1. Compute Difference: Quantity B − Quantity A = (x − x^2) − (x^3 − x^4) = x(1 − x) − x^3(1 − x) = x(1 − x)(1 − x^2).
-2. For 0 < x < 1, every factor is strictly positive: x > 0, (1 − x) > 0, and (1 − x^2) > 0.
-3. Therefore Quantity B − Quantity A > 0 => Quantity B is greater (Choice B)." },
-        { tier: "GRE 165+ Contender", p: "Given x < y < 0, compare Quantity A: x^2 * y^3 vs. Quantity B: x^3 * y^2.", s: "1. Since x < 0 and y < 0, x^2 * y^2 is strictly positive (> 0).
-2. Divide both quantities by x^2 * y^2: Quantity A simplifies to y, and Quantity B simplifies to x.
-3. Since x < y is given, y > x => Quantity A is greater (Choice A)." },
-        { tier: "GRE 170 Perfection", p: "Given xy != 0, compare Quantity A: |x + y| vs. Quantity B: |x| + |y|.", s: "1. Case 1 (Same signs): Let x = 2, y = 3 -> Quantity A = |5| = 5; Quantity B = |2| + |3| = 5 (Equal).
-2. Case 2 (Opposite signs): Let x = 2, y = −3 -> Quantity A = |−1| = 1; Quantity B = |2| + |−3| = 5 (B is greater).
-3. Two valid plug-ins yield different relationships => Cannot be determined (Choice D)." },
-        { tier: "GRE 170 Perfection", p: "n is an integer > 1. Compare Quantity A: (n + 1)/n vs. Quantity B: (n + 2)/(n + 1).", s: "1. Rewrite each fraction as 1 + 1/k: Quantity A = 1 + 1/n; Quantity B = 1 + 1/(n + 1).
-2. Subtract 1 from both quantities -> Compare 1/n vs. 1/(n + 1).
-3. Since n > 1 > 0, n < n + 1 => 1/n > 1/(n + 1) => Quantity A is greater (Choice A)." }
+        { tier: "GRE 155+ Foundation", p: "Given x > 0, compare Quantity A: (x + 2)^2 vs. Quantity B: x^2 + 4.", s: "1. Expand Quantity A: (x + 2)^2 = x^2 + 4x + 4.\n2. Subtract identical terms (x^2 + 4) from both quantities -> Compare 4x vs. 0.\n3. Since x > 0 is given, 4x > 0 is guaranteed => Quantity A is greater (Choice A)." },
+        { tier: "GRE 155+ Foundation", p: "Given 3a + 2b = 18 and a > 0, compare Quantity A: 6a + 4b vs. Quantity B: 36.", s: "1. Factor Quantity A: 6a + 4b = 2(3a + 2b).\n2. Substitute 3a + 2b = 18 -> Quantity A = 2(18) = 36.\n3. Both quantities equal 36 for all valid (a, b) => The two quantities are equal (Choice C)." },
+        { tier: "GRE 165+ Contender", p: "Given 0 < x < 1, compare Quantity A: x^2 + x^3 vs. Quantity B: x + x^4.", s: "1. Compute Difference: Quantity B − Quantity A = (x − x^2) − (x^3 − x^4) = x(1 − x) − x^3(1 − x) = x(1 − x)(1 − x^2).\n2. For 0 < x < 1, every factor is strictly positive: x > 0, (1 − x) > 0, and (1 − x^2) > 0.\n3. Therefore Quantity B − Quantity A > 0 => Quantity B is greater (Choice B)." },
+        { tier: "GRE 165+ Contender", p: "Given x < y < 0, compare Quantity A: x^2 * y^3 vs. Quantity B: x^3 * y^2.", s: "1. Since x < 0 and y < 0, x^2 * y^2 is strictly positive (> 0).\n2. Divide both quantities by x^2 * y^2: Quantity A simplifies to y, and Quantity B simplifies to x.\n3. Since x < y is given, y > x => Quantity A is greater (Choice A)." },
+        { tier: "GRE 170 Perfection", p: "Given xy != 0, compare Quantity A: |x + y| vs. Quantity B: |x| + |y|.", s: "1. Case 1 (Same signs): Let x = 2, y = 3 -> Quantity A = |5| = 5; Quantity B = |2| + |3| = 5 (Equal).\n2. Case 2 (Opposite signs): Let x = 2, y = −3 -> Quantity A = |−1| = 1; Quantity B = |2| + |−3| = 5 (B is greater).\n3. Two valid plug-ins yield different relationships => Cannot be determined (Choice D)." },
+        { tier: "GRE 170 Perfection", p: "n is an integer > 1. Compare Quantity A: (n + 1)/n vs. Quantity B: (n + 2)/(n + 1).", s: "1. Rewrite each fraction as 1 + 1/k: Quantity A = 1 + 1/n; Quantity B = 1 + 1/(n + 1).\n2. Subtract 1 from both quantities -> Compare 1/n vs. 1/(n + 1).\n3. Since n > 1 > 0, n < n + 1 => 1/n > 1/(n + 1) => Quantity A is greater (Choice A)." }
       ],
       drills: [
         { tag: "GRE 155+ Foundation • QC", q: "Given x > 0:\nQuantity A: (x + 2)^2 - 4\nQuantity B: x^2 + 4x", opts: ["A. Quantity A is greater.", "B. Quantity B is greater.", "C. The two quantities are equal.", "D. The relationship cannot be determined from the information given."], ans: 2, exp: "(x + 2)^2 - 4 = x^2 + 4x + 4 - 4 = x^2 + 4x = Quantity B (Choice C)." },
@@ -1041,23 +1137,12 @@
         { name: "Law 4: Difference-of-Squares & Vieta Sum/Product", desc: "For ax^2 + bx + c = 0, sum of roots r1 + r2 = −b/a and product r1 * r2 = c/a—allowing you to compute r1^2 + r2^2 = (r1 + r2)^2 − 2r1r2 without solving radicals." }
       ],
       worked: [
-        { tier: "GRE 155+ Foundation", p: "Solve for x: 3^(2x − 1) = 27^(x − 2).", s: "1. Express 27 as 3^3: 27^(x − 2) = (3^3)^(x − 2) = 3^(3x − 6).
-2. Equate exponents with identical base 3: 2x − 1 = 3x − 6.
-3. Subtract 2x and add 6 to both sides => x = 5." },
-        { tier: "GRE 155+ Foundation", p: "If 4x − 3y = 19 and 2x + y = 17, find the value of x + y.", s: "1. Multiply the second equation by 3: 6x + 3y = 51.
-2. Add to the first equation: (4x − 3y) + (6x + 3y) = 19 + 51 => 10x = 70 => x = 7.
-3. Substitute x = 7 into 2(7) + y = 17 => y = 3, so x + y = 10." },
-        { tier: "GRE 165+ Contender", p: "Find the minimum value of f(x) = x^2 − 6x + 14 for all real x.", s: "1. Complete the square on the first two terms: x^2 − 6x + 9 = (x − 3)^2.
-2. Rewrite f(x) = (x − 3)^2 + 5.
-3. Since (x − 3)^2 >= 0 for all real x, the minimum value is 5 (attained at x = 3)." },
-        { tier: "GRE 165+ Contender", p: "Simplify (2^14 + 2^14 + 2^14 + 2^14) / 4^6.", s: "1. Factor numerator: 4 * 2^14 = 2^2 * 2^14 = 2^16.
-2. Rewrite denominator in base 2: 4^6 = (2^2)^6 = 2^12.
-3. Divide: 2^16 / 2^12 = 2^(16 − 12) = 2^4 = 16." },
-        { tier: "GRE 170 Perfection", p: "How many integer values of x satisfy |2x − 5| <= 9?", s: "1. Expand compound inequality: −9 <= 2x − 5 <= 9.
-2. Add 5 across all parts: −4 <= 2x <= 14 => Divide by 2: −2 <= x <= 7.
-3. Inclusive integer count = 7 − (−2) + 1 = 10 integers." },
-        { tier: "GRE 170 Perfection", p: "If r and s are roots of 2x^2 − 10x + 7 = 0, find r^2 + s^2.", s: "1. By Vieta's formulas: r + s = −(−10)/2 = 5, and r * s = 7/2 = 3.5.
-2. Use identity r^2 + s^2 = (r + s)^2 − 2rs = 5^2 − 2(3.5) = 25 − 7 = 18." }
+        { tier: "GRE 155+ Foundation", p: "Solve for x: 3^(2x − 1) = 27^(x − 2).", s: "1. Express 27 as 3^3: 27^(x − 2) = (3^3)^(x − 2) = 3^(3x − 6).\n2. Equate exponents with identical base 3: 2x − 1 = 3x − 6.\n3. Subtract 2x and add 6 to both sides => x = 5." },
+        { tier: "GRE 155+ Foundation", p: "If 4x − 3y = 19 and 2x + y = 17, find the value of x + y.", s: "1. Multiply the second equation by 3: 6x + 3y = 51.\n2. Add to the first equation: (4x − 3y) + (6x + 3y) = 19 + 51 => 10x = 70 => x = 7.\n3. Substitute x = 7 into 2(7) + y = 17 => y = 3, so x + y = 10." },
+        { tier: "GRE 165+ Contender", p: "Find the minimum value of f(x) = x^2 − 6x + 14 for all real x.", s: "1. Complete the square on the first two terms: x^2 − 6x + 9 = (x − 3)^2.\n2. Rewrite f(x) = (x − 3)^2 + 5.\n3. Since (x − 3)^2 >= 0 for all real x, the minimum value is 5 (attained at x = 3)." },
+        { tier: "GRE 165+ Contender", p: "Simplify (2^14 + 2^14 + 2^14 + 2^14) / 4^6.", s: "1. Factor numerator: 4 * 2^14 = 2^2 * 2^14 = 2^16.\n2. Rewrite denominator in base 2: 4^6 = (2^2)^6 = 2^12.\n3. Divide: 2^16 / 2^12 = 2^(16 − 12) = 2^4 = 16." },
+        { tier: "GRE 170 Perfection", p: "How many integer values of x satisfy |2x − 5| <= 9?", s: "1. Expand compound inequality: −9 <= 2x − 5 <= 9.\n2. Add 5 across all parts: −4 <= 2x <= 14 => Divide by 2: −2 <= x <= 7.\n3. Inclusive integer count = 7 − (−2) + 1 = 10 integers." },
+        { tier: "GRE 170 Perfection", p: "If r and s are roots of 2x^2 − 10x + 7 = 0, find r^2 + s^2.", s: "1. By Vieta's formulas: r + s = −(−10)/2 = 5, and r * s = 7/2 = 3.5.\n2. Use identity r^2 + s^2 = (r + s)^2 − 2rs = 5^2 − 2(3.5) = 25 − 7 = 18." }
       ],
       drills: [
         { tag: "GRE 155+ Foundation • Exponents", q: "If 3^(2x - 1) = 27^(x - 2), what is the value of x?", opts: ["A. 3", "B. 4", "C. 5", "D. 6", "E. 7"], ans: 2, exp: "2x - 1 = 3(x - 2) => 2x - 1 = 3x - 6 => x = 5." },
@@ -1083,22 +1168,12 @@
         { name: "Law 4: Trailing Zeros in Factorials (Legendre's Formula)", desc: "The number of trailing zeros in n! equals floor(n/5) + floor(n/25) + floor(n/125) + ..., counting factors of 5 paired with abundant factors of 2." }
       ],
       worked: [
-        { tier: "GRE 155+ Foundation", p: "Find the total number of positive divisors of 360.", s: "1. Prime factorize: 360 = 36 * 10 = (2^2 * 3^2) * (2 * 5) = 2^3 * 3^2 * 5^1.
-2. Add 1 to each exponent and multiply: (3 + 1)(2 + 1)(1 + 1) = 4 * 3 * 2 = 24 positive divisors." },
-        { tier: "GRE 155+ Foundation", p: "How many trailing zeros are at the end of 65! ?", s: "1. Count factors of 5 in 65!: floor(65/5) + floor(65/25) = 13 + 2 = 15.
-2. Since factors of 2 exceed 15, 65! ends in exactly 15 trailing zeros." },
-        { tier: "GRE 165+ Contender", p: "Find the greatest prime factor of 3^6 − 1.", s: "1. Factor as a difference of squares: 3^6 − 1 = (3^3 − 1)(3^3 + 1) = 26 * 28.
-2. Prime factorize both terms: 26 = 2 * 13, and 28 = 2^2 * 7.
-3. Combining gives 2^3 * 7 * 13 => The greatest prime factor is 13." },
-        { tier: "GRE 165+ Contender", p: "A committee of 4 is chosen from 5 economists and 4 statisticians. How many committees have at least 3 economists?", s: "1. Case 1 (3 economists, 1 statistician): 5C3 * 4C1 = 10 * 4 = 40.
-2. Case 2 (4 economists, 0 statisticians): 5C4 * 4C0 = 5 * 1 = 5.
-3. Total valid committees = 40 + 5 = 45." },
-        { tier: "GRE 170 Perfection", p: "When positive integer n is divided by 12, the remainder is 7. Find the remainder when 5n is divided by 12.", s: "1. Write n = 12k + 7 for non-negative integer k.
-2. Multiply by 5: 5n = 60k + 35 = 12(5k + 2) + 11.
-3. Since 0 <= 11 < 12, the remainder is 11." },
-        { tier: "GRE 170 Perfection", p: "What is the units digit of 7^2026 + 3^2026 ?", s: "1. Units digits of 7^k cycle every 4: {7, 9, 3, 1}. Since 2026 = 4(506) + 2, 7^2026 ends in 9.
-2. Units digits of 3^k cycle every 4: {3, 9, 7, 1}. Since 2026 ≡ 2 (mod 4), 3^2026 ends in 9.
-3. Sum of units digits = 9 + 9 = 18 => Units digit is 8." }
+        { tier: "GRE 155+ Foundation", p: "Find the total number of positive divisors of 360.", s: "1. Prime factorize: 360 = 36 * 10 = (2^2 * 3^2) * (2 * 5) = 2^3 * 3^2 * 5^1.\n2. Add 1 to each exponent and multiply: (3 + 1)(2 + 1)(1 + 1) = 4 * 3 * 2 = 24 positive divisors." },
+        { tier: "GRE 155+ Foundation", p: "How many trailing zeros are at the end of 65! ?", s: "1. Count factors of 5 in 65!: floor(65/5) + floor(65/25) = 13 + 2 = 15.\n2. Since factors of 2 exceed 15, 65! ends in exactly 15 trailing zeros." },
+        { tier: "GRE 165+ Contender", p: "Find the greatest prime factor of 3^6 − 1.", s: "1. Factor as a difference of squares: 3^6 − 1 = (3^3 − 1)(3^3 + 1) = 26 * 28.\n2. Prime factorize both terms: 26 = 2 * 13, and 28 = 2^2 * 7.\n3. Combining gives 2^3 * 7 * 13 => The greatest prime factor is 13." },
+        { tier: "GRE 165+ Contender", p: "A committee of 4 is chosen from 5 economists and 4 statisticians. How many committees have at least 3 economists?", s: "1. Case 1 (3 economists, 1 statistician): 5C3 * 4C1 = 10 * 4 = 40.\n2. Case 2 (4 economists, 0 statisticians): 5C4 * 4C0 = 5 * 1 = 5.\n3. Total valid committees = 40 + 5 = 45." },
+        { tier: "GRE 170 Perfection", p: "When positive integer n is divided by 12, the remainder is 7. Find the remainder when 5n is divided by 12.", s: "1. Write n = 12k + 7 for non-negative integer k.\n2. Multiply by 5: 5n = 60k + 35 = 12(5k + 2) + 11.\n3. Since 0 <= 11 < 12, the remainder is 11." },
+        { tier: "GRE 170 Perfection", p: "What is the units digit of 7^2026 + 3^2026 ?", s: "1. Units digits of 7^k cycle every 4: {7, 9, 3, 1}. Since 2026 = 4(506) + 2, 7^2026 ends in 9.\n2. Units digits of 3^k cycle every 4: {3, 9, 7, 1}. Since 2026 ≡ 2 (mod 4), 3^2026 ends in 9.\n3. Sum of units digits = 9 + 9 = 18 => Units digit is 8." }
       ],
       drills: [
         { tag: "GRE 155+ Foundation • Divisors", q: "How many positive integers are divisors of 360?", opts: ["A. 18", "B. 20", "C. 24", "D. 30", "E. 36"], ans: 2, exp: "360 = 2^3 * 3^2 * 5^1 => (4)(3)(2) = 24 divisors." },
@@ -1124,23 +1199,12 @@
         { name: "Law 4: Polygon Interior Angle Sum", desc: "An n-sided polygon has interior angle sum (n − 2) * 180°, and every exterior angle sum equals 360° regardless of n." }
       ],
       worked: [
-        { tier: "GRE 155+ Foundation", p: "A circle is inscribed inside a square of side 10. Find the shaded area inside the square but outside the circle.", s: "1. Square area = 10^2 = 100.
-2. The inscribed circle has diameter = side = 10 => radius r = 5 => Circle area = pi * 5^2 = 25*pi.
-3. Shaded region = 100 − 25*pi." },
-        { tier: "GRE 155+ Foundation", p: "Find the area of an equilateral triangle with side length 8.", s: "1. Split into two 30°–60°–90° right triangles with base 4 and hypotenuse 8 => height h = 4*sqrt(3).
-2. Area = (1/2) * base * height = (1/2) * 8 * 4*sqrt(3) = 16*sqrt(3)." },
-        { tier: "GRE 165+ Contender", p: "A right circular cylinder's radius increases by 20% and its height decreases by 25%. Find the percent change in volume.", s: "1. Volume V = pi * r^2 * h.
-2. New volume ratio: V_new / V_old = (1.20)^2 * (0.75) = 1.44 * 0.75 = 1.08.
-3. Volume increases by 8%." },
-        { tier: "GRE 165+ Contender", p: "A chord of length 16 is at perpendicular distance 6 from the center of a circle. Find the circle's circumference.", s: "1. The perpendicular from the center bisects the chord into two segments of length 8.
-2. By the 6–8–10 right triangle, radius r = sqrt(6^2 + 8^2) = 10.
-3. Circumference = 2 * pi * r = 20*pi." },
-        { tier: "GRE 170 Perfection", p: "Two sides of a triangle have lengths 7 and 13. Which value CANNOT be the perimeter of the triangle?", s: "1. By the Triangle Inequality, third side s satisfies (13 − 7) < s < (13 + 7) => 6 < s < 20.
-2. Add 20 to all parts for Perimeter P = 20 + s: 26 < P < 40.
-3. Since P must be strictly less than 40, a perimeter of 40 is impossible." },
-        { tier: "GRE 170 Perfection", p: "Compare Quantity A: Area of a triangle with sides 6, 8, and angle 80° between them vs. Quantity B: 24.", s: "1. Area = (1/2) * 6 * 8 * sin(80°) = 24 * sin(80°).
-2. Since 0 < sin(80°) < 1, 24 * sin(80°) < 24.
-3. Quantity B is strictly greater (Choice B)." }
+        { tier: "GRE 155+ Foundation", p: "A circle is inscribed inside a square of side 10. Find the shaded area inside the square but outside the circle.", s: "1. Square area = 10^2 = 100.\n2. The inscribed circle has diameter = side = 10 => radius r = 5 => Circle area = pi * 5^2 = 25*pi.\n3. Shaded region = 100 − 25*pi." },
+        { tier: "GRE 155+ Foundation", p: "Find the area of an equilateral triangle with side length 8.", s: "1. Split into two 30°–60°–90° right triangles with base 4 and hypotenuse 8 => height h = 4*sqrt(3).\n2. Area = (1/2) * base * height = (1/2) * 8 * 4*sqrt(3) = 16*sqrt(3)." },
+        { tier: "GRE 165+ Contender", p: "A right circular cylinder's radius increases by 20% and its height decreases by 25%. Find the percent change in volume.", s: "1. Volume V = pi * r^2 * h.\n2. New volume ratio: V_new / V_old = (1.20)^2 * (0.75) = 1.44 * 0.75 = 1.08.\n3. Volume increases by 8%." },
+        { tier: "GRE 165+ Contender", p: "A chord of length 16 is at perpendicular distance 6 from the center of a circle. Find the circle's circumference.", s: "1. The perpendicular from the center bisects the chord into two segments of length 8.\n2. By the 6–8–10 right triangle, radius r = sqrt(6^2 + 8^2) = 10.\n3. Circumference = 2 * pi * r = 20*pi." },
+        { tier: "GRE 170 Perfection", p: "Two sides of a triangle have lengths 7 and 13. Which value CANNOT be the perimeter of the triangle?", s: "1. By the Triangle Inequality, third side s satisfies (13 − 7) < s < (13 + 7) => 6 < s < 20.\n2. Add 20 to all parts for Perimeter P = 20 + s: 26 < P < 40.\n3. Since P must be strictly less than 40, a perimeter of 40 is impossible." },
+        { tier: "GRE 170 Perfection", p: "Compare Quantity A: Area of a triangle with sides 6, 8, and angle 80° between them vs. Quantity B: 24.", s: "1. Area = (1/2) * 6 * 8 * sin(80°) = 24 * sin(80°).\n2. Since 0 < sin(80°) < 1, 24 * sin(80°) < 24.\n3. Quantity B is strictly greater (Choice B)." }
       ],
       drills: [
         { tag: "GRE 155+ Foundation • Circles", q: "A circle is inscribed in a square of side length 10. What is the area inside the square but outside the circle?", opts: ["A. 100 - 10*pi", "B. 100 - 25*pi", "C. 100 - 50*pi", "D. 40 - 25*pi", "E. 25*pi - 50"], ans: 1, exp: "100 - pi*(5^2) = 100 - 25*pi." },
@@ -1166,22 +1230,12 @@
         { name: "Law 4: Quartiles & Interquartile Range (IQR)", desc: "Q1 is the median of the lower half, Q3 is the median of the upper half, and IQR = Q3 − Q1 measures the middle 50% spread immune to extreme outliers." }
       ],
       worked: [
-        { tier: "GRE 155+ Foundation", p: "A normal distribution has mean 60 and SD 8. What percentage of data lies between 52 and 76?", s: "1. 52 = 60 − 1(8) is 1 SD below the mean -> captures 34% below the mean.
-2. 76 = 60 + 2(8) is 2 SDs above the mean -> captures 34% + 13.5% = 47.5% above the mean.
-3. Total percentage between 52 and 76 = 34% + 47.5% = 81.5%." },
-        { tier: "GRE 155+ Foundation", p: "A class of 20 students averages 78, and a class of 30 students averages 88. Find the combined average.", s: "1. Group ratio is 20 : 30 = 2 : 3.
-2. Combined mean = (2 * 78 + 3 * 88) / (2 + 3) = (156 + 264) / 5 = 420 / 5 = 84." },
-        { tier: "GRE 165+ Contender", p: "Compare SD of Set A = {10, 12, 14, 16, 18} vs. Set B = {110, 112, 114, 116, 118}.", s: "1. Every element of Set B equals the corresponding element of Set A plus 100.
-2. Adding a constant shifts the mean from 14 to 114 without changing distances from the mean.
-3. Standard deviations are equal (Choice C)." },
-        { tier: "GRE 165+ Contender", p: "Find the Interquartile Range (IQR) of the 8 sorted scores: {42, 48, 51, 55, 60, 64, 72, 85}.", s: "1. Lower half (4 values): {42, 48, 51, 55} => Q1 = (48 + 51)/2 = 49.5.
-2. Upper half (4 values): {60, 64, 72, 85} => Q3 = (64 + 72)/2 = 68.0.
-3. IQR = Q3 − Q1 = 68.0 − 49.5 = 18.5." },
-        { tier: "GRE 170 Perfection", p: "In a normal distribution, 16% of scores exceed 78 and 2.5% exceed 86. Find the arithmetic mean.", s: "1. Since 50% − 34% = 16% lie above Mean + 1 SD, 78 = Mean + 1 SD.
-2. Since 50% − 47.5% = 2.5% lie above Mean + 2 SD, 86 = Mean + 2 SD.
-3. Subtracting gives SD = 86 − 78 = 8 => Mean = 78 − 8 = 70." },
-        { tier: "GRE 170 Perfection", p: "Set X has 10 numbers with mean 50 and SD 6. If 50 is added twice to form a 12-number set, how does SD change?", s: "1. Adding values equal to the mean keeps the mean fixed at 50 and adds 0 to sum of squared deviations.
-2. Dividing the same numerator by n = 12 instead of n = 10 strictly reduces the standard deviation." }
+        { tier: "GRE 155+ Foundation", p: "A normal distribution has mean 60 and SD 8. What percentage of data lies between 52 and 76?", s: "1. 52 = 60 − 1(8) is 1 SD below the mean -> captures 34% below the mean.\n2. 76 = 60 + 2(8) is 2 SDs above the mean -> captures 34% + 13.5% = 47.5% above the mean.\n3. Total percentage between 52 and 76 = 34% + 47.5% = 81.5%." },
+        { tier: "GRE 155+ Foundation", p: "A class of 20 students averages 78, and a class of 30 students averages 88. Find the combined average.", s: "1. Group ratio is 20 : 30 = 2 : 3.\n2. Combined mean = (2 * 78 + 3 * 88) / (2 + 3) = (156 + 264) / 5 = 420 / 5 = 84." },
+        { tier: "GRE 165+ Contender", p: "Compare SD of Set A = {10, 12, 14, 16, 18} vs. Set B = {110, 112, 114, 116, 118}.", s: "1. Every element of Set B equals the corresponding element of Set A plus 100.\n2. Adding a constant shifts the mean from 14 to 114 without changing distances from the mean.\n3. Standard deviations are equal (Choice C)." },
+        { tier: "GRE 165+ Contender", p: "Find the Interquartile Range (IQR) of the 8 sorted scores: {42, 48, 51, 55, 60, 64, 72, 85}.", s: "1. Lower half (4 values): {42, 48, 51, 55} => Q1 = (48 + 51)/2 = 49.5.\n2. Upper half (4 values): {60, 64, 72, 85} => Q3 = (64 + 72)/2 = 68.0.\n3. IQR = Q3 − Q1 = 68.0 − 49.5 = 18.5." },
+        { tier: "GRE 170 Perfection", p: "In a normal distribution, 16% of scores exceed 78 and 2.5% exceed 86. Find the arithmetic mean.", s: "1. Since 50% − 34% = 16% lie above Mean + 1 SD, 78 = Mean + 1 SD.\n2. Since 50% − 47.5% = 2.5% lie above Mean + 2 SD, 86 = Mean + 2 SD.\n3. Subtracting gives SD = 86 − 78 = 8 => Mean = 78 − 8 = 70." },
+        { tier: "GRE 170 Perfection", p: "Set X has 10 numbers with mean 50 and SD 6. If 50 is added twice to form a 12-number set, how does SD change?", s: "1. Adding values equal to the mean keeps the mean fixed at 50 and adds 0 to sum of squared deviations.\n2. Dividing the same numerator by n = 12 instead of n = 10 strictly reduces the standard deviation." }
       ],
       drills: [
         { tag: "GRE 155+ Foundation • Normal Dist.", q: "In a normal distribution with mean 60 and SD 8, approximately what percent of data lies between 52 and 76?", opts: ["A. 68.0%", "B. 81.5%", "C. 84.0%", "D. 95.0%", "E. 97.5%"], ans: 1, exp: "34% (-1 SD to Mean) + 47.5% (Mean to +2 SD) = 81.5%." },
@@ -1574,5 +1628,5 @@
     window.updateGreWhatIfView();
   };
 
-  window.renderTab6 = window.renderGreScoreForecaster6;
+  window.renderTab7 = window.renderGreScoreForecaster6;
   window.renderCallPredictor6 = window.renderGreScoreForecaster6;

@@ -1,66 +1,54 @@
-// ==============================================================================
-// GOALisB UNIFIED 7-ENGINE ECOSYSTEM SWITCHER (CAT, GMAT, GRE, CBSE, IPM, JEE, NEET)
-// ==============================================================================
 (function () {
   const ENGINES = [
-    { key: "CAT",  label: "CAT",  sub: "IIM MBA",    url: "https://cat-engine-cloud.onrender.com",  match: ["cat-engine", "cat_engine"] },
-    { key: "GMAT", label: "GMAT", sub: "Focus Ed.",  url: "https://gmat-engine-cloud.onrender.com", match: ["gmat-engine", "gmat_engine"] },
-    { key: "GRE",  label: "GRE",  sub: "340 Scale",  url: "https://gre-engine-cloud.onrender.com",  match: ["gre-engine", "gre_engine"] },
-    { key: "CBSE", label: "CBSE", sub: "Class 9-12", url: "https://cbse-math-engine.onrender.com",  match: ["cbse"] },
-    { key: "IPM",  label: "IPM",  sub: "IIM Indore", url: "https://ipm-engine-cloud.onrender.com",  match: ["ipm-engine", "ipm_engine"] },
-    { key: "JEE",  label: "JEE",  sub: "Main & Adv", url: "https://jee-engine-cloud.onrender.com",  match: ["jee-engine", "jee_engine"] },
-    { key: "NEET", label: "NEET", sub: "UG Medical", url: "https://neet-engine-cloud.onrender.com", match: ["neet-engine", "neet_engine"] }
+    { k: "GMAT", l: "GMAT Focus", s: "205–805 Scale", port: "8006", prod: "https://gmat-engine-cloud.onrender.com", match: ["gmat-engine", "gmat_engine"] },
+    { k: "GRE",  l: "GRE General", s: "260–340 + AWA", port: "8007", prod: "https://gre-engine-cloud.onrender.com",  match: ["gre-engine", "gre_engine"] }
   ];
 
   function detectActiveKey() {
-    const host = (window.location.host || "").toLowerCase();
-    const title = (document.title || "").toUpperCase();
-    for (const eng of ENGINES) {
-      if (eng.match.some(m => host.includes(m))) return eng.key;
-    }
-    for (const eng of ENGINES) {
-      if (title.includes(eng.key)) return eng.key;
-    }
-    return "";
+    const port = String(window.location.port || "");
+    if (port === "8006") return "GMAT";
+    if (port === "8007") return "GRE";
+    const host = String(window.location.hostname || "").toLowerCase();
+    const byHost = ENGINES.find(e => e.match.some(m => host.includes(m)));
+    if (byHost) return byHost.k;
+    return /GRE/i.test(document.title || "") ? "GRE" : "GMAT";
   }
 
-  function mountPortalBar() {
-    if (document.getElementById("goalisb-7engine-bar")) return;
-    const header = document.querySelector("header");
-    if (!header) return;
+  window.renderGoalisbPortalBar = function () {
+    const h = document.querySelector("header");
+    if (!h || !h.parentNode) return;
+    const inside = h.querySelector("#goalisb-7engine-bar");
+    if (inside) inside.remove();
 
-    const activeKey = detectActiveKey();
-    const bar = document.createElement("div");
-    bar.id = "goalisb-7engine-bar";
-    bar.className = "bg-slate-900 text-slate-200 border-b border-slate-800 px-4 py-1.5 text-[11px]";
-    bar.innerHTML = `
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 font-extrabold tracking-wide text-slate-300">
-          <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px]">GOALisB</span>
-          <span>7-Engine Cloud Suite:</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          ${ENGINES.map(e => {
-            const isCurrent = (e.key === activeKey);
-            return `<a href="${e.url}" ${isCurrent ? 'aria-current="page"' : ''}
-              class="px-2.5 py-0.5 rounded-full font-bold transition inline-flex items-center gap-1 ${
-                isCurrent
-                  ? "bg-emerald-500 text-slate-950 shadow-sm"
-                  : "bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700"
-              }">
-              <span>${e.label}</span>
-              <span class="opacity-75 font-normal text-[10px] hidden sm:inline">(${e.sub})</span>
-            </a>`;
-          }).join("")}
-        </div>
-      </div>
-    `;
-    header.insertBefore(bar, header.firstChild);
-  }
+    let bar = document.getElementById("goalisb-7engine-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "goalisb-7engine-bar";
+      bar.style.cssText = "background:#0f172a;color:#e2e8f0;border-bottom:1px solid #1e293b;padding:6px 16px;font-size:11px;position:relative;z-index:60;";
+      h.parentNode.insertBefore(bar, h);
+    }
+
+    const loc = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    const dual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO";
+    const cur = detectActiveKey();
+
+    const nextHtml = `<div style="max-width:80rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:6px;font-weight:800;color:#cbd5e1;"><span style="padding:2px 8px;border-radius:4px;background:#4f46e5;color:#fff;font-size:10px;">GOALisB</span><span>Global Grad Suite (GMAT + GRE):</span></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">${ENGINES.map(e => {
+      const act = e.k === cur;
+      const href = loc ? `http://127.0.0.1:${e.port}` : e.prod;
+      const sfx = (dual && !act) ? "?dual_pass_sync=1" : "";
+      const bg = act ? "background:#10b981;color:#020617;" : "background:#1e293b;color:#e2e8f0;border:1px solid #334155;";
+      const ring = dual ? "box-shadow:0 0 0 1.5px #fbbf24;" : "";
+      const badge = (dual && !act) ? `<span style="margin-left:4px;padding:1px 6px;border-radius:999px;background:#fbbf24;color:#0f172a;font-size:9px;font-weight:900;">DUAL PASS</span>` : "";
+      return `<a href="${href}${sfx}" style="padding:3px 12px;border-radius:9999px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px;${bg}${ring}"><span>${e.l}</span><span style="opacity:.8;font-weight:400;font-size:10px;">(${e.s})</span>${badge}</a>`;
+    }).join("")}</div></div>`;
+
+    if (bar.innerHTML !== nextHtml) bar.innerHTML = nextHtml;
+  };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountPortalBar);
+    document.addEventListener("DOMContentLoaded", window.renderGoalisbPortalBar);
   } else {
-    mountPortalBar();
+    window.renderGoalisbPortalBar();
   }
+  window.addEventListener("storage", window.renderGoalisbPortalBar);
 })();

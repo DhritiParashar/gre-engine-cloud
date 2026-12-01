@@ -1,3 +1,22 @@
+# --- GOALISB SQLITE DDL COMPATIBILITY ---
+try:
+    import re as _re
+    from sqlalchemy import event as _sa_event
+    from sqlalchemy.engine import Engine as _SaEngine
+    @_sa_event.listens_for(_SaEngine, "before_cursor_execute", retval=True)
+    def _goalisb_sqlite_ddl_compat(conn, cursor, statement, parameters, context, executemany):
+        if conn.dialect.name == "sqlite":
+            _m = _re.search(r"ALTER\s+TABLE\s+[`\"\[]?(\w+)[`\"\]]?\s+ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?[`\"\[]?(\w+)[`\"\]]?", statement, flags=_re.IGNORECASE)
+            if _m:
+                cursor.execute(f"PRAGMA table_info({_m.group(1)})")
+                if _m.group(2).lower() in {row[1].lower() for row in cursor.fetchall()}:
+                    return "SELECT 1", parameters
+                statement = _re.sub(r"ADD\s+COLUMN\s+IF\s+NOT\s+EXISTS", "ADD COLUMN", statement, flags=_re.IGNORECASE)
+        return statement, parameters
+except Exception:
+    pass
+# ----------------------------------------
+
 import os as _os_env
 _raw_db = (_os_env.getenv("DATABASE_URL") or "").strip().strip("'").strip('"')
 if _raw_db.startswith("psql "):
