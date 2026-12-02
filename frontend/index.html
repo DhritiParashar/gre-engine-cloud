@@ -2535,6 +2535,11 @@
         ${rowsHtml ? `<table><thead><tr><th style="width:32px;text-align:center;">#</th><th style="width:78px;">Topic</th><th>Question Prompt</th><th style="width:108px;">Your Answer</th><th style="width:108px;">Correct Answer</th><th style="width:76px;">Latency</th><th style="width:76px;">Status</th></tr></thead>${rowsHtml}</table>` : '<p style="color:#475569;">Summary scorecard exported from GOALisB GRE Master.</p>'}
 
         <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
+  </body>
+  </html>`);
+  win.document.close();
+}
+</script>
       
 
 <!-- UNIVERSAL_SPLIT_PANE_SCROLL_V1 -->
@@ -3029,7 +3034,7 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="${targetVal}" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
+              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="160" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
               <button id="gre-save-target-btn" style="padding:6px 11px;border-radius:7px;background:#eef2ff;color:#312e81;border:1px solid #818cf8;font-weight:700;cursor:pointer;">Set Target</button>
               <button class="gre-pdf-btn" style="padding:7px 14px;" onclick="window.__greDownloadPdfByIndex('${activeMode.key}', ${selIdx})">Download PDF</button>
             </div>
@@ -3077,7 +3082,7 @@
           <div class="gre-prog-title">
             <span>Selected Attempt Scorecard • ${activeMode.label}</span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="${targetVal}" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
+              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="160" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
               <button id="gre-save-target-btn" style="padding:6px 11px;border-radius:7px;background:#4f46e5;color:#fff;border:none;font-weight:700;cursor:pointer;">Set Target</button>
             </div>
           </div>
