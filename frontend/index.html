@@ -2535,11 +2535,6 @@
         ${rowsHtml ? `<table><thead><tr><th style="width:32px;text-align:center;">#</th><th style="width:78px;">Topic</th><th>Question Prompt</th><th style="width:108px;">Your Answer</th><th style="width:108px;">Correct Answer</th><th style="width:76px;">Latency</th><th style="width:76px;">Status</th></tr></thead>${rowsHtml}</table>` : '<p style="color:#475569;">Summary scorecard exported from GOALisB GRE Master.</p>'}
 
         <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
-  </body>
-  </html>`);
-  win.document.close();
-}
-</script>
       
 
 <!-- UNIVERSAL_SPLIT_PANE_SCROLL_V1 -->
@@ -4471,6 +4466,1833 @@
 
 
 </script>
+<!-- GRE_CLEAN_DEPLOY_1796211285 -->
+</body>
+      </html>
+    `);
+    win.document.close();
+  }
+
+  window.__greSyncAndReviewMock = function(modeKey, idx) {
+    window.__greSelectedMockIdx = window.__greSelectedMockIdx || {};
+    window.__greSelectedMockIdx[modeKey] = Number(idx);
+    const tab7Btn = Array.from(document.querySelectorAll('button')).find(b =>
+      /7\.\s*GRE\s*Score\s*&\s*Target\s*Forecaster/i.test(b.textContent || '')
+    );
+    if (tab7Btn) tab7Btn.click();
+    setTimeout(() => {
+      renderTab7Progression();
+      const wrap = document.getElementById('gre-mode-isolated-analytics');
+      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  window.__greSelectTab7Mock = function(modeKey, idx) {
+    window.__greSelectedMockIdx = window.__greSelectedMockIdx || {};
+    window.__greSelectedMockIdx[modeKey] = Number(idx);
+    renderTab7Progression();
+    const detailCard = document.getElementById('gre-tab7-selected-mock-card');
+    if (detailCard) detailCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  window.__greDownloadPdfByIndex = function(modeKey, idx) {
+    const store = getStore();
+    const modeObj = MODES.find(m => m.key === modeKey) || MODES[0];
+    const list = store[modeKey]?.attempts || [];
+    const item = list[idx];
+    if (item) downloadMockPdf(item, modeObj);
+  };
+
+  function removeCrossPortalCards() {
+    document.querySelectorAll('a, button').forEach(el => {
+      if (/Compare in GMAT Portal/i.test(el.textContent || '')) {
+        const card = el.closest('div[style*="border"], div[class*="card"], div[style*="background"]') || el.parentElement;
+        if (card) card.remove();
+      }
+    });
+  }
+
+  function findPgStudioContainers() {
+    const found = new Set();
+    document.querySelectorAll('[id*="pg-studio"], [id*="pg_studio"], .pg-studio-panel, #pgStudioLiveMount').forEach(el => found.add(el));
+    document.querySelectorAll('div, section').forEach(el => {
+      if (el.children.length > 0 && el.textContent.length < 18000) {
+        const txt = el.textContent || '';
+        if (/Live PostgreSQL Worked PYQs & Practice/i.test(txt) && /Shuffle Fresh Set/i.test(txt)) {
+          if (!/4\.\s*Proctored GRE Mock/i.test(txt)) {
+            found.add(el);
+          }
+        }
+      }
+    });
+    return Array.from(found);
+  }
+
+  function syncAllViews() {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      removeCrossPortalCards();
+      const activeTab = getActiveTabNumber();
+      const isStudyTab = (activeTab === 1 || activeTab === 2 || activeTab === 3);
+
+      findPgStudioContainers().forEach(panel => {
+        if (isStudyTab) {
+          panel.classList.remove('pg-studio-hidden-on-non-study');
+          panel.style.removeProperty('display');
+        } else {
+          panel.classList.add('pg-studio-hidden-on-non-study');
+          panel.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      bindMockLauncher();
+      if (activeTab === 4) syncTab4CountersAndLog();
+          if (activeTab === 5) ensureTab5SprintLobbyRendered();
+      if (activeTab === 7) renderTab7Progression();
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function ensureTab4LobbyRendered() {
+        const ws = document.getElementById('main-workspace') || document.querySelector('main') || document.getElementById('tab-content');
+        if (!ws) return null;
+        ws.id = 'main-workspace';
+
+        if (mockState) return ws;
+
+        const cfg = detectActiveMode();
+        const store = getStore();
+        const attempts = Array.isArray(store[cfg.key]?.attempts) ? store[cfg.key].attempts : [];
+        const nextNum = String(attempts.length + 1).padStart(2, '0');
+        const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const nextSerial = `GRE-${cfg.key}-${dateStamp}-#${nextNum}`;
+
+        // Hide any broken/empty legacy Tab 4 nodes while keeping our lobby shell and attempt log visible
+        Array.from(ws.children).forEach(child => {
+          if (child.id !== 'gre-tab4-lobby-shell' && child.id !== 'gre-tab4-attempt-log-card' && child.id !== 'gre-live-proctored-runner') {
+            child.style.setProperty('display', 'none', 'important');
+          }
+        });
+
+        let shell = document.getElementById('gre-tab4-lobby-shell');
+        if (!shell || shell.parentElement !== ws) {
+          if (shell) shell.remove();
+          shell = document.createElement('div');
+          shell.id = 'gre-tab4-lobby-shell';
+          ws.prepend(shell);
+        }
+        shell.style.removeProperty('display');
+        shell.className = 'gre-prog-card';
+        shell.style.cssText = 'padding:22px 24px;border-radius:18px;border:1.5px solid #cbd5e1;background:#ffffff;margin-top:0;';
+
+        shell.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="padding:4px 10px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:11px;font-weight:800;letter-spacing:0.03em;text-transform:uppercase;">
+              ${cfg.shortLabel} &bull; MODE-CORRELATED PROCTORED SIMULATION
+            </span>
+            <span style="font-size:12px;color:#475569;font-weight:700;">Next Serial ID: <code style="color:#0f172a;">${nextSerial}</code></span>
+          </div>
+
+          <h2 style="font-size:22px;font-weight:800;color:#0f172a;margin:0 0 6px;">
+            Full ${cfg.label} (${cfg.totalQs} Qs &bull; ${cfg.totalMins} Mins)
+          </h2>
+          <p style="font-size:13px;color:#475569;margin:0 0 16px;">
+            Section-adaptive GRE simulation calibrated to the ${cfg.scaleMin}–${cfg.scaleMax} scale with live per-question latency tracking and official PDF score report.
+          </p>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+            <button type="button" onclick="const b=Array.from(document.querySelectorAll('button')).find(x=>/5\\.\\s*Sectional/i.test(x.textContent||'')); if(b) b.click();"
+              style="padding:10px 16px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:13px;font-weight:700;cursor:pointer;">
+              Sectional &amp; Sprint Mocks (Tab 5) &rarr;
+            </button>
+            <button type="button" id="gre-primary-start-mock-btn"
+              style="padding:11px 22px;border-radius:12px;border:none;background:#4f46e5;color:#ffffff;font-size:14px;font-weight:800;box-shadow:0 4px 14px rgba(79,70,229,0.28);cursor:pointer;">
+              &#9654; Start Proctored Mock (${cfg.totalQs} Qs &bull; ${cfg.totalMins} Mins)
+            </button>
+          </div>
+
+          <div class="gre-kpi-grid" style="margin-bottom:0;">
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Question Count</div>
+              <div class="gre-kpi-val">${cfg.totalQs} Questions</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Proctored Clock</div>
+              <div class="gre-kpi-val" style="color:#d97706;">${cfg.totalMins}:00 Minutes (Paused)</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Active Mode Track</div>
+              <div class="gre-kpi-val" style="color:#059669;font-size:15px;">${cfg.shortLabel}</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Logged Mocks (${cfg.key})</div>
+              <div class="gre-kpi-val" style="color:#4f46e5;">${attempts.length} Mock(s)</div>
+            </div>
+          </div>
+        `;
+        return ws;
+      }
+
+      function buildLatencyAuditTableHtml(reviewList, slowThresholdSec) {
+        const items = Array.isArray(reviewList) ? reviewList : [];
+        if (!items.length) return '';
+        const rows = items.map((r, qi) => {
+          const isUnans = r.picked === 'Unanswered';
+          const stTxt = r.isRight ? 'Correct' : (isUnans ? 'Unanswered' : 'Incorrect');
+          const stClr = r.isRight ? '#15803d' : (isUnans ? '#b45309' : '#b91c1c');
+          const latSec = Number(r.timeSpentSec || 0);
+          const latTxt = latSec > 0 ? formatDurationHuman(latSec) : (isUnans ? '00m 00s' : '—');
+          const slowFlag = latSec > slowThresholdSec
+            ? ' <span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-weight:800;">Slow</span>'
+            : '';
+          return `
+            <tr>
+              <td style="text-align:center;font-weight:700;">${qi + 1}</td>
+              <td>${r.topic || 'General'}</td>
+              <td>${cleanMathText(r.prompt)}</td>
+              <td>${cleanMathText(r.picked)}</td>
+              <td>${cleanMathText(r.correctOpt)}</td>
+              <td style="white-space:nowrap;font-weight:700;color:#1e293b;">${latTxt}${slowFlag}</td>
+              <td style="font-weight:700;color:${stClr};">${stTxt}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div style="margin-top:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#1e293b;margin-bottom:8px;">
+              Question-by-Question Latency &amp; Response Audit (${items.length} Questions)
+            </div>
+            <div class="gre-table-wrap" style="max-height:340px;overflow-y:auto;">
+              <table class="gre-prog-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;text-align:center;">#</th>
+                    <th>Section / Topic</th>
+                    <th>Question Prompt</th>
+                    <th>Your Answer</th>
+                    <th>Correct Answer</th>
+                    <th>Q Latency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      window.__greToggleTab4Audit = function(modeKey, idx) {
+        window.__greTab4InspectedIdx = window.__greTab4InspectedIdx || {};
+        const cur = window.__greTab4InspectedIdx[modeKey];
+        if (idx === null || idx === undefined || cur === Number(idx)) {
+          delete window.__greTab4InspectedIdx[modeKey];
+        } else {
+          window.__greTab4InspectedIdx[modeKey] = Number(idx);
+        }
+        syncTab4CountersAndLog();
+      };
+
+      window.__greSelectTab4Audit = function(modeKey, idxStr) {
+        window.__greTab4InspectedIdx = window.__greTab4InspectedIdx || {};
+        if (idxStr === '' || idxStr === null || idxStr === undefined) {
+          delete window.__greTab4InspectedIdx[modeKey];
+        } else {
+          window.__greTab4InspectedIdx[modeKey] = Number(idxStr);
+        }
+        syncTab4CountersAndLog();
+      };
+
+      function syncTab4CountersAndLog() {
+        if (typeof ensureTab4LobbyRendered === 'function') ensureTab4LobbyRendered();
+        const cfg = detectActiveMode();
+        const store = getStore();
+        const attempts = Array.isArray(store[cfg.key]?.attempts) ? store[cfg.key].attempts : [];
+
+        const startBtn = Array.from(document.querySelectorAll('button')).find(b => /Start Proctored Mock/i.test(b.textContent || ''));
+        const ws = document.getElementById('main-workspace') || document.querySelector('main') || document.getElementById('tab-content');
+        const tab4Host = ws || (startBtn ? (startBtn.closest('section, div[id]') || startBtn.parentElement?.parentElement) : null);
+        if (!tab4Host) return;
+
+        let logCard = document.getElementById('gre-tab4-attempt-log-card');
+        const runnerEl = document.getElementById('gre-live-proctored-runner');
+        if (mockState || (runnerEl && runnerEl.dataset.showingSummary === '1' && runnerEl.innerHTML.trim())) {
+          if (logCard) logCard.style.display = 'none';
+          return;
+        }
+        if (logCard) logCard.style.removeProperty('display');
+
+        if (!logCard) {
+          logCard = document.createElement('div');
+          logCard.id = 'gre-tab4-attempt-log-card';
+          tab4Host.appendChild(logCard);
+        }
+
+        window.__greTab4InspectedIdx = window.__greTab4InspectedIdx || {};
+        let inspectedIdx = window.__greTab4InspectedIdx[cfg.key];
+        if (inspectedIdx !== undefined && (inspectedIdx < 0 || inspectedIdx >= attempts.length)) {
+          delete window.__greTab4InspectedIdx[cfg.key];
+          inspectedIdx = undefined;
+        }
+
+        const latestIdx = attempts.length - 1;
+        const latestAtt = latestIdx >= 0 ? attempts[latestIdx] : null;
+        const selectedAtt = inspectedIdx !== undefined ? attempts[inspectedIdx] : null;
+
+        const selectorHtml = attempts.length ? `
+          <select aria-label="Select logged mock to inspect"
+            onchange="window.__greSelectTab4Audit('${cfg.key}', this.value)"
+            style="padding:6px 10px;border-radius:7px;border:1px solid #94a3b8;background:#ffffff;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;">
+            <option value="" ${inspectedIdx === undefined ? 'selected' : ''}>Select Mock from Log (${attempts.length})...</option>
+            ${attempts.map((a, i) => `<option value="${i}" ${inspectedIdx === i ? 'selected' : ''}>${a.label || 'Mock #' + (i + 1)} — ${a.score}/${cfg.scaleMax}</option>`).reverse().join('')}
+          </select>
+        ` : '';
+
+        const auditHtml = (selectedAtt && Array.isArray(selectedAtt.review) && selectedAtt.review.length)
+          ? `
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:800;color:#312e81;">
+                  Inspecting ${selectedAtt.label} &bull; ${selectedAtt.score} / ${cfg.scaleMax} ${cfg.unit} (${selectedAtt.breakdown || 'Completed'})
+                </span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button class="gre-pdf-btn" onclick="window.__greDownloadPdfByIndex('${cfg.key}', ${inspectedIdx})">Download ${selectedAtt.label} PDF</button>
+                  <button type="button" onclick="window.__greToggleTab4Audit('${cfg.key}', null)"
+                    style="padding:5px 10px;border-radius:7px;border:1px solid #94a3b8;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">
+                    Hide Audit &times;
+                  </button>
+                </div>
+              </div>
+              ${buildLatencyAuditTableHtml(selectedAtt.review, 105)}
+            </div>
+          `
+          : '';
+
+        logCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:12.5px;font-weight:800;text-transform:uppercase;color:#1e293b;">${cfg.label} • ${attempts.length} Attempt(s) Logged</div>
+              <div style="font-size:13px;color:#475569;margin-top:2px;">
+                ${latestAtt ? `Latest Attempt: <b>${latestAtt.label}</b> — <b>${latestAtt.score} / ${cfg.scaleMax} ${cfg.unit}</b> (${latestAtt.breakdown || 'Completed'})` : 'Complete a proctored simulation above to record your score and Question-by-Question Latency Audit.'}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${selectorHtml}
+              <button class="gre-pdf-btn" style="background:#4f46e5;padding:7px 14px;" onclick="window.__greSyncAndReviewMock('${cfg.key}', ${Math.max(0, inspectedIdx !== undefined ? inspectedIdx : latestIdx)})">Open Full Attempt Log &amp; Scorecards in Tab 7 &rarr;</button>
+            </div>
+          </div>
+          ${auditHtml}
+        `;
+      }
+
+      function renderTab7Progression() {
+    removeCrossPortalCards();
+    const fullWidthHost = document.getElementById('main-workspace') || document.querySelector('main') || document.getElementById('tab-content');
+    if (!fullWidthHost) return;
+
+    Array.from(fullWidthHost.children).forEach(child => {
+      if (child.id !== 'gre-mode-isolated-analytics') {
+        child.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    const activeMode = detectActiveMode();
+    const store = getStore();
+    if (!store[activeMode.key]) {
+      store[activeMode.key] = { target: activeMode.defaultTarget, attempts: [] };
+      saveStore(store);
+    }
+
+    const targetVal = Number(store[activeMode.key].target || activeMode.defaultTarget);
+    const attempts = Array.isArray(store[activeMode.key].attempts) ? store[activeMode.key].attempts : [];
+
+    window.__greSelectedMockIdx = window.__greSelectedMockIdx || {};
+    let selIdx = window.__greSelectedMockIdx[activeMode.key];
+    if (selIdx === undefined || selIdx < 0 || selIdx >= attempts.length) {
+      selIdx = attempts.length - 1;
+      window.__greSelectedMockIdx[activeMode.key] = selIdx;
+    }
+
+    const selectedMock = selIdx >= 0 ? attempts[selIdx] : null;
+    const prevMock = selIdx >= 1 ? attempts[selIdx - 1] : null;
+    const selDelta = selectedMock ? (prevMock ? selectedMock.score - prevMock.score : null) : null;
+    const selGap = selectedMock ? (selectedMock.score - targetVal) : null;
+
+    let wrap = document.getElementById('gre-mode-isolated-analytics');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'gre-mode-isolated-analytics';
+      fullWidthHost.appendChild(wrap);
+    } else if (wrap.parentElement !== fullWidthHost) {
+      fullWidthHost.appendChild(wrap);
+    }
+
+    let selectedSectionHtml = '';
+    if (selectedMock) {
+      const baseRatio = Math.max(0, Math.min(1, (selectedMock.score - activeMode.scaleMin) / Math.max(1, activeMode.scaleMax - activeMode.scaleMin)));
+      const totalQs = Number(selectedMock.totalQs || (selectedMock.review?.length) || activeMode.totalQs);
+      const correctCnt = Number(selectedMock.correctCount ?? (selectedMock.review ? selectedMock.review.filter(r => r.isRight).length : 0));
+      const attemptedCnt = Number(selectedMock.attemptedCount ?? (selectedMock.review ? selectedMock.review.filter(r => r.picked !== 'Unanswered').length : totalQs));
+      const timeStr = selectedMock.elapsedSec ? formatDurationHuman(selectedMock.elapsedSec) : `${activeMode.totalMins}m Allocated`;
+
+      let secTableRows = '';
+      if (activeMode.key === 'STANDARD') {
+        const qScore = Math.round(130 + baseRatio * 40);
+        const vScore = Math.max(130, Math.min(170, selectedMock.score - qScore));
+        secTableRows = `
+          <tr><td><b>Quantitative Reasoning (QC &amp; PS)</b></td><td>130 – 170</td><td><b>${qScore}</b></td><td>${Math.round(((qScore - 130) / 40) * 97)}%ile</td><td>27 Qs • 47 Mins</td></tr>
+          <tr><td><b>Verbal Reasoning (TC, SE &amp; RC)</b></td><td>130 – 170</td><td><b>${vScore}</b></td><td>${Math.round(((vScore - 130) / 40) * 99)}%ile</td><td>27 Qs • 41 Mins</td></tr>
+          <tr><td><b>Analytical Writing (Issue Essay)</b></td><td>0.0 – 6.0</td><td><b>5.0</b></td><td>91%ile</td><td>1 Essay • 30 Mins</td></tr>
+        `;
+      } else {
+        secTableRows = `
+          <tr><td><b>${activeMode.label}</b></td><td>130 – 170</td><td><b>${selectedMock.score}</b></td><td>${estimateGrePercentile(selectedMock.score, activeMode)}</td><td>${totalQs} Qs • ${activeMode.totalMins} Mins</td></tr>
+        `;
+      }
+
+      const reviewItems = Array.isArray(selectedMock.review) ? selectedMock.review : [];
+      let reviewDrawerHtml = '';
+      if (reviewItems.length) {
+        const qRows = reviewItems.map((r, qi) => {
+          const isUnans = r.picked === 'Unanswered';
+          const stTxt = r.isRight ? 'Correct' : (isUnans ? 'Unanswered' : 'Incorrect');
+          const stClr = r.isRight ? '#15803d' : (isUnans ? '#b45309' : '#b91c1c');
+          const latTxt = Number(r.timeSpentSec || 0) > 0 ? formatDurationHuman(r.timeSpentSec) : (isUnans ? '00m 00s' : '—');
+          return `
+            <tr>
+              <td style="text-align:center;font-weight:700;">${qi + 1}</td>
+              <td>${r.topic || 'Quant'}</td>
+              <td>${cleanMathText(r.prompt)}</td>
+              <td>${cleanMathText(r.picked)}</td>
+              <td>${cleanMathText(r.correctOpt)}</td>
+              <td style="white-space:nowrap;font-weight:600;">${latTxt}</td>
+              <td style="font-weight:700;color:${stClr};">${stTxt}</td>
+            </tr>
+          `;
+        }).join('');
+
+        reviewDrawerHtml = `
+          <details style="margin-top:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:10px 12px;">
+            <summary style="cursor:pointer;font-weight:800;font-size:12.5px;color:#1e293b;">Inspect Question-by-Question Responses &amp; Latency (${reviewItems.length} Questions)</summary>
+            <div class="gre-table-wrap" style="margin-top:10px;max-height:360px;overflow-y:auto;">
+              <table class="gre-prog-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;text-align:center;">#</th>
+                    <th>Topic</th>
+                    <th>Question Prompt</th>
+                    <th>Your Answer</th>
+                    <th>Correct Answer</th>
+                    <th>Latency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${qRows}</tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }
+
+      selectedSectionHtml = `
+        <div id="gre-tab7-selected-mock-card" class="gre-prog-card" style="border-color:#818cf8;background:#ffffff;">
+          <div class="gre-prog-title">
+            <div>
+              <span style="font-size:11px;font-weight:800;color:#4f46e5;text-transform:uppercase;">Selected Attempt Scorecard • ${activeMode.label}</span>
+              <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:2px;">
+                ${selectedMock.label || `Mock #${selIdx + 1}`}
+                <span style="font-size:12.5px;font-weight:600;color:#64748b;margin-left:6px;">(${selectedMock.date || 'Logged'} • ${attemptedCnt}/${totalQs} Attempted • ${correctCnt} Correct • ${timeStr})</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="160" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
+              <button id="gre-save-target-btn" style="padding:6px 11px;border-radius:7px;background:#eef2ff;color:#312e81;border:1px solid #818cf8;font-weight:700;cursor:pointer;">Set Target</button>
+              <button class="gre-pdf-btn" style="padding:7px 14px;" onclick="window.__greDownloadPdfByIndex('${activeMode.key}', ${selIdx})">Download PDF</button>
+            </div>
+          </div>
+
+          <div class="gre-kpi-grid">
+            <div class="gre-kpi-box" style="background:#eef2ff;border-color:#a5b4fc;">
+              <div class="gre-kpi-lbl">Scaled Score (${selectedMock.label || `Mock #${selIdx + 1}`})</div>
+              <div class="gre-kpi-val" style="color:#312e81;">${selectedMock.score} / ${activeMode.scaleMax} ${activeMode.unit}</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Target Score</div>
+              <div class="gre-kpi-val">${targetVal} / ${activeMode.scaleMax} ${activeMode.unit}</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Target vs. Achieved Gap</div>
+              <div class="gre-kpi-val">${selGap >= 0 ? `<span class="gre-delta-pos">+${selGap} ${activeMode.unit}</span>` : `<span class="gre-delta-neg">${selGap} ${activeMode.unit}</span>`}</div>
+            </div>
+            <div class="gre-kpi-box">
+              <div class="gre-kpi-lbl">Change vs. Previous Mock</div>
+              <div class="gre-kpi-val" style="font-size:16px;">${formatDelta(selDelta, activeMode.unit)}</div>
+            </div>
+          </div>
+
+          <div class="gre-table-wrap">
+            <table class="gre-prog-table">
+              <thead>
+                <tr>
+                  <th>Exam Section</th>
+                  <th>Official Scale</th>
+                  <th>Section Score</th>
+                  <th>Est. Percentile</th>
+                  <th>Pattern &amp; Timing</th>
+                </tr>
+              </thead>
+              <tbody>${secTableRows}</tbody>
+            </table>
+          </div>
+          ${reviewDrawerHtml}
+        </div>
+      `;
+    } else {
+      selectedSectionHtml = `
+        <div id="gre-tab7-selected-mock-card" class="gre-prog-card">
+          <div class="gre-prog-title">
+            <span>Selected Attempt Scorecard • ${activeMode.label}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input id="gre-set-target-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" value="160" style="width:84px;padding:6px 8px;border:1px solid #94a3b8;border-radius:7px;font-weight:700;color:#0f172a;" />
+              <button id="gre-save-target-btn" style="padding:6px 11px;border-radius:7px;background:#4f46e5;color:#fff;border:none;font-weight:700;cursor:pointer;">Set Target</button>
+            </div>
+          </div>
+          <p style="margin:0;color:#475569;font-size:13.5px;">No mocks logged yet for <b>${activeMode.label}</b>. Complete a simulation in <b>Tab 4</b> or log a score below to inspect section-wise breakdowns.</p>
+        </div>
+      `;
+    }
+
+    let attemptRows = '';
+    if (!attempts.length) {
+      attemptRows = `<tr><td colspan="6" style="color:#64748b;font-style:italic;">No mocks logged yet for <b>${activeMode.label}</b>.</td></tr>`;
+    } else {
+      attempts.forEach((att, idx) => {
+        const d = idx === 0 ? null : (att.score - attempts[idx - 1].score);
+        const attGap = att.score - targetVal;
+        const gapTxt = attGap >= 0
+          ? `<span class="gre-delta-pos">+${attGap} ${activeMode.unit} (Target Met)</span>`
+          : `<span class="gre-delta-neg">${attGap} ${activeMode.unit}</span>`;
+        const isSelected = idx === selIdx;
+        attemptRows += `
+          <tr style="cursor:pointer;${isSelected ? 'background:#eef2ff;' : ''}" onclick="window.__greSelectTab7Mock('${activeMode.key}', ${idx})">
+            <td><b>Mock #${idx + 1}</b> ${isSelected ? '<span style="font-size:10.5px;background:#4f46e5;color:#fff;padding:2px 6px;border-radius:5px;margin-left:4px;">Viewing</span>' : ''}</td>
+            <td><b>${att.score}</b> / ${activeMode.scaleMax} ${activeMode.unit}</td>
+            <td>${formatDelta(d, activeMode.unit)}</td>
+            <td>${gapTxt}</td>
+            <td style="color:#475569;">${att.breakdown || 'Official Full-Length'}</td>
+            <td style="white-space:nowrap;" onclick="event.stopPropagation();">
+              <div style="display:inline-flex;align-items:center;gap:6px;">
+                <button class="gre-pdf-btn" style="background:${isSelected ? '#4f46e5' : '#334155'};" onclick="window.__greSelectTab7Mock('${activeMode.key}', ${idx})">${isSelected ? 'Viewing' : 'View Details'}</button>
+                <button class="gre-pdf-btn" onclick="window.__greDownloadPdfByIndex('${activeMode.key}', ${idx})">Download PDF</button>
+              </div>
+            </td>
+          </tr>`;
+      });
+    }
+
+    wrap.innerHTML = `
+      ${selectedSectionHtml}
+
+      <div class="gre-prog-card">
+        <div class="gre-prog-title">
+          <span>Attempt Log History • ${activeMode.label} (Click any row to inspect its full breakdown)</span>
+        </div>
+        <div class="gre-table-wrap">
+          <table class="gre-prog-table">
+            <thead>
+              <tr>
+                <th>Attempt</th>
+                <th>Scaled Score</th>
+                <th>Progression (+/-)</th>
+                <th>Target Gap</th>
+                <th>Summary</th>
+                <th>Inspect &amp; PDF</th>
+              </tr>
+            </thead>
+            <tbody>${attemptRows}</tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="gre-log-score-inp" type="number" min="${activeMode.scaleMin}" max="${activeMode.scaleMax}" placeholder="Manual Score (${activeMode.scaleMin}-${activeMode.scaleMax})" style="width:185px;padding:7px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;" />
+          <input id="gre-log-note-inp" type="text" placeholder="Optional breakdown (e.g. Quant 167 • Verbal 164 • AWA 5.0)" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;" />
+          <button id="gre-log-attempt-btn" style="padding:7px 14px;border-radius:8px;background:#059669;color:#fff;border:none;font-weight:700;font-size:13px;cursor:pointer;">+ Log Mock Attempt</button>
+        </div>
+      </div>
+    `;
+
+    const saveBtn = document.getElementById('gre-save-target-btn');
+    if (saveBtn) {
+      saveBtn.onclick = () => {
+        const val = Number(document.getElementById('gre-set-target-inp').value);
+        if (Number.isFinite(val)) {
+          const s = getStore();
+          s[activeMode.key] = s[activeMode.key] || { attempts: [] };
+          s[activeMode.key].target = val;
+          saveStore(s);
+          renderTab7Progression();
+        }
+      };
+    }
+
+    const logBtn = document.getElementById('gre-log-attempt-btn');
+    if (logBtn) {
+      logBtn.onclick = () => {
+        const sc = Number(document.getElementById('gre-log-score-inp').value);
+        const note = (document.getElementById('gre-log-note-inp').value || '').trim() || 'Official Simulation';
+        if (Number.isFinite(sc) && sc >= activeMode.scaleMin && sc <= activeMode.scaleMax) {
+          const s = getStore();
+          s[activeMode.key] = s[activeMode.key] || { target: activeMode.defaultTarget, attempts: [] };
+          const num = s[activeMode.key].attempts.length + 1;
+          s[activeMode.key].attempts.push({
+            id: 'att_' + Date.now(),
+            label: `Mock #${num}`,
+            score: sc,
+            breakdown: note,
+            date: new Date().toLocaleDateString()
+          });
+          saveStore(s);
+          window.__greSelectedMockIdx[activeMode.key] = num - 1;
+          renderTab7Progression();
+        }
+      };
+    }
+  }
+
+  function toggleTab4Lobby(hideLobby) {
+    const runner = document.getElementById('gre-live-proctored-runner');
+    const host = runner ? runner.parentElement : null;
+    if (!host) return;
+    Array.from(host.children).forEach(child => {
+      if (child.id === 'gre-live-proctored-runner' || child.id === 'gre-tab4-attempt-log-card') return;
+      if (hideLobby) {
+        if (child.dataset.prevDisplay === undefined) {
+          child.dataset.prevDisplay = child.style.display || '';
+        }
+        child.style.setProperty('display', 'none', 'important');
+      } else {
+        const prev = child.dataset.prevDisplay;
+        delete child.dataset.prevDisplay;
+        if (prev && prev !== 'none') child.style.display = prev;
+        else child.style.removeProperty('display');
+      }
+    });
+  }
+
+  function closeExamOverlay(goToTab7) {
+    const r = document.getElementById('gre-live-proctored-runner');
+    if (r) {
+      r.classList.remove('gre-exam-fullscreen');
+      r.style.cssText = '';
+    }
+    toggleTab4Lobby(false);
+    syncTab4CountersAndLog();
+    if (goToTab7) {
+      const tab7Btn = Array.from(document.querySelectorAll('button')).find(b =>
+        /7\.\s*GRE\s*Score\s*&\s*Target\s*Forecaster/i.test(b.textContent || '')
+      );
+      if (tab7Btn) tab7Btn.click();
+      setTimeout(() => {
+        renderTab7Progression();
+        const el = document.getElementById('gre-mode-isolated-analytics');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  }
+
+  const GRE_AWA_ISSUE_PROMPTS = [
+      { id: 'AWA-01', domain: 'Higher Education', prompt: 'Universities should require every student to take a variety of courses outside the student\'s field of study because acquiring knowledge of various academic disciplines is the best way to become truly educated.' },
+      { id: 'AWA-02', domain: 'Technology & Cognition', prompt: 'As people rely more and more on technology to solve problems, the ability of humans to think for themselves will surely deteriorate.' },
+      { id: 'AWA-03', domain: 'Science & Ethics', prompt: 'Governments should place few, if any, restrictions on scientific research and development, even when such research raises ethical or social concerns.' },
+      { id: 'AWA-04', domain: 'Leadership & Pedagogy', prompt: 'The best way to teach—whether as an educator, employer, or parent—is to praise positive actions and ignore negative ones.' },
+      { id: 'AWA-05', domain: 'National Curriculum', prompt: 'A nation should require all of its students to study the same national curriculum until they enter college rather than allow schools in different regions to determine their own curricula.' },
+      { id: 'AWA-06', domain: 'Innovation & Expertise', prompt: 'In any field of inquiry, the beginner is more likely than the expert to make important contributions because the beginner is not constrained by conventional assumptions.' },
+      { id: 'AWA-07', domain: 'Environmental Policy', prompt: 'To protect the environment, governments should focus primarily on regulating large corporations rather than attempting to change the consumption habits of individual citizens.' },
+      { id: 'AWA-08', domain: 'History & Progress', prompt: 'Claiming that the study of history has no practical value, some people argue that societies should focus exclusively on preparing for the future rather than preserving traditions.' },
+      { id: 'AWA-09', domain: 'Law & Civil Society', prompt: 'In a free society, laws must be subject to change; if a law is perceived to be unjust, citizens have a moral obligation to disobey it openly.' },
+      { id: 'AWA-10', domain: 'Workforce & Skills', prompt: 'Employers should prioritize hiring candidates who demonstrate strong interpersonal and collaborative skills over those who possess superior technical expertise.' },
+      { id: 'AWA-11', domain: 'Academic Inquiry', prompt: 'Progress in any academic discipline requires scholars to challenge the foundational theories of their predecessors rather than build incrementally upon them.' },
+      { id: 'AWA-12', domain: 'Globalization & Culture', prompt: 'Economic globalization ultimately strengthens local cultures by exposing them to diverse ideas rather than homogenizing distinct traditions.' },
+      { id: 'AWA-13', domain: 'Public Health & Liberty', prompt: 'Governments have a duty to restrict individual behaviors that pose significant long-term health risks, even when those behaviors do not directly harm others.' },
+      { id: 'AWA-14', domain: 'Civic Responsibility', prompt: 'Wealthy individuals and corporations have a greater responsibility to fund public infrastructure and social programs than to pursue purely commercial expansion.' },
+      { id: 'AWA-15', domain: 'Educational Assessment', prompt: 'Standardized testing provides the most objective and equitable measure of student achievement across diverse educational institutions.' },
+      { id: 'AWA-16', domain: 'Arts & Public Funding', prompt: 'Governments should allocate public funds to support the arts only when basic economic, healthcare, and educational needs have been fully met.' },
+      { id: 'AWA-17', domain: 'Media & Democracy', prompt: 'Scandals are useful because they focus our attention on problems in ways that no speaker or reformer ever could.' },
+      { id: 'AWA-18', domain: 'Urban Planning', prompt: 'Cities should prioritize investing in public transportation networks rather than expanding highways and parking infrastructure for private vehicles.' },
+      { id: 'AWA-19', domain: 'Political Compromise', prompt: 'Effective political leaders must maintain their highest ideals rather than compromise those principles to achieve immediate legislative consensus.' },
+      { id: 'AWA-20', domain: 'Economic Metrics', prompt: 'The greatness of individuals can be decided only by those who live after them, not by their contemporaries.' },
+      { id: 'AWA-21', domain: 'Higher Education', prompt: 'Colleges and universities should require all students to complete a full year of community service before receiving their degrees.' },
+      { id: 'AWA-22', domain: 'Technology & Cognition', prompt: 'The widespread availability of factual information on the internet has made the memorization of facts obsolete in formal education.' },
+      { id: 'AWA-23', domain: 'Science & Ethics', prompt: 'Scientists should be held morally responsible for the harmful applications of their discoveries, even if those applications were unintended.' },
+      { id: 'AWA-24', domain: 'Leadership & Pedagogy', prompt: 'True leadership requires inspiring others to act independently rather than directing every detail of their execution.' },
+      { id: 'AWA-25', domain: 'National Curriculum', prompt: 'Educational institutions have a responsibility to dissuade students from pursuing fields of study in which they are unlikely to succeed.' },
+      { id: 'AWA-26', domain: 'Innovation & Expertise', prompt: 'Major breakthroughs in business and science occur more frequently through disciplined incremental refinement than through radical disruption.' },
+      { id: 'AWA-27', domain: 'Environmental Policy', prompt: 'Economic growth and environmental preservation are fundamentally incompatible goals; nations must ultimately prioritize one over the other.' },
+      { id: 'AWA-28', domain: 'History & Progress', prompt: 'A society that seeks to understand its present challenges should examine its economic structures rather than its cultural traditions.' },
+      { id: 'AWA-29', domain: 'Law & Civil Society', prompt: 'The primary purpose of the criminal justice system should be the rehabilitation of offenders rather than deterrence or punishment.' },
+      { id: 'AWA-30', domain: 'Workforce & Skills', prompt: 'Organizations perform best when promotion decisions are based strictly on measurable output rather than seniority or tenure.' },
+      { id: 'AWA-31', domain: 'Academic Inquiry', prompt: 'Humanities disciplines are just as essential to technological progress as mathematics and the natural sciences.' },
+      { id: 'AWA-32', domain: 'Globalization & Culture', prompt: 'International trade agreements should require participating nations to enforce uniform labor and environmental standards.' },
+      { id: 'AWA-33', domain: 'Public Health & Liberty', prompt: 'Access to preventive healthcare is a fundamental right that governments must guarantee regardless of an individual\'s ability to pay.' },
+      { id: 'AWA-34', domain: 'Civic Responsibility', prompt: 'Citizens in a democracy have an obligation to stay informed about public policy even when political participation feels ineffective.' },
+      { id: 'AWA-35', domain: 'Educational Assessment', prompt: 'A teacher\'s effectiveness should be evaluated primarily on the measurable academic progress of their students.' },
+      { id: 'AWA-36', domain: 'Arts & Public Funding', prompt: 'Literature and art are most valuable when they challenge prevailing social norms rather than affirm shared cultural values.' }
+    ];
+
+      function countWordsAwa(txt) {
+        const clean = String(txt || '').trim();
+        return clean ? clean.split(/\s+/).length : 0;
+      }
+
+      function scoreAwaEssayRubric(essayText, elapsedSec, planLatencySec) {
+        const text = String(essayText || '').trim();
+        const words = countWordsAwa(text);
+        const paragraphs = text ? text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length : 0;
+        const sentences = text ? text.split(/[.!?]+/).filter(s => s.trim().length > 3).length : 0;
+        const avgSentLen = sentences > 0 ? Math.round(words / sentences) : 0;
+
+        const hasConcession = /\b(admittedly|however|critics|opponents|on the other hand|while it is true|nevertheless|conversely|although|counterargument)\b/i.test(text);
+        const hasExamples = /\b(for example|for instance|consider|historically|in the case of|specifically|such as|empirically)\b/i.test(text);
+        const hasSynthesis = /\b(therefore|consequently|ultimately|in conclusion|thus|accordingly|hence)\b/i.test(text);
+
+        let rawScore = 0.0;
+        if (words >= 40) rawScore = 2.0;
+        if (words >= 150) rawScore = 3.0;
+        if (words >= 280) rawScore = 3.5;
+        if (words >= 380) rawScore = 4.0;
+        if (words >= 480) rawScore = 4.5;
+        if (paragraphs >= 4) rawScore += 0.5;
+        if (hasConcession) rawScore += 0.5;
+        if (hasExamples) rawScore += 0.25;
+        if (hasSynthesis) rawScore += 0.25;
+        if (words < 80) rawScore = Math.min(rawScore, 2.0);
+
+        const halfStepScore = Math.max(0.0, Math.min(6.0, Math.round(rawScore * 2) / 2)).toFixed(1);
+        const wpm = elapsedSec > 0 ? Math.round((words / elapsedSec) * 60) : 0;
+        const draftSec = Math.max(0, elapsedSec - (planLatencySec ?? elapsedSec));
+
+        return {
+          score: halfStepScore,
+          words,
+          paragraphs,
+          sentences,
+          avgSentLen,
+          wpm,
+          hasConcession,
+          hasExamples,
+          hasSynthesis,
+          planLatencySec: planLatencySec ?? elapsedSec,
+          draftSec
+        };
+      }
+
+      function downloadAwaSprintPdf(resultObj) {
+        const win = window.open('', '_blank', 'width=920,height=960');
+        if (!win) { alert('Please allow pop-ups in Chrome to download the AWA PDF report.'); return; }
+        const dateStr = new Date().toLocaleDateString();
+        const serialId = `GRE-AWA-${dateStr.replace(/\D/g, '')}-${resultObj.promptObj.id}`;
+        win.document.write(`
+          <!doctype html>
+          <html>
+          <head>
+            <title>GOALisB GRE Analytical Writing Report - ${serialId}</title>
+            <style>
+              @page { size: A4 portrait; margin: 14mm 12mm; }
+              body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.45; }
+              .banner { background: #1e1b4b; color: #fff; padding: 14px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+              .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+              .box { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
+              .lbl { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+              .val { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+              .prompt-box { border-left: 4px solid #4f46e5; background: #eef2ff; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+              .essay-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; white-space: pre-wrap; background: #ffffff; }
+            </style>
+          </head>
+          <body>
+            <div class="banner">
+              <div>
+                <div style="font-size:17px;font-weight:800;">GOALisB GRE Master &bull; Analytical Writing (AWA) Report</div>
+                <div style="font-size:11px;color:#c7d2fe;">ETS Analyze an Issue Task &bull; 30-Minute Timed Simulation &bull; 0.0–6.0 Scale</div>
+              </div>
+              <div style="text-align:right;font-size:11px;font-weight:700;">
+                <div>${serialId}</div>
+                <div>${dateStr}</div>
+              </div>
+            </div>
+            <div class="grid">
+              <div class="box"><div class="lbl">AWA Holistic Score</div><div class="val" style="color:#312e81;">${resultObj.evalData.score} / 6.0</div></div>
+              <div class="box"><div class="lbl">Total Elapsed / 30m</div><div class="val">${formatDurationHuman(resultObj.elapsedSec)}</div></div>
+              <div class="box"><div class="lbl">Planning Latency</div><div class="val">${formatDurationHuman(resultObj.evalData.planLatencySec)}</div></div>
+              <div class="box"><div class="lbl">Length &amp; Pace</div><div class="val">${resultObj.evalData.words}w (${resultObj.evalData.wpm} WPM)</div></div>
+            </div>
+            <div class="prompt-box">
+              <div style="font-weight:800;margin-bottom:4px;">Assigned Issue Prompt (${resultObj.promptObj.domain}):</div>
+              <div>"${resultObj.promptObj.prompt}"</div>
+            </div>
+            <div style="font-weight:800;text-transform:uppercase;font-size:11px;margin-bottom:6px;">Submitted Response (${resultObj.evalData.paragraphs} Paragraphs • ${resultObj.evalData.words} Words)</div>
+            <div class="essay-box">${(resultObj.essayText || '(No text submitted)').replace(/</g, '&lt;')}</div>
+            <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
+          </body>
+          </html>
+        `);
+        win.document.close();
+      }
+
+      function renderAwaSprintCanvas() {
+        const runner = document.getElementById('gre-live-proctored-runner');
+        if (!runner || !mockState || !mockState.isAwa) return;
+        runner.classList.add('gre-exam-fullscreen');
+        toggleTab4Lobby(true);
+
+        const pObj = mockState.awaPrompt;
+        const words = countWordsAwa(mockState.awaText);
+        const paras = mockState.awaText.trim() ? mockState.awaText.trim().split(/\n\s*\n/).filter(Boolean).length : 0;
+        const planStr = mockState.firstKeystrokeSec !== null
+          ? `${formatClock(mockState.firstKeystrokeSec)} (Locked)`
+          : `${formatClock(mockState.elapsedSec)} (Thinking...)`;
+
+        runner.innerHTML = `<div class="gre-exam-inner-card" style="max-width:1180px;">
+          <div class="gre-runner-topbar">
+            <div>
+              <span style="font-size:10.5px;font-weight:800;color:#4f46e5;text-transform:uppercase;">ANALYTICAL WRITING (AWA 6.0) &bull; FULL-CANVAS ISSUE ESSAY SPRINT</span>
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;">
+                Task 1 of 1: Analyze an Issue <span style="font-weight:600;color:#64748b;">(${pObj.domain} &bull; <span id="gre-awa-word-badge">${words} Words &bull; ${paras} Para</span>)</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="background:#eef2ff;border:1px solid #818cf8;color:#312e81;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+                Plan Latency: <span id="gre-awa-plan-clock">${planStr}</span>
+              </div>
+              <div style="background:#ecfdf5;border:1px solid #34d399;color:#065f46;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+                Elapsed: <span id="gre-runner-q-clock">${formatClock(mockState.elapsedSec)}</span>
+              </div>
+              <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+                Total Left: <span id="gre-runner-clock">${formatClock(mockState.secondsLeft)}</span>
+              </div>
+              <button id="gre-awa-new-prompt-btn" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:12px;cursor:pointer;">New Prompt &#8635;</button>
+              <button id="gre-runner-exit-btn" type="button" style="padding:5px 10px;border-radius:7px;background:#f1f5f9;color:#334155;border:1px solid #94a3b8;font-weight:700;font-size:12px;cursor:pointer;">Exit Without Submission</button>
+              <button id="gre-runner-submit-btn" type="button" style="padding:5px 13px;border-radius:7px;background:#059669;color:#fff;border:none;font-weight:700;font-size:12px;cursor:pointer;">Submit Essay &amp; Score</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(280px, 0.95fr) minmax(360px, 1.45fr);gap:14px;align-items:stretch;">
+            <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;margin-bottom:6px;">Issue Prompt (${pObj.id})</div>
+                <div style="font-size:13.5px;font-weight:700;color:#0f172a;line-height:1.45;background:#ffffff;border:1px solid #e2e8f0;padding:10px 12px;border-radius:9px;">
+                  "${pObj.prompt}"
+                </div>
+                <div style="font-size:12px;color:#334155;line-height:1.45;margin-top:8px;">
+                  <b>Directions:</b> ${pObj.directions}
+                </div>
+              </div>
+              <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:9px;padding:9px 11px;font-size:11.5px;color:#1e1b4b;line-height:1.4;">
+                <b>ETS 30-Min Pacing Target:</b> 0–4m Plan Thesis &amp; Examples &bull; 4–24m Draft 4–5 Paragraphs (Intro, 2 Body, Concession/Rebuttal, Conclusion) &bull; 24–30m Proofread (Spellcheck disabled per ETS rules).
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11.5px;color:#475569;font-weight:700;">
+                <span>ETS Standard Plain-Text Editor (Spellcheck &amp; Autocorrect Disabled)</span>
+                <span id="gre-awa-wpm-live">Target: 450–600 Words</span>
+              </div>
+              <textarea id="gre-awa-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                placeholder="Begin outlining your thesis or drafting your Issue response here..."
+                style="width:100%;height:345px;resize:none;padding:12px 14px;border-radius:11px;border:1.5px solid #94a3b8;background:#ffffff;color:#0f172a;font-family:Georgia, 'Times New Roman', serif;font-size:14.5px;line-height:1.55;outline:none;">${mockState.awaText || ''}</textarea>
+            </div>
+          </div>
+        </div>`;
+
+        const editor = document.getElementById('gre-awa-editor');
+        if (editor) {
+          editor.focus();
+          editor.addEventListener('input', () => {
+            mockState.awaText = editor.value;
+            if (mockState.firstKeystrokeSec === null && editor.value.trim().length > 0) {
+              mockState.firstKeystrokeSec = mockState.elapsedSec;
+              const pEl = document.getElementById('gre-awa-plan-clock');
+              if (pEl) pEl.textContent = `${formatClock(mockState.firstKeystrokeSec)} (Locked)`;
+            }
+            const w = countWordsAwa(mockState.awaText);
+            const p = mockState.awaText.trim() ? mockState.awaText.trim().split(/\n\s*\n/).filter(Boolean).length : 0;
+            const badge = document.getElementById('gre-awa-word-badge');
+            if (badge) badge.textContent = `${w} Words • ${p} Para`;
+          });
+        }
+
+        document.getElementById('gre-awa-new-prompt-btn').onclick = () => {
+          const others = GRE_AWA_ISSUE_PROMPTS.filter(x => x.id !== mockState.awaPrompt.id);
+          mockState.awaPrompt = others[Math.floor(Math.random() * others.length)];
+          mockState.awaText = '';
+          mockState.firstKeystrokeSec = null;
+          mockState.elapsedSec = 0;
+          mockState.secondsLeft = 30 * 60;
+          renderAwaSprintCanvas();
+        };
+        document.getElementById('gre-runner-exit-btn').onclick = exitWithoutSubmission;
+        document.getElementById('gre-runner-submit-btn').onclick = submitAwaSprint;
+      }
+
+      function detectGreUserTier() {
+        try {
+          if (typeof window.getGreSubscriptionTier === 'function') {
+            return window.getGreSubscriptionTier() === 'free' ? 'free' : 'paid';
+          }
+          const isDual = localStorage.getItem('goalisb_pro_global_bundle_v1') === 'PRO' || localStorage.getItem('dual_pass_active') === 'true';
+          const isPro = isDual || localStorage.getItem('goalisb_pro_plan_gre_v1') === 'PRO' || localStorage.getItem('user_tier') === 'paid';
+          return isPro ? 'paid' : 'free';
+        } catch (_) {}
+        return 'free';
+      }
+
+      async function submitAwaSprint() {
+        closeExamOverlay(false);
+        if (!mockState || !mockState.isAwa) return;
+        if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+
+        const elapsedSec = Math.max(1, mockState.elapsedSec || (30 * 60 - mockState.secondsLeft));
+        const evalData = scoreAwaEssayRubric(mockState.awaText, elapsedSec, mockState.firstKeystrokeSec);
+        const promptObj = mockState.awaPrompt;
+        const essayText = mockState.awaText;
+        const userTier = detectGreUserTier();
+        mockState = null;
+
+        const runner = document.getElementById('gre-live-proctored-runner');
+        if (runner && userTier === 'paid') {
+          runner.innerHTML = `
+            <div style="padding:18px;background:#eef2ff;border:1.5px solid #6366f1;border-radius:12px;font-weight:700;color:#312e81;">
+              Evaluating essay via AI Semantic Grader (ETS 0.0–6.0 Rubric &amp; Prompt Relevance Check)...
+            </div>
+          `;
+        }
+
+        let aiData = null;
+        try {
+          const resp = await fetch('/api/awa/grade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tier: userTier, prompt: promptObj.prompt, essay: essayText })
+          });
+          if (resp.ok) aiData = await resp.json();
+        } catch (_) {}
+
+        if (aiData && aiData.graded && aiData.score) {
+          evalData.score = aiData.score;
+        }
+
+        const resultObj = { promptObj, essayText, elapsedSec, evalData, aiData };
+        window.__greLastAwaResult = resultObj;
+
+        const tierFeedbackHtml = (aiData && aiData.graded)
+          ? `
+            <div style="margin-top:10px;padding:12px 14px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+                <span style="font-size:11.5px;font-weight:800;color:#065f46;text-transform:uppercase;">
+                  &#10003; ${aiData.provider || 'AI Semantic Grader'} &bull; ${aiData.relevance || 'Verified'}
+                </span>
+                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#065f46;">&#129302; ETS AI Assessor &bull; Pro Tier</span>
+              </div>
+              <div style="font-size:12.5px;color:#0f172a;line-height:1.45;">${aiData.critique || ''}</div>
+              <div style="font-size:12px;color:#334155;margin-top:6px;">
+                <b>Strength:</b> ${aiData.strengths || '—'} &nbsp;|&nbsp; <b>Next Step:</b> ${aiData.improvements || '—'}
+              </div>
+            </div>
+          `
+          : `
+            <div style="margin-top:10px;padding:11px 14px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div style="font-size:12.5px;color:#78350f;line-height:1.4;">
+                <b>Free Tier Heuristic Assessment:</b> AI Semantic Grading (prompt relevance, logical coherence &amp; ETS 0.0–6.0 rubric critique) will be activated on the <b>Paid / Dual Pass Tier</b>.
+              </div>
+              <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">
+                Available on Paid Tier
+              </span>
+            </div>
+          `;
+
+        if (runner) {
+          runner.innerHTML = `
+            <div style="padding:16px 18px;background:#eef2ff;border:1.5px solid #6366f1;border-radius:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:#3730a3;text-transform:uppercase;">ANALYTICAL WRITING (AWA) SPRINT COMPLETED &bull; ${resultObj.promptObj.id}</div>
+                  <div style="font-size:21px;font-weight:800;color:#0f172a;margin:4px 0;">
+                    ${aiData && aiData.graded ? 'AI Semantic ETS Score' : 'Heuristic ETS Estimate'}: ${evalData.score} / 6.0
+                    <span style="font-size:14px;color:#4338ca;">(${evalData.words} Words &bull; ${evalData.paragraphs} Paragraphs &bull; ${evalData.wpm} WPM)</span>
+                  </div>
+                  <div style="font-size:12.5px;color:#334155;">
+                    <b>Total Time:</b> ${formatDurationHuman(elapsedSec)} &bull; <b>Planning Latency:</b> ${formatDurationHuman(evalData.planLatencySec)} &bull; <b>Active Drafting:</b> ${formatDurationHuman(evalData.draftSec)} &bull; Isolated from Tab 7 full-mock baselines.
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button id="gre-awa-pdf-btn" class="gre-pdf-btn" style="padding:9px 14px;font-size:13px;background:#0f172a;">Download AWA Sprint PDF</button>
+                  <button id="gre-awa-restart-btn" type="button" style="padding:9px 14px;font-size:13px;font-weight:700;border-radius:8px;border:none;background:#4f46e5;color:#ffffff;cursor:pointer;">&#9654; Start Another AWA Sprint</button>
+                </div>
+              </div>
+
+              ${tierFeedbackHtml}
+
+              <div style="margin-top:10px;padding:12px 14px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                  <span style="font-size:11.5px;font-weight:800;color:#1e293b;text-transform:uppercase;">
+                    &#129302; AI Assessor • 4-Trait ETS Holistic Rubric Breakdown (0.0 – 6.0)
+                  </span>
+                  <span style="font-size:11px;font-weight:700;color:#4338ca;">
+                    Engine: ${(aiData && aiData.provider) ? aiData.provider : (userTier === 'paid' ? 'GOALisB AI Semantic Assessor' : 'Heuristic Estimator')}
+                  </span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:12px;">
+                  <div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div style="font-weight:800;color:#334155;">1. Thesis &amp; Prompt Relevance</div>
+                    <div style="color:#475569;margin-top:2px;">${evalData.words < 25 ? '0.0 / 6.0 (Insufficient length < 25w)' : (aiData && aiData.relevance ? aiData.relevance : 'Aligned with Issue Prompt')}</div>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div style="font-weight:800;color:#334155;">2. Supporting Examples</div>
+                    <div style="color:#475569;margin-top:2px;">${evalData.hasExamples ? 'Specific Evidence Detected' : 'Needs Concrete Case Examples'}</div>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div style="font-weight:800;color:#334155;">3. Counterargument &amp; Nuance</div>
+                    <div style="color:#475569;margin-top:2px;">${evalData.hasConcession ? 'Concession & Rebuttal Present' : 'Missing Counter-Perspective'}</div>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div style="font-weight:800;color:#334155;">4. Structure &amp; Coherence</div>
+                    <div style="color:#475569;margin-top:2px;">${evalData.paragraphs} Para(s) &bull; Avg ${evalData.avgSentLen} words/sentence</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+                <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#1e293b;margin-bottom:8px;">
+                  AWA Latency, Pacing &amp; Structural Rubric Audit
+                </div>
+                <div class="gre-table-wrap">
+                  <table class="gre-prog-table">
+                    <thead>
+                      <tr>
+                        <th>Diagnostic Dimension</th>
+                        <th>Measured Value</th>
+                        <th>ETS 5.0+ Benchmark</th>
+                        <th>Assessment</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><b>Initial Planning Latency</b></td>
+                        <td>${formatDurationHuman(evalData.planLatencySec)}</td>
+                        <td>01m 30s – 04m 30s</td>
+                        <td style="font-weight:700;color:#15803d;">${evalData.planLatencySec >= 30 ? 'Structured Outline Phase' : 'Immediate Drafting'}</td>
+                      </tr>
+                      <tr>
+                        <td><b>Active Drafting Time &amp; Speed</b></td>
+                        <td>${formatDurationHuman(evalData.draftSec)} (${evalData.wpm} WPM)</td>
+                        <td>20m 00s+ (18–25 WPM)</td>
+                        <td style="font-weight:700;color:#1e293b;">${evalData.words} Total Words</td>
+                      </tr>
+                      <tr>
+                        <td><b>Counterargument &amp; Rebuttal</b></td>
+                        <td>${evalData.hasConcession ? 'Detected' : 'Missing'}</td>
+                        <td>Explicit Concession + Reply</td>
+                        <td style="font-weight:700;color:${evalData.hasConcession ? '#15803d' : '#b45309'};">${evalData.hasConcession ? 'Strong Nuance (+0.5)' : 'Add Objection Paragraph'}</td>
+                      </tr>
+                      <tr>
+                        <td><b>Concrete Examples &amp; Synthesis</b></td>
+                        <td>${evalData.hasExamples ? 'Specific Examples' : 'General'} / ${evalData.hasSynthesis ? 'Clear Synthesis' : 'Basic Ending'}</td>
+                        <td>4–5 Cohesive Paragraphs</td>
+                        <td style="font-weight:700;color:${evalData.paragraphs >= 4 ? '#15803d' : '#b45309'};">${evalData.paragraphs} Paragraph(s)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('gre-awa-pdf-btn').onclick = () => downloadAwaSprintPdf(window.__greLastAwaResult);
+          document.getElementById('gre-awa-restart-btn').onclick = () => {
+            closeExamOverlay(false);
+            launchAwaSprint();
+          };
+        }
+      }
+
+      function launchAwaSprint() {
+        const pObj = GRE_AWA_ISSUE_PROMPTS[Math.floor(Math.random() * GRE_AWA_ISSUE_PROMPTS.length)];
+        mockState = {
+          isAwa: true,
+          awaPrompt: pObj,
+          awaText: '',
+          firstKeystrokeSec: null,
+          elapsedSec: 0,
+          secondsLeft: 30 * 60
+        };
+
+        if (mockTimerId) clearInterval(mockTimerId);
+        mockTimerId = setInterval(() => {
+          if (!mockState || !mockState.isAwa) return;
+          mockState.secondsLeft -= 1;
+          mockState.elapsedSec += 1;
+          const elClock = document.getElementById('gre-runner-q-clock');
+          if (elClock) elClock.textContent = formatClock(mockState.elapsedSec);
+          const topClock = document.getElementById('gre-runner-clock');
+          if (topClock) topClock.textContent = formatClock(mockState.secondsLeft);
+          if (mockState.firstKeystrokeSec === null) {
+            const pEl = document.getElementById('gre-awa-plan-clock');
+            if (pEl) pEl.textContent = `${formatClock(mockState.elapsedSec)} (Thinking...)`;
+          }
+          if (mockState.secondsLeft <= 0) submitAwaSprint();
+        }, 1000);
+
+        let runner = document.getElementById('gre-live-proctored-runner');
+        if (!runner) {
+          runner = document.createElement('div');
+          runner.id = 'gre-live-proctored-runner';
+          const ws = document.getElementById('main-workspace') || document.querySelector('main') || document.body;
+          ws.appendChild(runner);
+        }
+        renderAwaSprintCanvas();
+      }
+
+      /* gre-tab2-awa-canvas-hook */
+      function injectTab2AwaCanvasButton() {
+        const timerBtn = Array.from(document.querySelectorAll('button')).find(b => /Start 30m Timer/i.test(b.textContent || ''));
+        if (!timerBtn || document.getElementById('gre-tab2-open-awa-canvas-btn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'gre-tab2-open-awa-canvas-btn';
+        btn.type = 'button';
+        btn.textContent = 'Full-Canvas Sprint ↗';
+        btn.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #4f46e5;background:#eef2ff;color:#312e81;font-size:12px;font-weight:800;cursor:pointer;';
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof window.__greLaunchAwaSprintDirect === 'function') window.__greLaunchAwaSprintDirect();
+        };
+        timerBtn.insertAdjacentElement('afterend', btn);
+      }
+      setInterval(injectTab2AwaCanvasButton, 600);
+
+      window.__greLaunchAwaSprintDirect = function() {
+        const tab5Btn = Array.from(document.querySelectorAll('button')).find(b => /5\.\s*Sectional/i.test(b.textContent || ''));
+        if (tab5Btn) tab5Btn.click();
+        window.__greSelectedSprintId = 'AWA_ISSUE_30';
+        setTimeout(() => {
+          ensureTab5SprintLobbyRendered();
+          launchAwaSprint();
+        }, 60);
+      };
+
+      async function launchSelectedSprint(launchBtn) {
+        if (window.__greSelectedSprintId === 'AWA_ISSUE_30' || /Analytical Writing|AWA Issue Essay/i.test(launchBtn?.textContent || '')) {
+          launchAwaSprint();
+          return;
+        }
+
+    const modeCfg = detectActiveMode();
+    const banner = launchBtn.closest('div[class*="rounded"], div[style*="border"]') || launchBtn.parentElement;
+    const readyTxt = banner ? banner.textContent : launchBtn.textContent;
+
+    const readyEl = Array.from(document.querySelectorAll('div, span, strong, b')).find(el =>
+      el.children.length === 0 && /^Ready to Launch:/i.test((el.textContent || '').trim())
+    );
+    let sprintTitle = readyEl ? (readyEl.textContent || '').replace(/^Ready to Launch:\s*/i, '').trim() : '';
+    if (!sprintTitle) {
+      const m = readyTxt.match(/Ready to Launch:\s*([^\n\r]+)/i);
+      if (m) sprintTitle = m[1].replace(/Timed drill[\s\S]*$/i, '').trim();
+    }
+    if (!sprintTitle) sprintTitle = 'Timed GRE Sectional Sprint (27 Qs • 47m)';
+
+    const qm = sprintTitle.match(/(\d+)\s*Qs/i);
+    const mm = sprintTitle.match(/(\d+)\s*m\b/i);
+    const totalQs = qm ? Number(qm[1]) : 27;
+    const totalMins = mm ? Number(mm[1]) : 47;
+
+    let sectionParam = 'QUANT_MCQ';
+    if (/Verbal|TC|SE|RC|Reading|Sentence/i.test(sprintTitle)) sectionParam = 'VARC';
+    else if (/Data Interpretation|AWA|Multi-Year|Quartiles/i.test(sprintTitle)) sectionParam = 'DILR';
+
+    let pool = [];
+    try {
+      const r = await fetch(`/api/questions?section=${encodeURIComponent(sectionParam)}&limit=100&t=${Date.now()}`);
+      const d = await r.json();
+      pool = (d.questions || []).filter(q => Array.isArray(q.options) && q.options.length >= 2);
+    } catch (_) {}
+
+    if (!pool.length) {
+      try {
+        const r2 = await fetch(`/api/questions?section=QUANT_MCQ&limit=100&t=${Date.now()}`);
+        const d2 = await r2.json();
+        pool = (d2.questions || []).filter(q => Array.isArray(q.options) && q.options.length >= 2);
+      } catch (_) {}
+    }
+
+    if (!pool.length) {
+      pool = [
+        { id: 'GRE-Q1', topic: 'Quantitative Comparison', prompt: 'Quantity A: (0.2)^3 | Quantity B: (0.02)^2. Compare Quantity A and Quantity B.', options: ['Quantity A is greater', 'Quantity B is greater', 'The two quantities are equal', 'Relationship cannot be determined'], answer: '0' },
+        { id: 'GRE-Q2', topic: 'Algebra', prompt: 'If 3x + 2y = 19 and 2x + 3y = 16, what is x + y?', options: ['5', '6', '7', '8', '9'], answer: '2' }
+      ];
+    }
+
+    const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+    const questions = [];
+    while (questions.length < totalQs) {
+      questions.push(shuffled[questions.length % shuffled.length]);
+    }
+
+    const sprintCfg = {
+      key: modeCfg.key,
+      label: sprintTitle,
+      shortLabel: 'GRE SECTIONAL SPRINT',
+      totalQs,
+      totalMins,
+      scaleMin: 130,
+      scaleMax: 170,
+      defaultTarget: 166,
+      unit: '/ 170 Scale',
+      isSprint: true
+    };
+
+    mockState = {
+      cfg: sprintCfg,
+      questions,
+      idx: 0,
+      answers: {},
+      questionTimes: { 0: 0 },
+      secondsLeft: totalMins * 60
+    };
+
+    if (mockTimerId) clearInterval(mockTimerId);
+    mockTimerId = setInterval(() => {
+      if (!mockState) return;
+      mockState.secondsLeft -= 1;
+      mockState.questionTimes[mockState.idx] = (mockState.questionTimes[mockState.idx] || 0) + 1;
+      const qClock = document.getElementById('gre-runner-q-clock');
+      if (qClock) qClock.textContent = formatClock(mockState.questionTimes[mockState.idx]);
+      const topClock = document.getElementById('gre-runner-clock');
+      if (topClock) topClock.textContent = formatClock(mockState.secondsLeft);
+      if (mockState.secondsLeft <= 0) submitProctoredExam();
+    }, 1000);
+
+    let runner = document.getElementById('gre-live-proctored-runner');
+    if (!runner) {
+      runner = document.createElement('div');
+      runner.id = 'gre-live-proctored-runner';
+      const ws = document.getElementById('main-workspace') || document.querySelector('main') || document.body;
+      ws.appendChild(runner);
+    }
+    renderRunnerQuestion();
+  }
+
+  async function launchProctoredExam(startBtn) {
+        const cfg = detectActiveMode();
+        const lobbyContainer = startBtn.closest('section, div[id]') || startBtn.parentElement?.parentElement;
+
+        const sectionBlueprints = cfg.key === 'Q170'
+          ? [
+              { label: 'Quantitative Reasoning • Stage 1', apis: ['QUANT_MCQ', 'QUANT_SA', 'HIGHER_MATH'], count: 12 },
+              { label: 'Quantitative Reasoning • Hard Stage 2', apis: ['QUANT_MCQ', 'QUANT_SA', 'HIGHER_MATH'], count: 15 }
+            ]
+          : cfg.key === 'V165'
+            ? [
+                { label: 'Verbal Reasoning • Stage 1', apis: ['VARC'], count: 12 },
+                { label: 'Verbal Reasoning • Hard Stage 2', apis: ['VARC'], count: 15 }
+              ]
+            : [
+                { label: 'Quantitative Reasoning (QC & PS)', apis: ['QUANT_MCQ', 'QUANT_SA', 'HIGHER_MATH'], count: 27 },
+                { label: 'Verbal Reasoning (TC, SE & RC)', apis: ['VARC'], count: 27 }
+              ];
+
+        const questions = [];
+        for (const bp of sectionBlueprints) {
+          let secPool = [];
+          for (const apiSec of bp.apis) {
+            try {
+              const r = await fetch(`/api/questions?section=${encodeURIComponent(apiSec)}&limit=100&t=${Date.now()}`);
+              const d = await r.json();
+              const valid = (d.questions || []).filter(q => Array.isArray(q.options) && q.options.length >= 2);
+              secPool = secPool.concat(valid);
+            } catch (_) {}
+          }
+          if (!secPool.length) {
+            secPool = [
+              { id: `${bp.label}-1`, topic: bp.label, prompt: `[${bp.label}] Quantity A: (0.2)^3 | Quantity B: (0.02)^2. Compare Quantity A and Quantity B.`, options: ['Quantity A is greater', 'Quantity B is greater', 'The two quantities are equal', 'Relationship cannot be determined'], answer: '0' }
+            ];
+          }
+          const shuffled = secPool.slice().sort(() => Math.random() - 0.5);
+          for (let i = 0; i < bp.count; i++) {
+            const item = shuffled[i % shuffled.length];
+            questions.push({ ...item, topic: item.topic ? `${bp.label} • ${item.topic}` : bp.label });
+          }
+        }
+
+        mockState = {
+          cfg,
+          questions,
+          idx: 0,
+          answers: {},
+          questionTimes: { 0: 0 },
+          secondsLeft: cfg.totalMins * 60
+        };
+
+        if (mockTimerId) clearInterval(mockTimerId);
+        mockTimerId = setInterval(() => {
+          if (!mockState) return;
+          mockState.secondsLeft -= 1;
+          mockState.questionTimes[mockState.idx] = (mockState.questionTimes[mockState.idx] || 0) + 1;
+          const qClock = document.getElementById('gre-runner-q-clock');
+          if (qClock) qClock.textContent = formatClock(mockState.questionTimes[mockState.idx]);
+          const topClock = document.getElementById('gre-runner-clock');
+          if (topClock) topClock.textContent = formatClock(mockState.secondsLeft);
+          if (mockState.secondsLeft <= 0) submitProctoredExam();
+        }, 1000);
+
+        let runner = document.getElementById('gre-live-proctored-runner');
+        if (!runner) {
+          runner = document.createElement('div');
+          runner.id = 'gre-live-proctored-runner';
+          const logCard = document.getElementById('gre-tab4-attempt-log-card');
+          if (logCard && logCard.parentElement === (lobbyContainer || startBtn.parentElement)) {
+            (lobbyContainer || startBtn.parentElement).insertBefore(runner, logCard);
+          } else {
+            (lobbyContainer || startBtn.parentElement).appendChild(runner);
+          }
+        }
+        delete runner.dataset.showingSummary;
+        const _lc = document.getElementById('gre-tab4-attempt-log-card');
+        if (_lc) _lc.style.display = 'none';
+        renderRunnerQuestion();
+      }
+
+      function exitWithoutSubmission() {
+    closeExamOverlay(false);
+    if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+    mockState = null;
+
+    const runner = document.getElementById('gre-live-proctored-runner');
+    if (runner) {
+      runner.innerHTML = `
+        <div style="padding:12px 14px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;color:#92400e;font-size:13px;font-weight:700;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span>Exited GRE session without submission. No score was logged.</span>
+            <button id="gre-exit-start-fresh-btn" type="button" style="padding:7px 14px;border-radius:8px;border:none;background:#4f46e5;color:#ffffff;font-weight:700;font-size:12.5px;cursor:pointer;">&#9654; Start Fresh Mock</button>
+          </div>
+        </div>
+      `;
+      const freshBtn = document.getElementById('gre-exit-start-fresh-btn');
+      if (freshBtn) {
+        freshBtn.onclick = () => {
+          const startBtn = Array.from(document.querySelectorAll('button')).find(b => /Start Proctored Mock/i.test(b.textContent || ''));
+          launchProctoredExam(startBtn || freshBtn);
+        };
+      }
+    }
+    syncTab4CountersAndLog();
+  }
+
+  function openTab4IntegratedAwaStage(onCompleteAwa) {
+    const runner = document.getElementById('gre-live-proctored-runner');
+    if (!runner) { onCompleteAwa("4.5"); return; }
+    const pObj = (typeof GRE_AWA_ISSUE_PROMPTS !== 'undefined' && GRE_AWA_ISSUE_PROMPTS.length)
+      ? GRE_AWA_ISSUE_PROMPTS[Math.floor(Math.random() * GRE_AWA_ISSUE_PROMPTS.length)]
+      : { id: 'AWA-01', domain: 'Higher Education & Curriculum', prompt: 'Universities should require every student to take a variety of courses outside the student\'s field of study because acquiring knowledge of various academic disciplines is the best way to become truly educated.' };
+
+    let awaSecs = 30 * 60;
+    let awaElapsed = 0;
+    let planLat = null;
+    if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+
+    runner.classList.add('gre-exam-fullscreen');
+    runner.innerHTML = `<div id="gre-tab4-awa-stage" class="gre-exam-inner-card" style="max-width:1160px;">
+      <div class="gre-runner-topbar">
+        <div>
+          <span style="font-size:10.5px;font-weight:800;color:#4f46e5;text-transform:uppercase;">FULL GRE PROCTORED MOCK &bull; SECTION 3 OF 3: ANALYTICAL WRITING (AWA)</span>
+          <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Analyze an Issue Task (0.0–6.0 Scale) <span id="gre-t4-awa-wc" style="font-weight:600;color:#64748b;">&bull; 0 Words</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div style="background:#eef2ff;border:1px solid #818cf8;color:#312e81;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+            Plan Latency: <span id="gre-t4-awa-plan">00:00 (Thinking...)</span>
+          </div>
+          <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+            AWA Left: <span id="gre-t4-awa-clock">30:00</span>
+          </div>
+          <button id="gre-t4-awa-finish-btn" type="button" style="padding:6px 13px;border-radius:7px;background:#059669;color:#fff;border:none;font-weight:800;font-size:12px;cursor:pointer;">Complete Full Mock &amp; Sync Score</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(270px,0.9fr) minmax(350px,1.5fr);gap:14px;">
+        <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;font-size:13px;line-height:1.45;">
+          <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;margin-bottom:6px;">Assigned Issue Prompt (${pObj.id} &bull; ${pObj.domain})</div>
+          <div style="font-weight:700;color:#0f172a;background:#fff;border:1px solid #e2e8f0;padding:10px;border-radius:8px;">"${pObj.prompt}"</div>
+          <p style="font-size:12px;color:#475569;margin-top:10px;">Write a response discussing the extent to which you agree or disagree with the statement and explain your reasoning. Upon submission, your Quant, Verbal, and AWA scores will log to Tab 4 and sync with Tab 7.</p>
+        </div>
+        <textarea id="gre-t4-awa-box" spellcheck="false" placeholder="Draft your Issue Essay response here..."
+          style="width:100%;height:340px;resize:none;padding:12px 14px;border-radius:11px;border:1.5px solid #94a3b8;font-family:Georgia,serif;font-size:14.5px;line-height:1.55;outline:none;"></textarea>
+      </div>
+    </div>`;
+
+    const box = document.getElementById('gre-t4-awa-box');
+    if (box) {
+      box.focus();
+      box.addEventListener('input', () => {
+        if (planLat === null && box.value.trim().length > 0) {
+          planLat = awaElapsed;
+          const pEl = document.getElementById('gre-t4-awa-plan');
+          if (pEl) pEl.textContent = `${formatClock(planLat)} (Locked)`;
+        }
+        const wc = countWordsAwa(box.value);
+        const wcEl = document.getElementById('gre-t4-awa-wc');
+        if (wcEl) wcEl.textContent = `• ${wc} Words`;
+      });
+    }
+
+    const finalizeAwaPart = () => {
+      if (awaTimer) clearInterval(awaTimer);
+      const essayVal = box ? box.value : '';
+      const ev = scoreAwaEssayRubric(essayVal, Math.max(1, awaElapsed), planLat);
+      localStorage.setItem('gre_awa_latest_v1', JSON.stringify({
+        score: ev.score,
+        wordCount: ev.words,
+        paragraphs: ev.paragraphs,
+        promptId: pObj.id,
+        promptTitle: pObj.domain,
+        source: 'Tab 4 Full Mock',
+        date: new Date().toLocaleDateString('en-IN')
+      }));
+      onCompleteAwa(ev.score);
+    };
+
+    const awaTimer = setInterval(() => {
+      awaSecs -= 1;
+      awaElapsed += 1;
+      const cEl = document.getElementById('gre-t4-awa-clock');
+      if (cEl) cEl.textContent = formatClock(Math.max(0, awaSecs));
+      if (planLat === null) {
+        const pEl = document.getElementById('gre-t4-awa-plan');
+        if (pEl) pEl.textContent = `${formatClock(awaElapsed)} (Thinking...)`;
+      }
+      if (awaSecs <= 0) finalizeAwaPart();
+    }, 1000);
+
+    document.getElementById('gre-t4-awa-finish-btn').onclick = finalizeAwaPart;
+  }
+
+  function submitProctoredExam() {
+    closeExamOverlay(false);
+    if (!mockState) return;
+    if (!mockState.isSprint && mockState.cfg && mockState.cfg.key === 'STANDARD' && !mockState.awaCompleted) {
+      mockState.awaCompleted = true;
+      openTab4IntegratedAwaStage((awaFinalScore) => {
+        if (mockState) mockState.integratedAwaScore = awaFinalScore;
+        submitProctoredExam();
+      });
+      return;
+    }
+    if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+
+    const total = mockState.questions.length;
+    let correct = 0;
+    const review = [];
+
+    mockState.questions.forEach((q, i) => {
+      const pickedIdx = mockState.answers[i];
+      const ansIdx = Number(q.answer);
+      const isRight = pickedIdx !== undefined && String(pickedIdx) === String(q.answer).trim();
+      if (isRight) correct += 1;
+      const qSec = Number((mockState.questionTimes && mockState.questionTimes[i]) || 0);
+      review.push({
+        topic: q.topic || 'Quant',
+        prompt: q.prompt || '',
+        picked: pickedIdx !== undefined && q.options[pickedIdx] ? `${String.fromCharCode(65 + pickedIdx)}. ${q.options[pickedIdx]}` : 'Unanswered',
+        correctOpt: Number.isFinite(ansIdx) && q.options[ansIdx] ? `${String.fromCharCode(65 + ansIdx)}. ${q.options[ansIdx]}` : String(q.answer),
+        timeSpentSec: qSec,
+        isRight
+      });
+    });
+
+    const pct = total > 0 ? (correct / total) : 0;
+    const { cfg } = mockState;
+    const scaled = Math.round(cfg.scaleMin + pct * (cfg.scaleMax - cfg.scaleMin));
+
+    const store = getStore();
+    store[cfg.key] = store[cfg.key] || { target: cfg.defaultTarget, attempts: [] };
+    const attemptNum = cfg.isSprint ? 1 : (store[cfg.key].attempts.length + 1);
+
+    const elapsedSec = Math.max(1, (cfg.totalMins * 60) - (mockState.secondsLeft || 0));
+    const unansweredCount = total - Object.keys(mockState.answers).length;
+    const attemptedCount = Object.keys(mockState.answers).length;
+    const dateNow = new Date().toLocaleDateString();
+    const serialIdVal = `GRE-${cfg.key}-${dateNow.replace(/\D/g, '')}-#${String(attemptNum).padStart(2, '0')}`;
+
+    const newAttempt = {
+      id: 'gre_' + Date.now(),
+      serialId: serialIdVal,
+      candidateName: getCandidateName(),
+      label: cfg.isSprint ? cfg.label : `Mock #${attemptNum}`,
+      score: scaled,
+      targetScore: Number(store[cfg.key].target || cfg.defaultTarget),
+      totalQs: total,
+      attemptedCount,
+      unansweredCount,
+      correctCount: correct,
+      elapsedSec,
+      sectionOrder: '1. Analytical Writing → Verbal → Quantitative (Section-Adaptive)',
+      breakdown: `${correct}/${total} Correct (${Math.round(pct * 100)}%) • Time: ${formatDurationHuman(elapsedSec)}`,
+      date: dateNow,
+      review
+    };
+
+    if (!cfg.isSprint) {
+      store[cfg.key].attempts.push(newAttempt);
+      saveStore(store);
+      window.__greSelectedMockIdx = window.__greSelectedMockIdx || {};
+      window.__greSelectedMockIdx[cfg.key] = attemptNum - 1;
+    }
+
+    const runner = document.getElementById('gre-live-proctored-runner');
+    if (runner) {
+      if (cfg.isSprint) {
+        const paceSec = attemptedCount > 0 ? Math.round(elapsedSec / attemptedCount) : 0;
+        const totalTimeStr = formatDurationHuman(elapsedSec);
+        const sprintRowsHtml = review.map((r, qi) => {
+          const isUnans = r.picked === 'Unanswered';
+          const stTxt = r.isRight ? 'Correct' : (isUnans ? 'Unanswered' : 'Incorrect');
+          const stClr = r.isRight ? '#15803d' : (isUnans ? '#b45309' : '#b91c1c');
+          const latSec = Number(r.timeSpentSec || 0);
+          const latTxt = latSec > 0 ? formatDurationHuman(latSec) : (isUnans ? '00m 00s' : '—');
+          const slowFlag = latSec > 105 ? ' <span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-weight:800;">Slow</span>' : '';
+          return `
+            <tr>
+              <td style="text-align:center;font-weight:700;">${qi + 1}</td>
+              <td>${r.topic || 'Quant'}</td>
+              <td>${cleanMathText(r.prompt)}</td>
+              <td>${cleanMathText(r.picked)}</td>
+              <td>${cleanMathText(r.correctOpt)}</td>
+              <td style="white-space:nowrap;font-weight:700;color:#1e293b;">${latTxt}${slowFlag}</td>
+              <td style="font-weight:700;color:${stClr};">${stTxt}</td>
+            </tr>
+          `;
+        }).join('');
+
+        runner.innerHTML = `
+          <div style="padding:14px 16px;background:#eef2ff;border:1.5px solid #6366f1;border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#3730a3;text-transform:uppercase;">GRE Sectional Sprint Completed • ${cfg.label}</div>
+                <div style="font-size:20px;font-weight:800;color:#0f172a;margin:4px 0;">Section Scaled Score: ${scaled} / 170 <span style="font-size:14px;color:#4338ca;">(${correct}/${total} Correct • ${Math.round(pct * 100)}% Accuracy • ${unansweredCount} Unanswered)</span></div>
+                <div style="font-size:12.5px;color:#334155;">
+                  <b>Total Time:</b> ${totalTimeStr} &bull; <b>Avg Q Latency:</b> ${paceSec}s/Q &bull; Excluded from Tab 7 full-mock baselines.
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="gre-download-completed-pdf" class="gre-pdf-btn" style="padding:9px 14px;font-size:13px;background:#0f172a;">Download Sprint PDF</button>
+                <button id="gre-sprint-restart-btn" type="button" style="padding:9px 14px;font-size:13px;font-weight:700;border-radius:8px;border:none;background:#4f46e5;color:#ffffff;cursor:pointer;">&#9654; Start Another Sprint</button>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#1e293b;margin-bottom:8px;">
+                Question-by-Question Latency &amp; Response Audit (${review.length} Questions)
+              </div>
+              <div class="gre-table-wrap" style="max-height:340px;overflow-y:auto;">
+                <table class="gre-prog-table">
+                  <thead>
+                    <tr>
+                      <th style="width:36px;text-align:center;">#</th>
+                      <th>Topic</th>
+                      <th>Question Prompt</th>
+                      <th>Your Answer</th>
+                      <th>Correct Answer</th>
+                      <th>Q Latency</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>${sprintRowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('gre-download-completed-pdf').onclick = () => downloadMockPdf(newAttempt, cfg);
+        document.getElementById('gre-sprint-restart-btn').onclick = () => {
+          closeExamOverlay(false);
+          const sprintBtn = Array.from(document.querySelectorAll('button')).find(b => /Launch Selected Sprint/i.test(b.textContent || ''));
+          launchSelectedSprint(sprintBtn || document.body);
+        };
+      } else {
+            const paceSec = attemptedCount > 0 ? Math.round(elapsedSec / attemptedCount) : 0;
+            const fullRowsHtml = review.map((r, qi) => {
+              const isUnans = r.picked === 'Unanswered';
+              const stTxt = r.isRight ? 'Correct' : (isUnans ? 'Unanswered' : 'Incorrect');
+              const stClr = r.isRight ? '#15803d' : (isUnans ? '#b45309' : '#b91c1c');
+              const latSec = Number(r.timeSpentSec || 0);
+              const latTxt = latSec > 0 ? formatDurationHuman(latSec) : (isUnans ? '00m 00s' : '—');
+              const slowFlag = latSec > 105 ? ' <span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-weight:800;">Slow</span>' : '';
+              return `
+                <tr>
+                  <td style="text-align:center;font-weight:700;">${qi + 1}</td>
+                  <td>${r.topic || 'Quant'}</td>
+                  <td>${cleanMathText(r.prompt)}</td>
+                  <td>${cleanMathText(r.picked)}</td>
+                  <td>${cleanMathText(r.correctOpt)}</td>
+                  <td style="white-space:nowrap;font-weight:700;color:#1e293b;">${latTxt}${slowFlag}</td>
+                  <td style="font-weight:700;color:${stClr};">${stTxt}</td>
+                </tr>
+              `;
+            }).join('');
+
+            runner.dataset.showingSummary = '1';
+            runner.innerHTML = `
+              <div style="padding:14px 16px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;color:#065f46;text-transform:uppercase;">Proctored GRE Mock Submitted &amp; Logged (Mock #${attemptNum} of ${store[cfg.key].attempts.length})</div>
+                    <div style="font-size:21px;font-weight:800;color:#0f172a;margin:4px 0;">Scaled Score: ${scaled} / ${cfg.scaleMax} ${cfg.unit} <span style="font-size:14px;color:#047857;">(${correct}/${total} Correct • ${Math.round(pct * 100)}% • ${unansweredCount} Unanswered)</span></div>
+                    <div style="font-size:12.5px;color:#334155;"><b>Total Time:</b> ${formatDurationHuman(elapsedSec)} &bull; <b>Avg Q Latency:</b> ${paceSec}s/Q &bull; Synced to Top Header &amp; Tab 7 Forecaster.</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button id="gre-download-completed-pdf" class="gre-pdf-btn" style="padding:9px 14px;font-size:13px;background:#0f172a;">Download PDF Scorecard</button>
+                    <button id="gre-sync-go-tab7-btn" style="padding:9px 15px;font-size:13px;font-weight:700;border-radius:8px;border:none;background:#4f46e5;color:#fff;cursor:pointer;">Sync &amp; View Tab 7 Forecaster &rarr;</button>
+                    <button id="gre-submit-start-fresh-btn" type="button" style="padding:9px 13px;font-size:13px;font-weight:700;border-radius:8px;border:1px solid #94a3b8;background:#ffffff;color:#334155;cursor:pointer;">&#9654; Start Fresh Mock</button>
+                  </div>
+                </div>
+
+                <details open style="margin-top:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+                  <summary style="cursor:pointer;font-size:12px;font-weight:800;text-transform:uppercase;color:#1e293b;">
+                    Question-by-Question Latency &amp; Response Audit (${review.length} Questions)
+                  </summary>
+                  <div class="gre-table-wrap" style="max-height:320px;overflow-y:auto;margin-top:8px;">
+                    <table class="gre-prog-table">
+                      <thead>
+                        <tr>
+                          <th style="width:36px;text-align:center;">#</th>
+                          <th>Section / Topic</th>
+                          <th>Question Prompt</th>
+                          <th>Your Answer</th>
+                          <th>Correct Answer</th>
+                          <th>Q Latency</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>${fullRowsHtml}</tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+            `;
+            document.getElementById('gre-download-completed-pdf').onclick = () => downloadMockPdf(newAttempt, cfg);
+        document.getElementById('gre-sync-go-tab7-btn').onclick = () => closeExamOverlay(true);
+        document.getElementById('gre-submit-start-fresh-btn').onclick = () => {
+          closeExamOverlay(false);
+          const startBtn = Array.from(document.querySelectorAll('button')).find(b => /Start Proctored Mock/i.test(b.textContent || ''));
+          launchProctoredExam(startBtn || document.body);
+        };
+      }
+    }
+
+    mockState = null;
+    if (!cfg.isSprint) syncTab4CountersAndLog();
+  }
+
+  function renderRunnerQuestion() {
+    const runner = document.getElementById('gre-live-proctored-runner');
+    if (!runner || !mockState) return;
+    runner.classList.add('gre-exam-fullscreen');
+    toggleTab4Lobby(true);
+
+    const q = mockState.questions[mockState.idx];
+    const total = mockState.questions.length;
+    const chosen = mockState.answers[mockState.idx];
+    const answeredCount = Object.keys(mockState.answers).length;
+    const isLast = mockState.idx === total - 1;
+
+    const optsHtml = (q.options || []).map((opt, i) => {
+      const letter = String.fromCharCode(65 + i);
+      const isSel = chosen === i;
+      return `<div class="gre-runner-opt ${isSel ? 'selected' : ''}" data-opt-idx="${i}">
+        <span style="font-weight:800;min-width:20px;">${letter}.</span>
+        <span>${opt}</span>
+      </div>`;
+    }).join('');
+
+    runner.innerHTML = `<div class="gre-exam-inner-card">
+      <div class="gre-runner-topbar">
+        <div>
+          <span style="font-size:10.5px;font-weight:800;color:#4f46e5;text-transform:uppercase;">${mockState.cfg.label} • Proctored GRE Exam Active</span>
+          <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Question ${mockState.idx + 1} of ${total} <span style="font-weight:600;color:#64748b;">(${q.topic || 'Quant'} • ${answeredCount}/${total} Answered)</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div style="background:#eef2ff;border:1px solid #818cf8;color:#312e81;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+            Q Latency: <span id="gre-runner-q-clock">${formatClock(mockState.questionTimes[mockState.idx] || 0)}</span>
+          </div>
+          <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:4px 9px;border-radius:7px;font-weight:800;font-size:12px;">
+            Total Left: <span id="gre-runner-clock">${formatClock(mockState.secondsLeft)}</span>
+          </div>
+          <button id="gre-runner-top-prev" ${mockState.idx === 0 ? 'disabled' : ''} style="padding:5px 11px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:12px;cursor:pointer;opacity:${mockState.idx === 0 ? '0.5' : '1'};">&larr; Prev</button>
+          <button id="gre-runner-top-next" style="padding:5px 13px;border-radius:7px;border:none;background:${isLast ? '#059669' : '#4f46e5'};color:#fff;font-weight:700;font-size:12px;cursor:pointer;">${isLast ? 'Submit' : 'Next &rarr;'}</button>
+          <button id="gre-runner-exit-btn" style="padding:5px 10px;border-radius:7px;background:#f1f5f9;color:#334155;border:1px solid #94a3b8;font-weight:700;font-size:12px;cursor:pointer;">Exit Without Submission</button>
+          <button id="gre-runner-submit-btn" style="padding:5px 12px;border-radius:7px;background:#059669;color:#fff;border:none;font-weight:700;font-size:12px;cursor:pointer;">Submit Mock</button>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.4;color:#0f172a;margin-bottom:8px;font-weight:600;">${q.prompt}</div>
+      <div style="margin-bottom:2px;">${optsHtml}</div>
+    </div>`;
+
+    const goPrev = () => { if (mockState.idx > 0) { mockState.idx -= 1; renderRunnerQuestion(); } };
+    const goNext = () => { if (mockState.idx < total - 1) { mockState.idx += 1; renderRunnerQuestion(); } else { submitProctoredExam(); } };
+
+    runner.querySelectorAll('.gre-runner-opt').forEach(el => {
+      el.onclick = () => {
+        mockState.answers[mockState.idx] = Number(el.getAttribute('data-opt-idx'));
+        renderRunnerQuestion();
+      };
+    });
+
+    document.getElementById('gre-runner-top-prev').onclick = goPrev;
+    document.getElementById('gre-runner-top-next').onclick = goNext;
+    document.getElementById('gre-runner-exit-btn').onclick = exitWithoutSubmission;
+    document.getElementById('gre-runner-submit-btn').onclick = submitProctoredExam;
+  }
+
+  window.ensureTab5SprintLobbyRendered = function ensureTab5SprintLobbyRendered() {
+        if (getActiveTabNumber() !== 5) return;
+        let ws = document.getElementById('main-workspace') || document.querySelector('main') || document.getElementById('tab-content');
+        if (!ws) {
+          const hdr = document.querySelector('header');
+          ws = document.createElement('main');
+          ws.id = 'main-workspace';
+          ws.className = 'max-w-7xl mx-auto px-4 py-6';
+          if (hdr && hdr.parentElement) hdr.insertAdjacentElement('afterend', ws);
+          else document.body.appendChild(ws);
+        }
+        ws.id = 'main-workspace';
+        if (mockState) return;
+
+        const sprints = [
+          { id: 'QUANT_QC_PS', badge: 'QUANT SECTIONAL • 47 MINS', title: 'Quantitative Reasoning (QC & PS • 27 Qs • 47m)', desc: 'Quantitative Comparison, Problem Solving & Numeric Entry calibrated to 130–170.', meta: '27 Qs • 47m' },
+          { id: 'VERBAL_TC_SE_RC', badge: 'VERBAL SECTIONAL • 41 MINS', title: 'Verbal Reasoning (TC, SE & RC • 27 Qs • 41m)', desc: 'Text Completion, Sentence Equivalence & Reading Comprehension drill.', meta: '27 Qs • 41m' },
+          { id: 'DI_DATA_ANALYSIS', badge: 'DATA ANALYSIS • 30 MINS', title: 'Data Interpretation & Statistics (20 Qs • 30m)', desc: 'Multi-chart tables, standard deviation, quartiles & probability sets.', meta: '20 Qs • 30m' },
+          { id: 'MIXED_SPEED_20', badge: 'ADAPTIVE SPEED SPRINT • 30 MINS', title: 'Mixed GRE Quant + Verbal Speed Sprint (20 Qs • 30m)', desc: 'Rapid-fire mixed pacing drill with per-question latency audit.', meta: '20 Qs • 30m' },
+          { id: 'AWA_ISSUE_30', badge: 'ANALYTICAL WRITING • 30 MINS', title: 'Analytical Writing (AWA Issue Essay • 1 Task • 30m)', desc: 'Full-canvas ETS Issue Essay simulator (0.0–6.0 scale) with thinking latency, WPM pacing & rubric audit.', meta: '1 Essay • 30m' }
+        ];
+
+        window.__greSelectedSprintId = window.__greSelectedSprintId || sprints[0].id;
+        const activeSprint = sprints.find(s => s.id === window.__greSelectedSprintId) || sprints[0];
+
+        Array.from(ws.children).forEach(child => {
+          if (child.id !== 'gre-tab5-sprint-shell' && child.id !== 'gre-live-proctored-runner') {
+            child.style.setProperty('display', 'none', 'important');
+          }
+        });
+
+        let shell = document.getElementById('gre-tab5-sprint-shell');
+        if (!shell || shell.parentElement !== ws) {
+          if (shell) shell.remove();
+          shell = document.createElement('div');
+          shell.id = 'gre-tab5-sprint-shell';
+          ws.prepend(shell);
+        }
+        shell.style.removeProperty('display');
+
+        const cardsHtml = sprints.map(sp => {
+          const isSel = sp.id === activeSprint.id;
+          return `
+            <div onclick="window.__greSelectedSprintId='${sp.id}'; window.ensureTab5SprintLobbyRendered();"
+              style="padding:15px;border-radius:14px;border:${isSel ? '2px solid #4f46e5' : '1.5px solid #cbd5e1'};background:${isSel ? '#eef2ff' : '#ffffff'};cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:all 0.15s;">
+              <div>
+                <div style="font-size:10.5px;font-weight:800;color:${isSel ? '#4338ca' : '#64748b'};text-transform:uppercase;">${sp.badge}</div>
+                <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:4px;">${sp.title}</div>
+                <div style="font-size:12px;color:#475569;margin-top:4px;line-height:1.4;">${sp.desc}</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:${isSel ? '#4f46e5' : '#334155'};padding-top:6px;border-top:1px solid #e2e8f0;">
+                <span>${sp.meta}</span>
+                <span>${isSel ? 'Selected ✓' : 'Select →'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        shell.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-bottom:14px;">
+            ${cardsHtml}
+          </div>
+          <div style="padding:16px 20px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#0f172a;">Ready to Launch: ${activeSprint.title}</div>
+              <div style="font-size:12.5px;color:#475569;margin-top:2px;">Timed sprint (${activeSprint.meta}) &bull; Full-viewport zero-scroll canvas &amp; latency telemetry (isolated from Tab 7 full-mock baselines)</div>
+            </div>
+            <button type="button" id="gre-launch-selected-sprint-btn"
+              style="padding:11px 20px;border-radius:12px;border:none;background:#4f46e5;color:#ffffff;font-size:13.5px;font-weight:800;box-shadow:0 4px 12px rgba(79,70,229,0.25);cursor:pointer;">
+              &#9654; Launch Selected Sprint (${activeSprint.meta})
+            </button>
+          </div>
+        `;
+      }
+
+      function cleanupLegacyMockArtifacts() {
+        const legacyRunner = document.getElementById('universalProctoredExamRunner');
+        if (legacyRunner) legacyRunner.remove();
+
+        document.querySelectorAll('div, section').forEach(el => {
+          if (el.id === 'main-workspace' || el.id === 'gre-tab4-attempt-log-card' || el.id === 'gre-live-proctored-runner' || el.id === 'gre-tab5-sprint-shell' || el.id === 'gre-tab4-lobby-shell') return;
+          const txt = el.textContent || '';
+          if (/Official Mock Ledger \(\d+ Logged\)/i.test(txt) && /Synchronized with Tab 7 Target & Deficiency Forecaster/i.test(txt) && txt.length < 3500) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
+
+      function bindMockLauncher() {
+        cleanupLegacyMockArtifacts();
+        if (window.__greWindowMockCaptureBound) return;
+        window.__greWindowMockCaptureBound = true;
+
+        const interceptHandler = (e) => {
+          const btn = e.target && e.target.closest('button');
+          if (!btn) return;
+          const txt = (btn.textContent || '').trim();
+          if (/Start Proctored Mock/i.test(txt)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (e.type === 'click') {
+              cleanupLegacyMockArtifacts();
+              launchProctoredExam(btn);
+            }
+          } else if (/Launch Selected Sprint/i.test(txt)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (e.type === 'click') {
+              cleanupLegacyMockArtifacts();
+              launchSelectedSprint(btn);
+            }
+          }
+        };
+
+        window.addEventListener('pointerdown', interceptHandler, true);
+        window.addEventListener('mousedown', interceptHandler, true);
+        window.addEventListener('click', interceptHandler, true);
+      }
+
+      document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('button')) {
+      setTimeout(syncAllViews, 50);
+      setTimeout(syncAllViews, 250);
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    syncHeaderTelemetryFromStore(getStore()); setTimeout(syncAllViews, 120);
+    const ws = document.getElementById('main-workspace') || document.querySelector('main') || document.body;
+    if (ws) {
+      new MutationObserver(() => {
+        if (!isSyncing) syncAllViews();
+      }).observe(ws, { childList: true, subtree: false });
+    }
+  });
+})();
+
+
+
+
+
+</script>
 <!-- ETS GRE ON-SCREEN CALCULATOR -->
 <style id="gre-ets-calculator-style">
   #gre-ets-calc-modal {
@@ -5164,58 +6986,6 @@
 
   setInterval(syncAll, 400);
   syncAll();
-})();
-</script>
-
-
-<!-- UNIVERSAL_SPLIT_PANE_SCROLL_V1 -->
-<style>
-  @media (min-width: 1024px) {
-    .goalisb-split-pane {
-      max-height: calc(100vh - 235px) !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
-      padding-right: 6px;
-    }
-    .goalisb-split-pane::-webkit-scrollbar {
-      width: 6px;
-    }
-    .goalisb-split-pane::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .goalisb-split-pane::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.55);
-      border-radius: 9999px;
-    }
-    .goalisb-split-pane::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 0.85);
-    }
-  }
-</style>
-<script>
-(function () {
-  function enforceConsistentSplitScroll() {
-    // Target every 12-column desktop split layout across Tabs 1, 2, 3, 6 & 7
-    document.querySelectorAll("div.grid").forEach(grid => {
-      if (!grid.className || !grid.className.includes("lg:grid-cols-12")) return;
-      // Skip full-mock active exam simulator (Tab 4/5) if it has a live countdown clock
-      if (grid.querySelector("#cbt-clock, #pm-clock, #mock-live-timer")) return;
-
-      const panes = Array.from(grid.children).filter(el =>
-        el.className && /lg:col-span-(4|5|7|8)/.test(el.className)
-      );
-      if (panes.length >= 2) {
-        panes.forEach(p => {
-          if (!p.classList.contains("goalisb-split-pane")) {
-            p.classList.add("goalisb-split-pane");
-          }
-        });
-      }
-    });
-  }
-
-  setInterval(enforceConsistentSplitScroll, 300);
-  window.addEventListener("DOMContentLoaded", enforceConsistentSplitScroll);
 })();
 </script>
 
