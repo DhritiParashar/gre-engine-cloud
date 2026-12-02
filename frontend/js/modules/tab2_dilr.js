@@ -303,3 +303,133 @@ window.renderTab2 = function (el) {
     </div>
   `;
 };
+
+// ==============================================================================
+// UNIVERSAL PRACTICE DRILL SHUFFLE ENGINE (TABS 1, 2 & 3)
+// ==============================================================================
+(function () {
+  function shuffleArrayInPlace(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  window.shuffleCurrentPracticeDrills = function (btnEl) {
+    // 1. JEE / NEET Science Engine State Reset & Question Pool Shuffle
+    if (Array.isArray(window._SCI_QUESTIONS) && window._SCI_QUESTIONS.length) {
+      shuffleArrayInPlace(window._SCI_QUESTIONS);
+      const m1 = Number(window._SCI_MOD_IDX || 0);
+      if (window._SCI_ATT) window._SCI_ATT[m1] = {};
+      window._SCI_QIDX = 0;
+
+      const m2 = Number(window._T2_MOD_IDX || 0);
+      if (window._T2_ATT) window._T2_ATT[m2] = {};
+      window._T2_QIDX = 0;
+
+      const nm2 = Number(window._NT2_MOD_IDX || 0);
+      if (window._NT2_ATT) window._NT2_ATT[nm2] = {};
+      window._NT2_QIDX = 0;
+
+      window._T3_ANS = {};
+      window._T3_RES = {};
+      window._NT3_ANS = {};
+      window._NT3_RES = {};
+
+      const activeTab = Number(window._ACTIVE_SCI_TAB || 1);
+      if (activeTab === 1 && typeof window.renderScienceTab1 === "function") {
+        window.renderScienceTab1();
+        return;
+      }
+      if (activeTab === 2 && typeof window.renderScienceTab2 === "function") {
+        window.renderScienceTab2();
+        return;
+      }
+      if (activeTab === 3 && typeof window.renderScienceTab3 === "function") {
+        window.renderScienceTab3();
+        return;
+      }
+    }
+
+    // 2. CAT / GRE / IPM Engine State Reset & Re-render
+    if (typeof window.QUANT_DRILL_STATE === "object") {
+      window.QUANT_DRILL_STATE = {};
+      window.QUANT_DRILL_IDX = 0;
+    }
+    if (window.IPM_QUANT_DRILL_BANK && typeof window.IPM_QUANT_DRILL_BANK === "object") {
+      Object.keys(window.IPM_QUANT_DRILL_BANK).forEach(k => {
+        if (Array.isArray(window.IPM_QUANT_DRILL_BANK[k])) shuffleArrayInPlace(window.IPM_QUANT_DRILL_BANK[k]);
+      });
+    }
+    if (window.IPM_QUANT_SHORTCUTS && typeof window.IPM_QUANT_SHORTCUTS === "object") {
+      Object.keys(window.IPM_QUANT_SHORTCUTS).forEach(k => {
+        if (window.IPM_QUANT_SHORTCUTS[k] && Array.isArray(window.IPM_QUANT_SHORTCUTS[k].extraDrills)) {
+          shuffleArrayInPlace(window.IPM_QUANT_SHORTCUTS[k].extraDrills);
+        }
+      });
+    }
+
+    // Trigger active tab re-render on CAT / GRE
+    const activeBtn = Array.from(document.querySelectorAll("button")).find(b =>
+      /^[1-3]\.\s+/.test((b.textContent || "").trim()) &&
+      (b.className.includes("bg-indigo-600") || b.className.includes("bg-emerald-600"))
+    );
+    if (activeBtn) {
+      activeBtn.click();
+      return;
+    }
+
+    // Fallback: shuffle visible drill cards directly in DOM
+    const root = btnEl ? btnEl.closest("div.space-y-3, div.space-y-4, div.space-y-5") : null;
+    if (root) {
+      const cards = Array.from(root.children).filter(c => /Practice Drill|Question \d+/i.test(c.textContent || ""));
+      if (cards.length > 1) {
+        shuffleArrayInPlace(cards).forEach(c => root.appendChild(c));
+      }
+    }
+  };
+
+  function injectShuffleButtons() {
+    // Attach to every Practice Workbench / Practice Drills header or Reset Seen Pool bar
+    document.querySelectorAll("button, div").forEach(el => {
+      if (el.dataset.shuffleInjected) return;
+      const txt = (el.textContent || "").trim();
+
+      // Case A: CAT "Reset Seen Pool" button -> place "🔀 Shuffle Fresh Set" right beside it
+      if (el.tagName === "BUTTON" && txt === "Reset Seen Pool" && el.parentElement) {
+        el.dataset.shuffleInjected = "1";
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.onclick = function (e) { e.stopPropagation(); window.shuffleCurrentPracticeDrills(this); };
+        sBtn.className = "px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer ml-2";
+        sBtn.innerHTML = "&#128256; Shuffle Fresh Set";
+        el.parentElement.appendChild(sBtn);
+      }
+
+      // Case B: JEE/NEET Tab 1/2/3 Workbench Header ("INTERACTIVE PRACTICE WORKBENCH" or "Reset Studio")
+      if (el.tagName === "BUTTON" && txt === "Reset Studio" && el.parentElement) {
+        el.dataset.shuffleInjected = "1";
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.onclick = function (e) { e.stopPropagation(); window.shuffleCurrentPracticeDrills(this); };
+        sBtn.className = "px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer";
+        sBtn.innerHTML = "&#128256; Shuffle Fresh Set";
+        el.parentElement.insertBefore(sBtn, el);
+      }
+
+      // Case C: JEE/NEET Tab 1 & Tab 2 "Attempted: X/Y • Correct: Z" bar
+      if (el.tagName === "DIV" && el.children.length <= 2 && /^Attempted:\s*\d+\/\d+/.test(txt) && el.parentElement) {
+        el.dataset.shuffleInjected = "1";
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.onclick = function (e) { e.stopPropagation(); window.shuffleCurrentPracticeDrills(this); };
+        sBtn.className = "mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer";
+        sBtn.innerHTML = "&#128256; Shuffle Fresh Set";
+        el.appendChild(sBtn);
+      }
+    });
+  }
+
+  setInterval(injectShuffleButtons, 400);
+})();
