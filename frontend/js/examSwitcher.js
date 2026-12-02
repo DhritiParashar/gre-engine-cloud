@@ -1,3 +1,37 @@
+// STRUCTURED 6-PILLAR VISUAL RENDERER FOR MASTER STUDY GUIDES (LIGHT & DARK MODE SAFE)
+window.formatSixPillarBlocks = function (paras) {
+  if (!Array.isArray(paras) || !paras.length) return "";
+  const badges = [
+    { num: "01", title: "First-Principles Conceptual Foundation", cls: "border-indigo-300 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/30", tag: "text-indigo-700 dark:text-indigo-300" },
+    { num: "02", title: "Complete Sub-Topic & Pattern Taxonomy", cls: "border-sky-300 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-950/30", tag: "text-sky-700 dark:text-sky-300" },
+    { num: "03", title: "Deep Concept Bridge: Standard Routine vs. 170 Execution", cls: "border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/30", tag: "text-emerald-700 dark:text-emerald-300" },
+    { num: "04", title: "Annotated Theorems, Identities & Validity Domains", cls: "border-violet-300 dark:border-violet-500/30 bg-violet-50/70 dark:bg-violet-950/30", tag: "text-violet-700 dark:text-violet-300" },
+    { num: "05", title: "ETS Trap Anatomy & Boundary Guardrails", cls: "border-rose-300 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/30", tag: "text-rose-700 dark:text-rose-300" },
+    { num: "06", title: "Exam-Day Triage & Section-Adaptive Pacing Protocol", cls: "border-amber-300 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/30", tag: "text-amber-700 dark:text-amber-300" }
+  ];
+
+  return `<div class="space-y-3 my-2">` + paras.map((raw, idx) => {
+    const meta = badges[idx] || { num: String(idx + 1).padStart(2, "0"), title: "Core Concept Analysis", cls: "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60", tag: "text-indigo-700 dark:text-indigo-300" };
+    const body = String(raw).replace(/^\d+\.\s+[A-Z0-9\s\-&(),/.%]+(?:\u2014|--|-)\s*/, "");
+    const parts = body.split(/(?=\[Cluster\s+[A-E]:|Trap\s+\d+\s+\u2014|\((?:i|ii|iii|iv|v)\)\s+)/);
+    const formattedBody = parts.length > 1
+      ? `<div class="space-y-1.5 mt-2">` + parts.map(pt =>
+          `<div class="p-2.5 rounded-lg bg-white/90 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">${pt.trim()}</div>`
+        ).join("") + `</div>`
+      : `<p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed mt-1.5">${body}</p>`;
+
+    return `
+      <div class="p-3.5 rounded-xl border ${meta.cls}">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-[10px] font-extrabold ${meta.tag}">PILLAR ${meta.num}</span>
+          <span class="text-xs font-extrabold uppercase tracking-wide ${meta.tag}">${meta.title}</span>
+        </div>
+        ${formattedBody}
+      </div>
+    `;
+  }).join("") + `</div>`;
+};
+
 window.IPM_STATE = {
   activeModeId: "ALL_IIM_MASTER",
   activeTab: "tab1",
@@ -77,7 +111,7 @@ window.renderRefresherCard = function (modId, accentColor) {
         </div>
 
         <div class="space-y-2.5 text-xs md:text-sm text-slate-200 leading-relaxed">
-          ${paragraphs.map(p => `<p>${p}</p>`).join("")}
+          ${window.formatSixPillarBlocks(paragraphs)}
         </div>
 
         ${metrics ? `

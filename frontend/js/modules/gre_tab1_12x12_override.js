@@ -244,6 +244,47 @@
   window._GRE_12_QIDX = 0;
   window._GRE_12_ATT = {};
 
+  const _greQuantSixPillars = (mod) => {
+    const extra = {
+      "gre_q1": {
+        taxonomy: "[Cluster A: Symmetric Algebraic Cancellation] Subtracting identical polynomials and dividing out strictly positive factors (x^2 + 1, |x| + 2) before comparing. [Cluster B: FROZEN Domain Testing] Stress-testing Fractions in (0,1), Roots, One, Zero, Extremes, and Negatives to trigger Choice D in <30s. [Cluster C: Geometric Non-Scale Flexing] Stretching unmarked angles and chords to extreme limits while obeying given perimeter/area constraints. [Cluster D: Number-Theory Parity & Modular QC] Testing odd/even and prime-factor cases on integer-constrained QC stems.",
+        traps: "Trap 1 — Dividing Both Quantities by Variable x Without Confirming x > 0: If x can be negative, the inequality flips; if x = 0, division is undefined. Guardrail: Factor (Quantity A - Quantity B) instead of dividing by x. | Trap 2 — Trusting Visual Proportions in ETS Figures: Unmarked right angles or equal segments do not exist unless explicitly stated. Guardrail: Redraw distorted extreme cases.",
+        triage: "Target Pace: 1.15–1.35 mins/QC (10–11 Qs across Stage 1 & Stage 2). Lock at least 10/12 in Stage 1 Quant to unlock the Hard Stage-2 routing bonus (+4–5 scaled points)."
+      },
+      "gre_q2": {
+        taxonomy: "[Cluster A: Prime-Base Exponential Systems] Rewriting 4^x, 8^y, 27^(x-2) into base-2 and base-3 powers to equate exponents linearly. [Cluster B: Quadratic Vertex & Discriminant Bounds] Completing the square a(x - h)^2 + k to locate global extrema without calculus. [Cluster C: Compound Absolute-Value Intervals] Solving |ax - b| <= c via symmetric double inequalities and counting inclusive integers (Upper - Lower + 1). [Cluster D: Recursive & Arithmetic/Geometric Sequences] Identifying periodicity and telescoping sums.",
+        traps: "Trap 1 — Off-by-One Errors in Inclusive Integer Interval Counts: -2 <= x <= 7 contains 7 - (-2) + 1 = 10 integers, NOT 9. Guardrail: Always add +1 to (Max - Min). | Trap 2 — Sign Loss When Taking Square Roots: x^2 = 25 yields x = ±5 unless x > 0 is stated. Guardrail: Check both positive and negative roots on QC & Multi-Select.",
+        triage: "Target Pace: 1.60–1.85 mins/PS. Use the ETS on-screen calculator only for multi-digit decimal arithmetic—keep algebraic fractions exact until the final step."
+      },
+      "gre_q3": {
+        taxonomy: "[Cluster A: Prime Factorization & Divisor Parity] Extracting total divisors (a+1)(b+1) and spotting perfect squares via odd divisor counts. [Cluster B: Modular Remainder & Cyclic Units Digits] Replacing large bases with remainders mod d and tracking length-4 power cycles. [Cluster C: Legendre Factorial Prime Powers] Counting trailing zeros in n! via floor(n/5) + floor(n/25) + ... [Cluster D: Complement & Committee Combinatorics] Solving 'At least one' via Total - None.",
+        traps: "Trap 1 — Treating 1 as a Prime Number: 1 is neither prime nor composite; 2 is the smallest and only even prime. Guardrail: Start prime testing at 2. | Trap 2 — Partial Credit Assumption on 'Select All That Apply': ETS awards 0 points unless every true statement is selected. Guardrail: Audit each option independently as True/False.",
+        triage: "Target Pace: 1.70–1.90 mins/Q. In Numeric Entry boxes, verify whether ETS requests an exact fraction, decimal, or integer before submitting."
+      },
+      "gre_q4": {
+        taxonomy: "[Cluster A: Special Right Triangles & Pythagorean Triples] Exploiting 30-60-90 (1 : sqrt(3) : 2), 45-45-90 (1 : 1 : sqrt(2)), and 3-4-5 / 5-12-13 / 8-15-17 ratios. [Cluster B: Circle Chords, Sectors & Inscribed Angles] Applying perpendicular chord bisection and central = 2 * inscribed angle rules. [Cluster C: Polygon Angle Sums & Coordinate Slopes] Using exterior angle sum = 360° and perpendicular slope product m1 * m2 = -1. [Cluster D: 3D Solids & Dimensional Scaling] Scaling lengths by k, areas by k^2, and volumes by k^3.",
+        traps: "Trap 1 — Confusing Diameter with Radius in Inscribed Circle/Sphere Problems: A circle inscribed in a square of side 10 has radius 5, not 10. Guardrail: Label r = s/2 immediately. | Trap 2 — Applying Area Scale k^2 to Volume Problems: Doubling a cylinder's radius quadruples volume (2^2 = 4), while doubling all dimensions octuples volume (2^3 = 8).",
+        triage: "Target Pace: 1.55–1.75 mins/Q. Unlike GMAT Focus, GRE retains Euclidean Geometry—draw a clean scratchpad diagram and label every given length before calculating."
+      },
+      "gre_q5": {
+        taxonomy: "[Cluster A: Normal Distribution 34%-13.5%-2.5% Bell Curve] Mapping SD intervals and percentile ranks (84th %ile = Mean + 1 SD; 97.5th %ile = Mean + 2 SD). [Cluster B: Location vs. Spread Transformations] Separating shift invariance (SD(X + c) = SD(X)) from scale multiplication (SD(kX) = |k|*SD(X)). [Cluster C: Quartiles, Boxplots & IQR] Computing Q1, Median, Q3, and IQR = Q3 - Q1 across even/odd datasets. [Cluster D: Weighted Averages & Multi-Chart DI] Using group-size lever ratios and fraction benchmarks.",
+        traps: "Trap 1 — Confusing Percent Change with Percentage-Point Change: Moving from 20% to 25% is +5 percentage points, but a +25% relative increase. Guardrail: Divide absolute change by original baseline. | Trap 2 — Assuming Longer Boxplot Whiskers Contain More Data Points: Every quartile holds exactly 25% of observations regardless of whisker length.",
+        triage: "Target Pace: 1.50–1.70 mins/Q. In multi-question Data Interpretation sets, read chart axis units (thousands vs. millions) and footnotes before touching the calculator."
+      }
+    }[mod.id] || {};
+    const paras = [
+      mod.overview,
+      mod.bridge,
+      extra.taxonomy || "",
+      (mod.rules || []).map((r, i) => `(${['i','ii','iii','iv'][i] || i+1}) ${r.name}: ${r.desc}`).join(" "),
+      extra.traps || "",
+      extra.triage || ""
+    ];
+    return typeof window.formatSixPillarBlocks === "function"
+      ? window.formatSixPillarBlocks(paras)
+      : paras.map(p => `<p>${p}</p>`).join("");
+  };
+
   window.renderGreQuant12x12 = function (el) {
     const target = el || document.getElementById("main-workspace") || document.getElementById("tab-content");
     if (!target) return;
@@ -298,8 +339,7 @@
                 <span class="font-extrabold uppercase text-[11px] text-indigo-600">COMPREHENSIVE CHAPTER OVERVIEW &amp; CONCEPT BRIDGE</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Master Study Guide</span>
               </div>
-              <p>${m.overview}</p>
-              <p><strong>Concept Bridge:</strong> ${m.bridge}</p>
+              ${_greQuantSixPillars(m)}
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">

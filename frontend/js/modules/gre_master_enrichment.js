@@ -213,6 +213,20 @@
 
     target.innerHTML = `
       <div class="max-w-7xl mx-auto pt-4 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold uppercase text-[11px] text-indigo-600">COMPREHENSIVE DATA INTERPRETATION &amp; AWA OVERVIEW &amp; CONCEPT BRIDGE</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Master Study Guide</span>
+        </div>
+        ${typeof window.formatSixPillarBlocks === "function" ? window.formatSixPillarBlocks([
+          "GRE Data Interpretation (3–4 Qs per Quant section) and Analytical Writing (30-minute 'Analyze an Issue' essay scored 0.0–6.0) test quantitative synthesis and structured academic argumentation. Unlike standalone algebra problems, DI sets embed multi-step percentage, ratio, and quartile comparisons inside coupled tables and charts.",
+          "Concept Bridge: Never compute exact 5-digit ratios when answer choices are spaced >10% apart—use fraction benchmarks (1/6 = 16.67%, 1/8 = 12.5%, 1/9 = 11.11%) and eyeball bar/slope ratios first. In AWA, avoid neutral fence-sitting; take a clear, qualified thesis in Paragraph 1 and include an explicit counterargument concession ('However / Admittedly...') in Paragraph 4 to unlock 5.0–6.0 rubric scores.",
+          "[Cluster A: Multi-Chart Percentage & Growth Rate Ratios] Computing relative % change ((New - Old)/Old) vs. percentage-point differences across dual-axis charts. [Cluster B: Weighted Mean & Cohort Yield Subsets] Calculating subgroup totals from percentage distributions. [Cluster C: 5-Paragraph AWA Issue Architecture] Thesis + 2 Concrete Empirical/Historical Body Paragraphs + Counterargument Rebuttal + Synthesis.",
+          "(i) Percentage-to-Base Law: A 25% increase followed by a 20% decrease returns exactly to 1.25 * 0.80 = 1.00 of baseline. (ii) ETS AWA 5.5–6.0 Rubric Law: Essays exceeding 420 words with explicit concession-rebuttal structure and varied academic syntax consistently score in the 91st–98th percentile.",
+          "Trap 1 — Confusing Share of Category with Absolute Quantity: A sector's percentage share can rise even while its absolute dollar value falls if total expenditure shrinks. Guardrail: Multiply (% share) * (total base) before comparing absolutes. | Trap 2 — Writing an 'Analyze an Argument' Critique on an 'Issue' Prompt: ETS retired the Argument task; always evaluate the Issue claim with real-world examples.",
+          "Target Pace: 1.75 mins per DI question (use the on-screen calculator only for final multiplication/division) and 30 minutes for AWA (3 mins outline, 24 mins drafting 450+ words, 3 mins proofreading)."
+        ]) : ""}
+      </div>
         <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">GRE QUANT PART B • DATA INTERPRETATION</span>
@@ -356,6 +370,71 @@
     const pgDrills = ordered.slice(6, 26); // 20 live PostgreSQL drills per chapter
     return { pgWorked, pgDrills, matchedTotal: matched.length };
   }
+
+  const _greVerbalSixPillars = (chObj, idx) => {
+  const guides = [
+    [
+      chObj.overview,
+      "Concept Bridge: Standard vocabulary memorization fails on GRE 165+ questions because ETS tests secondary academic meanings ('pedestrian' = unimaginative, 'plastic' = malleable, 'check' = restrain). Cover the 5 choices, locate the structural pivot ('although', 'nonetheless', ':', ';'), predict your own target word first, and eliminate any choice whose polarity disagrees with the pivot.",
+      "[Cluster A: Contrastive Concession Hinges] 'Although', 'yet', 'far from', 'notwithstanding' flip clause polarity. [Cluster B: Colon & Semicolon Restatement] Clauses after ':' or ';' define or amplify the blank directly. [Cluster C: Causality & Consequence] 'Because', 'thereby', 'consequently' enforce same-polarity alignment.",
+      "(i) Double-Negative Pivot Law: 'Far from being [negative]' requires a positive/neutral contrast in the main clause. (ii) Secondary-Meaning Law: Always test whether a familiar word carries a formal academic sense before eliminating it.",
+      "Trap 1 — Picking a Vivid Word That Fits One Clause While Violating the Pivot: Guardrail: Re-read the entire sentence with your chosen word plugged in to verify logical flow. | Trap 2 — Confusing 'Tendentious' (Biased) with 'Tentative' (Provisional): Guardrail: Check exact morphological roots.",
+      "Target Pace: 50–65 seconds per Single-Blank TC question (6 Qs across Verbal Stage 1 & Stage 2)."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: Never test all 3 x 3 = 9 combinations blindly in 2-Blank Text Completion. Identify which blank has tighter local modifiers—resolve that blank first, lock its meaning, and use the completed clause to determine the coupled second blank.",
+      "[Cluster A: Parallel Reinforcement Clauses] Both blanks move in the same semantic direction ('not only (i)___ but also (ii)___'). [Cluster B: Antithetical Contrast Clauses] 'While X was (i)___, Y proved (ii)___' forces opposite-polarity pairs.",
+      "(i) Zero-Partial-Credit Law: Both blanks must be exact; 1 of 2 correct earns 0 points. (ii) Dependent-Blank Anchor Law: Solve the syntactically constrained blank before touching the open blank.",
+      "Trap 1 — Selecting a Pair Where Blank (i) Is Perfect and Blank (ii) Is 'Close Enough': Guardrail: Both blanks must be independently justified by explicit textual clues. | Trap 2 — Reversing Cause and Effect Across Clauses.",
+      "Target Pace: 70–85 seconds per Double-Blank TC question."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: Triple-blank passages test macro-level argument tracking across 3–5 sentences. Map the author's attitude toward each cited group (e.g., 'Early critics' vs. 'Modern scholars') before looking at the answer columns.",
+      "[Cluster A: Historical Paradigm Shifts] 'Early models assumed (i)___; modern data reveals (ii)___, thereby (iii)___ earlier consensus.' [Cluster B: Scholarly Critique & Qualification] Evaluating methodological strengths vs. blind spots.",
+      "(i) Multi-Sentence Continuity Law: Pronouns ('this shift', 'such restraint') bind blank polarity across sentence boundaries. (ii) Tone Consistency Law: Never mix laudatory and derogatory blanks without an explicit pivot.",
+      "Trap 1 — Losing Track of Subject Shifts Between Sentence 1 and Sentence 3: Guardrail: Identify the grammatical subject of each blank's clause before choosing. | Trap 2 — Over-investing >2.5 minutes on a single 3-blank item during Stage 1.",
+      "Target Pace: 90–110 seconds per Triple-Blank TC question."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: In 6-choice Sentence Equivalence, a synonym pair in the options that does NOT fit the sentence context is ETS's #1 distractor. Always verify contextual fit first, then confirm that your two selected words produce sentences with identical meaning.",
+      "[Cluster A: Exact Academic Synonym Twins] Pairs like 'allaying / assuaging', 'tentative / provisional', 'hidebound / doctrinaire'. [Cluster B: Contextual Tone Twins] Words that share contextual force even if slightly distinct in nuance ('scintillating / effervescent').",
+      "(i) Twin-Meaning Equivalence Law: If Word A makes the sentence mean X and Word B makes it mean Y, they cannot be the correct SE pair even if both make sense individually. (ii) Lone-Wolf Elimination Law: A choice with zero semantic partner among the other 5 options can almost always be eliminated.",
+      "Trap 1 — Picking a 'Trap Synonym Pair' That Fits the Topic but Reverses the Sentence's Pivot: Guardrail: Check polarity ('Rather than ___', 'Far from ___') before matching synonyms. | Trap 2 — Selecting 1 or 3 checkboxes instead of exact 2.",
+      "Target Pace: 55–70 seconds per Sentence Equivalence question (4 Qs per Verbal section)."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: GRE Reading Comprehension rewards strict textual deduction over outside domain knowledge. Eliminate any choice that introduces extreme absolutes ('always', 'never', 'solely', 'entirely') or extrapolates one logical step beyond the passage's warrant.",
+      "[Cluster A: Primary Purpose & Main Idea] Synthesizing the central thesis across all paragraphs without getting trapped in Paragraph-1 background. [Cluster B: Rhetorical Function & 'In Order To'] Explaining why the author cites a specific example or counter-study. [Cluster C: Strict Textual Inference] Deducing what MUST be true given passage premises.",
+      "(i) Function-Anchor Law: To answer why an example is cited, read the claim sentence immediately preceding that example. (ii) Select-in-Passage Law: Match every keyword and causal relation in the prompt to one exact sentence.",
+      "Trap 1 — Confusing a Cited Scholar's View with the Author's Thesis: Guardrail: Track attribution verbs ('Critics contend', 'However, recent surveys demonstrate'). | Trap 2 — Choosing Factually True Outside Statements Unsupported by the Passage.",
+      "Target Pace: 1.5–2.0 mins for active passage mapping + 60–75 seconds per RC question."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: Multi-Select RC questions (3 checkboxes where 1, 2, or all 3 may be correct) award zero partial credit. Treat each checkbox as an independent True/False verification problem anchored to a specific line in the passage.",
+      "[Cluster A: Quantifier & Scope Audits] Testing 'all', 'some', 'fewer than half', 'only' against passage precision. [Cluster B: Multi-Paragraph Synthesis] Combining a premise from Paragraph 1 with a condition from Paragraph 2.",
+      "(i) Complement Quantifier Law: 'Fewer than half tracked >5 years' strictly entails 'A majority (>50%) did NOT track >5 years'. (ii) Independent Audit Law: Never assume at least two checkboxes must be true—single-choice answers occur regularly.",
+      "Trap 1 — Treating Checkboxes as Mutually Exclusive: Guardrail: Verify each statement separately against the text. | Trap 2 — Missing Negative Qualifiers ('except', 'not', 'unless') inside checkbox statements.",
+      "Target Pace: 85–105 seconds per Multi-Select RC question."
+    ],
+    [
+      chObj.overview,
+      "Concept Bridge: Paragraph Arguments (2–3 per GRE Verbal section) are miniature Critical Reasoning puzzles. Isolate the Conclusion first, identify the Premise supporting it, and expose the unstated causal or statistical assumption bridging them.",
+      "[Cluster A: Strengthen / Weaken Causal Claims] Ruling out or introducing alternative causes, reverse causality, or selection bias. [Cluster B: Necessary Assumption] Applying the Negation Test to find the unstated warrant. [Cluster C: Paradox / Discrepancy Resolution] Explaining two seemingly contradictory facts simultaneously.",
+      "(i) Negation Test Law: Negate a candidate assumption—if the argument's conclusion collapses, that option is the necessary assumption. (ii) Confounder Elimination Law: Showing a control group saw zero change strongly validates a causal intervention.",
+      "Trap 1 — Picking an Option That Explains Only Half of a Paradox: Guardrail: The correct resolution must account for BOTH conflicting facts simultaneously. | Trap 2 — Confusing Correlation with Causation.",
+      "Target Pace: 80–100 seconds per Paragraph Argument question."
+    ]
+  ];
+  const paras = guides[idx] || guides[0];
+  return typeof window.formatSixPillarBlocks === "function"
+    ? window.formatSixPillarBlocks(paras)
+    : `<p>${chObj.overview}</p>`;
+};
 
   window.renderGreVerbalStudio3 = async function (el) {
     const target = el || document.getElementById("main-workspace");
@@ -501,8 +580,9 @@
         <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">ETS GRE GENERAL (130–170 VERBAL SCALE) • CHAPTER ${window._GRE_VR_IDX + 1} OF 7</span>
           <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">${ch.title}</h2>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-            <strong>Concept Strategy &amp; Structural Law:</strong> ${ch.overview}
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between"><span class="font-extrabold uppercase text-[11px] text-indigo-600">COMPREHENSIVE VERBAL OVERVIEW &amp; CONCEPT BRIDGE</span><span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Master Study Guide</span></div>
+            ${_greVerbalSixPillars(ch, window._GRE_VR_IDX)}
           </div>
 
           <div class="space-y-2.5">
