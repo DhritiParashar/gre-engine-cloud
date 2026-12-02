@@ -1,7 +1,7 @@
 # --- GOALISB SQLITE DDL COMPATIBILITY ---
 try:
     import re as _re
-    from sqlalchemy import event as _sa_event
+    from sqlalchemy import text, event as _sa_event
     from sqlalchemy.engine import Engine as _SaEngine
     @_sa_event.listens_for(_SaEngine, "before_cursor_execute", retval=True)
     def _goalisb_sqlite_ddl_compat(conn, cursor, statement, parameters, context, executemany):
@@ -762,6 +762,23 @@ def seed_full_pyq_archive_to_postgres():
          "2024", "IIM Bangalore")
     ]
 
+    TO_PG_SCHEMA_MIGRATION_V1
+    
+    if "postgresql" in str(engine.url).lower() or "postgres" in str(engine.url).lower():
+        with engine.begin() as m_conn:
+            for ddl in [
+                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
+                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
+                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
+                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_questions_q_code_unique ON questions (q_code)"
+            ]:
+                try:
+                    m_conn.execute(text(ddl))
+                except Exception:
+                    pass
+    pt Exception:
+    pass
     with engine.begin() as conn:
         for q_code, tags, sec, qtype, topic, prompt, opts, ans, exp, yr, ex_name in pyq_records:
             conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(120)"))
