@@ -712,9 +712,6 @@
       <button type="button" onclick="window.handleDashboardLogin()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-md cursor-pointer mt-1">
         Sign In to Workspace &rarr;
       </button>
-      <div class="text-center pt-1 text-xs text-slate-500">
-        New learner? <button type="button" onclick="window.switchDashboardView('register')" class="text-indigo-600 font-extrabold hover:underline cursor-pointer">Activate your 7-Day Free Trial &rarr;</button>
-      </div>
     </div>
 
     <!-- 2. STUDENT SIGN UP VIEW (2-STEP EMAIL + SMS OTP) -->
@@ -3477,12 +3474,14 @@
           }
           window.__grePendingOtpChallenge = null;
           if (d.user) {
-            localStorage.setItem("ipm_user_profile", JSON.stringify(d.user));
-            localStorage.setItem("goalisb_user", JSON.stringify(d.user));
+            const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, d.user);
+            const uStr = JSON.stringify(uObj);
+            ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => localStorage.setItem(k, uStr));
+            if (uObj.email) localStorage.setItem("user_email", uObj.email);
+            if (uObj.name) localStorage.setItem("user_name", uObj.name);
           }
-          if (d.token || d.access_token) {
-            localStorage.setItem("goalisb_auth_token", d.token || d.access_token);
-          }
+          const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
+          ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
           window.location.href = window.location.pathname;
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
@@ -3525,6 +3524,54 @@
   };
 
   setInterval(applyOtpStep2View, 250);
+})();
+</script>
+<!-- GRE_GLOBAL_SESSION_HYDRATOR -->
+<script>
+(function () {
+  if (window.__greGlobalSessionHydrator) return;
+  window.__greGlobalSessionHydrator = true;
+
+  function persistAuthPayload(d) {
+    if (!d || typeof d !== "object") return;
+    const u = d.user || d.profile || (d.email ? d : null);
+    if (u && u.email) {
+      const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, u);
+      const uStr = JSON.stringify(uObj);
+      ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => {
+        try { localStorage.setItem(k, uStr); } catch (_) {}
+      });
+      try {
+        localStorage.setItem("user_email", uObj.email);
+        if (uObj.name) localStorage.setItem("user_name", uObj.name);
+      } catch (_) {}
+    }
+    const tok = d.token || d.access_token || d.session_token;
+    if (tok) {
+      ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => {
+        try { localStorage.setItem(k, tok); } catch (_) {}
+      });
+    }
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/register-otp/verify") || url.includes("/api/auth/login"))) {
+      try {
+        const data = await resp.clone().json();
+        if (data && data.ok !== false) {
+          persistAuthPayload(data);
+          // Clear ?signed_out= query param if present so reload doesn't re-trigger logout
+          if (window.location.search.includes("signed_out")) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -5080,12 +5127,14 @@
           }
           window.__grePendingOtpChallenge = null;
           if (d.user) {
-            localStorage.setItem("ipm_user_profile", JSON.stringify(d.user));
-            localStorage.setItem("goalisb_user", JSON.stringify(d.user));
+            const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, d.user);
+            const uStr = JSON.stringify(uObj);
+            ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => localStorage.setItem(k, uStr));
+            if (uObj.email) localStorage.setItem("user_email", uObj.email);
+            if (uObj.name) localStorage.setItem("user_name", uObj.name);
           }
-          if (d.token || d.access_token) {
-            localStorage.setItem("goalisb_auth_token", d.token || d.access_token);
-          }
+          const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
+          ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
           window.location.href = window.location.pathname;
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
@@ -5128,6 +5177,54 @@
   };
 
   setInterval(applyOtpStep2View, 250);
+})();
+</script>
+<!-- GRE_GLOBAL_SESSION_HYDRATOR -->
+<script>
+(function () {
+  if (window.__greGlobalSessionHydrator) return;
+  window.__greGlobalSessionHydrator = true;
+
+  function persistAuthPayload(d) {
+    if (!d || typeof d !== "object") return;
+    const u = d.user || d.profile || (d.email ? d : null);
+    if (u && u.email) {
+      const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, u);
+      const uStr = JSON.stringify(uObj);
+      ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => {
+        try { localStorage.setItem(k, uStr); } catch (_) {}
+      });
+      try {
+        localStorage.setItem("user_email", uObj.email);
+        if (uObj.name) localStorage.setItem("user_name", uObj.name);
+      } catch (_) {}
+    }
+    const tok = d.token || d.access_token || d.session_token;
+    if (tok) {
+      ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => {
+        try { localStorage.setItem(k, tok); } catch (_) {}
+      });
+    }
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/register-otp/verify") || url.includes("/api/auth/login"))) {
+      try {
+        const data = await resp.clone().json();
+        if (data && data.ok !== false) {
+          persistAuthPayload(data);
+          // Clear ?signed_out= query param if present so reload doesn't re-trigger logout
+          if (window.location.search.includes("signed_out")) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -6922,12 +7019,14 @@
           }
           window.__grePendingOtpChallenge = null;
           if (d.user) {
-            localStorage.setItem("ipm_user_profile", JSON.stringify(d.user));
-            localStorage.setItem("goalisb_user", JSON.stringify(d.user));
+            const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, d.user);
+            const uStr = JSON.stringify(uObj);
+            ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => localStorage.setItem(k, uStr));
+            if (uObj.email) localStorage.setItem("user_email", uObj.email);
+            if (uObj.name) localStorage.setItem("user_name", uObj.name);
           }
-          if (d.token || d.access_token) {
-            localStorage.setItem("goalisb_auth_token", d.token || d.access_token);
-          }
+          const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
+          ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
           window.location.href = window.location.pathname;
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
@@ -6970,6 +7069,54 @@
   };
 
   setInterval(applyOtpStep2View, 250);
+})();
+</script>
+<!-- GRE_GLOBAL_SESSION_HYDRATOR -->
+<script>
+(function () {
+  if (window.__greGlobalSessionHydrator) return;
+  window.__greGlobalSessionHydrator = true;
+
+  function persistAuthPayload(d) {
+    if (!d || typeof d !== "object") return;
+    const u = d.user || d.profile || (d.email ? d : null);
+    if (u && u.email) {
+      const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, u);
+      const uStr = JSON.stringify(uObj);
+      ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => {
+        try { localStorage.setItem(k, uStr); } catch (_) {}
+      });
+      try {
+        localStorage.setItem("user_email", uObj.email);
+        if (uObj.name) localStorage.setItem("user_name", uObj.name);
+      } catch (_) {}
+    }
+    const tok = d.token || d.access_token || d.session_token;
+    if (tok) {
+      ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => {
+        try { localStorage.setItem(k, tok); } catch (_) {}
+      });
+    }
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/register-otp/verify") || url.includes("/api/auth/login"))) {
+      try {
+        const data = await resp.clone().json();
+        if (data && data.ok !== false) {
+          persistAuthPayload(data);
+          // Clear ?signed_out= query param if present so reload doesn't re-trigger logout
+          if (window.location.search.includes("signed_out")) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -8473,12 +8620,14 @@
           }
           window.__grePendingOtpChallenge = null;
           if (d.user) {
-            localStorage.setItem("ipm_user_profile", JSON.stringify(d.user));
-            localStorage.setItem("goalisb_user", JSON.stringify(d.user));
+            const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, d.user);
+            const uStr = JSON.stringify(uObj);
+            ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => localStorage.setItem(k, uStr));
+            if (uObj.email) localStorage.setItem("user_email", uObj.email);
+            if (uObj.name) localStorage.setItem("user_name", uObj.name);
           }
-          if (d.token || d.access_token) {
-            localStorage.setItem("goalisb_auth_token", d.token || d.access_token);
-          }
+          const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
+          ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
           window.location.href = window.location.pathname;
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
@@ -8521,6 +8670,54 @@
   };
 
   setInterval(applyOtpStep2View, 250);
+})();
+</script>
+<!-- GRE_GLOBAL_SESSION_HYDRATOR -->
+<script>
+(function () {
+  if (window.__greGlobalSessionHydrator) return;
+  window.__greGlobalSessionHydrator = true;
+
+  function persistAuthPayload(d) {
+    if (!d || typeof d !== "object") return;
+    const u = d.user || d.profile || (d.email ? d : null);
+    if (u && u.email) {
+      const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, u);
+      const uStr = JSON.stringify(uObj);
+      ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => {
+        try { localStorage.setItem(k, uStr); } catch (_) {}
+      });
+      try {
+        localStorage.setItem("user_email", uObj.email);
+        if (uObj.name) localStorage.setItem("user_name", uObj.name);
+      } catch (_) {}
+    }
+    const tok = d.token || d.access_token || d.session_token;
+    if (tok) {
+      ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => {
+        try { localStorage.setItem(k, tok); } catch (_) {}
+      });
+    }
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/register-otp/verify") || url.includes("/api/auth/login"))) {
+      try {
+        const data = await resp.clone().json();
+        if (data && data.ok !== false) {
+          persistAuthPayload(data);
+          // Clear ?signed_out= query param if present so reload doesn't re-trigger logout
+          if (window.location.search.includes("signed_out")) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -10829,12 +11026,14 @@
           }
           window.__grePendingOtpChallenge = null;
           if (d.user) {
-            localStorage.setItem("ipm_user_profile", JSON.stringify(d.user));
-            localStorage.setItem("goalisb_user", JSON.stringify(d.user));
+            const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, d.user);
+            const uStr = JSON.stringify(uObj);
+            ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => localStorage.setItem(k, uStr));
+            if (uObj.email) localStorage.setItem("user_email", uObj.email);
+            if (uObj.name) localStorage.setItem("user_name", uObj.name);
           }
-          if (d.token || d.access_token) {
-            localStorage.setItem("goalisb_auth_token", d.token || d.access_token);
-          }
+          const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
+          ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
           window.location.href = window.location.pathname;
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
@@ -10877,6 +11076,54 @@
   };
 
   setInterval(applyOtpStep2View, 250);
+})();
+</script>
+<!-- GRE_GLOBAL_SESSION_HYDRATOR -->
+<script>
+(function () {
+  if (window.__greGlobalSessionHydrator) return;
+  window.__greGlobalSessionHydrator = true;
+
+  function persistAuthPayload(d) {
+    if (!d || typeof d !== "object") return;
+    const u = d.user || d.profile || (d.email ? d : null);
+    if (u && u.email) {
+      const uObj = Object.assign({ plan_tier: "FREE", trial_active: true }, u);
+      const uStr = JSON.stringify(uObj);
+      ["ipm_user_profile", "goalisb_user", "gre_user_profile", "user_profile", "student_profile"].forEach(k => {
+        try { localStorage.setItem(k, uStr); } catch (_) {}
+      });
+      try {
+        localStorage.setItem("user_email", uObj.email);
+        if (uObj.name) localStorage.setItem("user_name", uObj.name);
+      } catch (_) {}
+    }
+    const tok = d.token || d.access_token || d.session_token;
+    if (tok) {
+      ["goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => {
+        try { localStorage.setItem(k, tok); } catch (_) {}
+      });
+    }
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/register-otp/verify") || url.includes("/api/auth/login"))) {
+      try {
+        const data = await resp.clone().json();
+        if (data && data.ok !== false) {
+          persistAuthPayload(data);
+          // Clear ?signed_out= query param if present so reload doesn't re-trigger logout
+          if (window.location.search.includes("signed_out")) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+        }
+      } catch (_) {}
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
