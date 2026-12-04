@@ -723,30 +723,30 @@
         <div class="console-two-col">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Student Full Name</label>
-            <input id="reg-name" type="text" placeholder="Full Name" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-name" type="text" autocomplete="off" placeholder="Full Name" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Mobile (+91 SMS OTP)</label>
-            <input id="reg-phone" type="tel" placeholder="9876543210" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-phone" type="tel" autocomplete="off" placeholder="9876543210" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Student Email (Verification OTP)</label>
-          <input id="reg-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+          <input id="reg-email" type="email" autocomplete="off" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
         </div>
         <div class="console-two-col">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Undergrad CGPA (10-Pt)</label>
-            <input id="reg-c10" type="number" step="0.1" value="8.8" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-c10" type="number" step="0.1" autocomplete="off" placeholder="8.8" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Work / Research (Mos)</label>
-            <input id="reg-c12" type="number" step="1" value="18" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-c12" type="number" step="1" autocomplete="off" placeholder="18" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Create Password (Min 6 Characters)</label>
-          <input id="reg-pass" type="password" placeholder="••••••••••••" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+          <input id="reg-pass" type="password" autocomplete="new-password" placeholder="••••••••••••" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
         </div>
         <button type="button" onclick="window.handleRegStep1()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-md cursor-pointer">
           Send Email &amp; SMS OTP &rarr;
@@ -3309,6 +3309,29 @@
   setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
+<!-- GRE_SIGNUP_AUTOFILL_SCRUBBER -->
+<script>
+(function () {
+  function clearSignUpAutofill() {
+    ["reg-name", "reg-phone", "reg-email", "reg-pass", "reg-c10", "reg-c12"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    clearSignUpAutofill();
+    setTimeout(clearSignUpAutofill, 150);
+    setTimeout(clearSignUpAutofill, 500);
+  });
+  const prevSwitch = window.switchDashboardView;
+  if (typeof prevSwitch === "function") {
+    window.switchDashboardView = function (view) {
+      prevSwitch.apply(this, arguments);
+      if (view === "register") clearSignUpAutofill();
+    };
+  }
+})();
+</script>
 </body>
       </html>
     `);
@@ -4689,6 +4712,29 @@
 
   renderGreUnifiedTierBar();
   setInterval(renderGreUnifiedTierBar, 1000);
+})();
+</script>
+<!-- GRE_SIGNUP_AUTOFILL_SCRUBBER -->
+<script>
+(function () {
+  function clearSignUpAutofill() {
+    ["reg-name", "reg-phone", "reg-email", "reg-pass", "reg-c10", "reg-c12"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    clearSignUpAutofill();
+    setTimeout(clearSignUpAutofill, 150);
+    setTimeout(clearSignUpAutofill, 500);
+  });
+  const prevSwitch = window.switchDashboardView;
+  if (typeof prevSwitch === "function") {
+    window.switchDashboardView = function (view) {
+      prevSwitch.apply(this, arguments);
+      if (view === "register") clearSignUpAutofill();
+    };
+  }
 })();
 </script>
 </body>
@@ -6312,6 +6358,29 @@
   setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
+<!-- GRE_SIGNUP_AUTOFILL_SCRUBBER -->
+<script>
+(function () {
+  function clearSignUpAutofill() {
+    ["reg-name", "reg-phone", "reg-email", "reg-pass", "reg-c10", "reg-c12"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    clearSignUpAutofill();
+    setTimeout(clearSignUpAutofill, 150);
+    setTimeout(clearSignUpAutofill, 500);
+  });
+  const prevSwitch = window.switchDashboardView;
+  if (typeof prevSwitch === "function") {
+    window.switchDashboardView = function (view) {
+      prevSwitch.apply(this, arguments);
+      if (view === "register") clearSignUpAutofill();
+    };
+  }
+})();
+</script>
 </body>
       </html>
     `);
@@ -7640,6 +7709,29 @@
 
   renderGreUnifiedTierBar();
   setInterval(renderGreUnifiedTierBar, 1000);
+})();
+</script>
+<!-- GRE_SIGNUP_AUTOFILL_SCRUBBER -->
+<script>
+(function () {
+  function clearSignUpAutofill() {
+    ["reg-name", "reg-phone", "reg-email", "reg-pass", "reg-c10", "reg-c12"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    clearSignUpAutofill();
+    setTimeout(clearSignUpAutofill, 150);
+    setTimeout(clearSignUpAutofill, 500);
+  });
+  const prevSwitch = window.switchDashboardView;
+  if (typeof prevSwitch === "function") {
+    window.switchDashboardView = function (view) {
+      prevSwitch.apply(this, arguments);
+      if (view === "register") clearSignUpAutofill();
+    };
+  }
 })();
 </script>
 </body>
@@ -9775,6 +9867,29 @@
 
   renderGreUnifiedTierBar();
   setInterval(renderGreUnifiedTierBar, 1000);
+})();
+</script>
+<!-- GRE_SIGNUP_AUTOFILL_SCRUBBER -->
+<script>
+(function () {
+  function clearSignUpAutofill() {
+    ["reg-name", "reg-phone", "reg-email", "reg-pass", "reg-c10", "reg-c12"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    clearSignUpAutofill();
+    setTimeout(clearSignUpAutofill, 150);
+    setTimeout(clearSignUpAutofill, 500);
+  });
+  const prevSwitch = window.switchDashboardView;
+  if (typeof prevSwitch === "function") {
+    window.switchDashboardView = function (view) {
+      prevSwitch.apply(this, arguments);
+      if (view === "register") clearSignUpAutofill();
+    };
+  }
 })();
 </script>
 </body>
