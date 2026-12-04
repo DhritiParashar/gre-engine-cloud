@@ -605,91 +605,146 @@
     </div>
   </div>
 
-  <!-- Right Portal Access Console Card (5 Cols) -->
-  <div class="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-xl space-y-4">
+        <!-- Right Portal Access Console Card (Polished Universal Design) -->
+  <div id="gre-portal-console-card" class="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 shadow-xl">
+    <style>
+      #gre-portal-console-card .console-tab-bar {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        padding: 4px !important;
+        margin: 14px 0 12px 0 !important;
+      }
+      #gre-portal-console-card .console-tab-bar button {
+        width: 100% !important;
+        white-space: nowrap !important;
+        padding: 8px 6px !important;
+        border-radius: 10px !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+      }
+      #gre-portal-console-card .console-two-col {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+      #gre-portal-console-card .console-two-col > div {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      #gre-portal-console-card input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 9px 11px !important;
+        font-size: 12.5px !important;
+      }
+      #gre-portal-console-card #dash-msg:empty {
+        display: none !important;
+      }
+      #gre-portal-console-card #dash-msg:not(:empty) {
+        display: block !important;
+        padding: 8px 11px !important;
+        margin-bottom: 10px !important;
+        border-radius: 10px !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    </style>
+
     <div>
       <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">PORTAL ACCESS CONSOLE</div>
-      <h2 class="text-2xl font-black text-slate-900 mt-0.5">Start Your 7-Day Free Trial</h2>
-      <p class="text-xs text-slate-500 mt-0.5">Enroll for full GRE General access &amp; 1 Proctored Adaptive Mock.</p>
+      <h2 id="console-main-heading" class="text-2xl font-black text-slate-900 mt-0.5 leading-tight">Sign In to Your Workspace</h2>
+      <p id="console-sub-heading" class="text-xs text-slate-500 mt-0.5">Access your GRE Quantitative, Verbal, AWA &amp; mock analytics.</p>
     </div>
 
-    <!-- 3-Way Switcher: Sign In | Student Sign Up | Password Recovery -->
-    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200">
-      <button id="tab-btn-login" type="button" onclick="window.switchDashboardView('login')" class="py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+    <!-- 3-Way Equal-Width Switcher -->
+    <div class="console-tab-bar">
+      <button id="tab-btn-login" type="button" onclick="window.switchDashboardView('login')" class="bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer">
         Sign In
       </button>
-      <button id="tab-btn-reg" type="button" onclick="window.switchDashboardView('register')" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer">
+      <button id="tab-btn-reg" type="button" onclick="window.switchDashboardView('register')" class="text-slate-700 hover:text-slate-900 font-bold cursor-pointer">
         Student Sign Up
       </button>
-      <button id="tab-btn-forgot" type="button" onclick="window.switchDashboardView('forgot')" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer">
+      <button id="tab-btn-forgot" type="button" onclick="window.switchDashboardView('forgot')" class="text-slate-700 hover:text-slate-900 font-bold cursor-pointer">
         Reset Pass
       </button>
     </div>
 
-    <!-- Dynamic Status / Error Banner -->
-    <div id="dash-msg" class="text-xs font-semibold min-h-[18px]"></div>
+    <!-- Dynamic Status / Error Banner (Collapsed when empty) -->
+    <div id="dash-msg" class="text-xs font-semibold"></div>
 
     <!-- 1. STUDENT SIGN IN VIEW -->
-    <div id="dash-login-box" class="space-y-3.5">
+    <div id="dash-login-box" class="space-y-3">
       <div>
-        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Registered Email Address</label>
-        <input id="login-email" type="email" placeholder="student@example.com" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-indigo-600 focus:bg-white outline-none">
+        <label class="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Registered Email Address</label>
+        <input id="login-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:border-indigo-600 focus:bg-white outline-none">
       </div>
       <div>
         <div class="flex justify-between items-center mb-1">
-          <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Password</label>
+          <label class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600">Password</label>
           <button type="button" onclick="window.switchDashboardView('forgot')" class="text-[11px] text-indigo-600 hover:underline font-bold cursor-pointer">
             Forgot Password?
           </button>
         </div>
-        <input id="login-pass" type="password" placeholder="••••••••••••" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-indigo-600 focus:bg-white outline-none">
+        <input id="login-pass" type="password" placeholder="••••••••••••" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:border-indigo-600 focus:bg-white outline-none">
       </div>
-      <button type="button" onclick="window.handleDashboardLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-md cursor-pointer">
-        Sign In to GRE Master Engine &rarr;
+      <button type="button" onclick="window.handleDashboardLogin()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-md cursor-pointer mt-1">
+        Sign In to Workspace &rarr;
       </button>
+      <div class="text-center pt-1 text-xs text-slate-500">
+        New learner? <button type="button" onclick="window.switchDashboardView('register')" class="text-indigo-600 font-extrabold hover:underline cursor-pointer">Activate your 7-Day Free Trial &rarr;</button>
+      </div>
     </div>
 
     <!-- 2. STUDENT SIGN UP VIEW (2-STEP EMAIL + SMS OTP) -->
-    <div id="dash-reg-box" class="hidden space-y-3">
+    <div id="dash-reg-box" class="hidden space-y-2.5">
       <div id="reg-step1" class="space-y-2.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="console-two-col">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Student Full Name</label>
-            <input id="reg-name" type="text" placeholder="e.g. Aarav Mehta" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-name" type="text" placeholder="Full Name" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
           <div>
-            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Mobile Number (SMS OTP)</label>
-            <input id="reg-phone" type="tel" placeholder="+91 9876543210" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Mobile (+91 SMS OTP)</label>
+            <input id="reg-phone" type="tel" placeholder="9876543210" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Student Email (Verification OTP)</label>
-          <input id="reg-email" type="email" placeholder="student@example.com" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+          <input id="reg-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="console-two-col">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Undergrad CGPA (10-Pt)</label>
-            <input id="reg-c10" type="number" step="0.1" value="8.8" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-c10" type="number" step="0.1" value="8.8" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Work / Research (Mos)</label>
-            <input id="reg-c12" type="number" step="1" value="18" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+            <input id="reg-c12" type="number" step="1" value="18" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Create Password (Min 6 Characters)</label>
-          <input id="reg-pass" type="password" placeholder="••••••••••••" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-600">
+          <input id="reg-pass" type="password" placeholder="••••••••••••" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
         </div>
         <button type="button" onclick="window.handleRegStep1()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-md cursor-pointer">
           Send Email &amp; SMS OTP &rarr;
         </button>
+        <div class="text-center pt-0.5 text-xs text-slate-500">
+          Already enrolled? <button type="button" onclick="window.switchDashboardView('login')" class="text-indigo-600 font-extrabold hover:underline cursor-pointer">Sign In &rarr;</button>
+        </div>
       </div>
 
       <div id="reg-step2" class="hidden space-y-3">
         <div id="reg-otp-banner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold leading-relaxed"></div>
         <div>
           <label class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">Enter 6-Digit Code Sent via Email &amp; SMS</label>
-          <input id="reg-email-otp" type="text" maxlength="6" placeholder="123456" class="w-full rounded-xl bg-slate-50 border-2 border-indigo-400 p-2.5 text-base font-mono font-bold tracking-widest text-center text-slate-900 outline-none">
+          <input id="reg-email-otp" type="text" maxlength="6" placeholder="123456" class="rounded-xl bg-slate-50 border-2 border-indigo-400 p-2.5 text-base font-mono font-bold tracking-widest text-center text-slate-900 outline-none">
           <input id="reg-phone-otp" type="hidden" value="EMAIL_ONLY">
         </div>
         <button type="button" onclick="window.handleRegStep2Verify()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-md cursor-pointer">
@@ -702,19 +757,21 @@
     <div id="dash-forgot-box" class="hidden space-y-3">
       <div id="fp-step1" class="space-y-2.5">
         <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Registered Email</label>
-        <input id="fp-email" type="email" placeholder="student@example.com" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-indigo-600">
+        <input id="fp-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
         <button type="button" onclick="window.handleForgotStep1()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
           Send Password Reset OTP &rarr;
         </button>
       </div>
       <div id="fp-step2" class="hidden space-y-2.5">
         <div id="fp-otp-banner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold"></div>
-        <input id="fp-otp" type="text" maxlength="6" placeholder="6-Digit Reset OTP" class="w-full rounded-xl bg-slate-50 border border-amber-400 p-2.5 text-sm font-mono text-center text-slate-900">
-        <input id="fp-new-pass" type="password" placeholder="New Password (Min 6 Characters)" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900">
+        <input id="fp-otp" type="text" maxlength="6" placeholder="6-Digit Reset OTP" class="rounded-xl bg-slate-50 border border-amber-400 p-2.5 text-sm font-mono text-center text-slate-900">
+        <input id="fp-new-pass" type="password" placeholder="New Password (Min 6 Characters)" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
         <button type="button" onclick="window.handleForgotStep2()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">
           Confirm OTP &amp; Update Password &rarr;
         </button>
       </div>
+    </div>
+  </div>
     </div>
   </div>
 </div>
@@ -2843,18 +2900,33 @@
   setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
+
 <script>
 (function () {
-  const origSwitch = window.switchDashboardView;
+  const prevSwitch = window.switchDashboardView;
   window.switchDashboardView = function (view) {
-    if (typeof origSwitch === "function") origSwitch(view);
+    if (typeof prevSwitch === "function") prevSwitch(view);
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
     const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
     Object.entries(map).forEach(([k, id]) => {
       const b = document.getElementById(id);
       if (!b) return;
       b.className = (k === view)
-        ? "py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer"
-        : "py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer";
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
   };
 })();
@@ -3867,18 +3939,33 @@
   setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
+
 <script>
 (function () {
-  const origSwitch = window.switchDashboardView;
+  const prevSwitch = window.switchDashboardView;
   window.switchDashboardView = function (view) {
-    if (typeof origSwitch === "function") origSwitch(view);
+    if (typeof prevSwitch === "function") prevSwitch(view);
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
     const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
     Object.entries(map).forEach(([k, id]) => {
       const b = document.getElementById(id);
       if (!b) return;
       b.className = (k === view)
-        ? "py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer"
-        : "py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer";
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
   };
 })();
@@ -5130,18 +5217,33 @@
   setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
+
 <script>
 (function () {
-  const origSwitch = window.switchDashboardView;
+  const prevSwitch = window.switchDashboardView;
   window.switchDashboardView = function (view) {
-    if (typeof origSwitch === "function") origSwitch(view);
+    if (typeof prevSwitch === "function") prevSwitch(view);
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
     const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
     Object.entries(map).forEach(([k, id]) => {
       const b = document.getElementById(id);
       if (!b) return;
       b.className = (k === view)
-        ? "py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer"
-        : "py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer";
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
   };
 })();
@@ -6102,18 +6204,33 @@
   setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
+
 <script>
 (function () {
-  const origSwitch = window.switchDashboardView;
+  const prevSwitch = window.switchDashboardView;
   window.switchDashboardView = function (view) {
-    if (typeof origSwitch === "function") origSwitch(view);
+    if (typeof prevSwitch === "function") prevSwitch(view);
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
     const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
     Object.entries(map).forEach(([k, id]) => {
       const b = document.getElementById(id);
       if (!b) return;
       b.className = (k === view)
-        ? "py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer"
-        : "py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer";
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
   };
 })();
@@ -8006,18 +8123,33 @@
   setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
+
 <script>
 (function () {
-  const origSwitch = window.switchDashboardView;
+  const prevSwitch = window.switchDashboardView;
   window.switchDashboardView = function (view) {
-    if (typeof origSwitch === "function") origSwitch(view);
+    if (typeof prevSwitch === "function") prevSwitch(view);
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
     const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
     Object.entries(map).forEach(([k, id]) => {
       const b = document.getElementById(id);
       if (!b) return;
       b.className = (k === view)
-        ? "py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer"
-        : "py-2 rounded-xl text-slate-700 hover:text-slate-900 text-xs font-bold cursor-pointer";
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
   };
 })();
