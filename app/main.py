@@ -1,3 +1,13 @@
+# NON_BLOCKING_RENDER_STARTUP_HELPER
+import threading as _thr
+def _run_seed_bg(fn, *args, **kwargs):
+    def _worker():
+        try:
+            fn(*args, **kwargs)
+        except Exception as _e:
+            print(f"[BG_SEED_WARN] {getattr(fn, '__name__', 'seed')}: {_e}")
+    _thr.Thread(target=_worker, daemon=True).start()
+
 # UNIFIED_NEON_ENV_BOOTSTRAP
 import os, pathlib
 try:
