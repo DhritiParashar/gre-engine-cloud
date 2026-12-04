@@ -244,7 +244,7 @@
     document.documentElement.classList.remove("dark");
     var tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || localStorage.getItem("goalisb_auth_token") || "";
     var u = JSON.parse(localStorage.getItem("ipm_user_profile") || "null");
-    var stale = u && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(u.full_name || u.name || "");
+    var stale = u && /Dina Shah|Guest Aspirant/i.test(u.full_name || u.name || "");
     if (!tok || !u || !u.email || stale) {
       document.documentElement.classList.add("gre-unauthenticated");
     } else {
@@ -4579,7 +4579,7 @@
   const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
   let storedUser = null;
   try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
-  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+  const staleName = storedUser && /Dina Shah|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
 
   if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
@@ -6180,7 +6180,7 @@
   const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
   let storedUser = null;
   try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
-  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+  const staleName = storedUser && /Dina Shah|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
 
   if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
@@ -8586,7 +8586,7 @@
   const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
   let storedUser = null;
   try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
-  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+  const staleName = storedUser && /Dina Shah|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
 
   if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
