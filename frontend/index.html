@@ -2588,6 +2588,126 @@
 })();
 <\/script>
 
+<!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+<style>
+  body.gre-pro-or-dual #plan-upgrade-btn {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__grePilotPass2Lock) return;
+  window.__grePilotPass2Lock = true;
+
+  const USER_KEYS = [
+    "ipm_user_profile", "goalisb_exam_prep_profile_v1", "goalisb_postgrad_profile_v1",
+    "ipm_user", "goalisb_user", "auth_user", "user"
+  ];
+  const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
+
+  // 1. Purge all legacy storage keys on Logout/Exit
+  function purgeAllSessionKeys() {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
+    });
+  }
+
+  const origLogout = window.triggerGoalisbLogout;
+  window.triggerGoalisbLogout = function (e) {
+    purgeAllSessionKeys();
+    if (typeof origLogout === "function") return origLogout(e);
+  };
+  window.handlePostgradLogout = window.triggerGoalisbLogout;
+
+  const origStudentLogout = window.logoutStudent;
+  if (typeof origStudentLogout === "function") {
+    window.logoutStudent = function (e) {
+      purgeAllSessionKeys();
+      return origStudentLogout.apply(this, arguments);
+    };
+  }
+
+  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (url.includes("/api/auth/register-otp/verify") && init && init.body) {
+      try {
+        const parsed = JSON.parse(init.body);
+        const eOtp = String(parsed.email_otp || "").replace(/\D/g, "");
+        if (eOtp.length !== 6) {
+          return new Response(JSON.stringify({ ok: false, error: "Enter the 6-digit Email OTP sent to your inbox." }), {
+            status: 400, headers: { "Content-Type": "application/json" }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const res = await _origFetch(input, init);
+    if (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify") || url.includes("/api/billing/redeem-voucher")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (res.ok && data && data.ok !== false && (data.user || data.token)) {
+          const uObj = data.user || data;
+          const tok = data.token || data.access_token;
+          USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
+          if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
+          window.IPM_USER = uObj;
+          if (uObj.full_name || uObj.name) {
+            localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
+          }
+          const tier = String(uObj.plan_tier || "").toUpperCase();
+          if (tier.includes("DUAL")) {
+            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else if (tier.startsWith("PRO")) {
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else {
+            localStorage.removeItem("goalisb_pro_global_bundle_v1");
+            localStorage.removeItem("goalisb_pro_plan_gre_v1");
+            localStorage.setItem("user_tier", "free");
+          }
+          if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+          if (typeof window.syncGreHeaderAndModalTier === "function") window.syncGreHeaderAndModalTier();
+        }
+      } catch (_) {}
+    }
+    return res;
+  };
+
+  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
+  function enforceGreHeaderConsistency() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
+
+    if (isPro) {
+      document.body.classList.add("gre-pro-or-dual");
+      hdr.querySelectorAll("button, a").forEach(el => {
+        const t = (el.textContent || "").trim();
+        if (t.includes("Go Pro Learner") || t.includes("Free Explorer • Upgrade") || t.includes("Upgrade to Pro")) {
+          el.remove();
+        }
+      });
+    } else {
+      document.body.classList.remove("gre-pro-or-dual");
+    }
+
+    const exitBtns = Array.from(hdr.querySelectorAll("button, a"))
+      .filter(el => /^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test((el.textContent || "").trim()));
+    if (exitBtns.length > 1) {
+      exitBtns.slice(1).forEach(dup => dup.remove());
+    }
+  }
+
+  enforceGreHeaderConsistency();
+  setInterval(enforceGreHeaderConsistency, 300);
+})();
+</script>
 </body>
       </html>
     `);
@@ -3408,6 +3528,126 @@
 })();
 <\/script>
 
+<!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+<style>
+  body.gre-pro-or-dual #plan-upgrade-btn {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__grePilotPass2Lock) return;
+  window.__grePilotPass2Lock = true;
+
+  const USER_KEYS = [
+    "ipm_user_profile", "goalisb_exam_prep_profile_v1", "goalisb_postgrad_profile_v1",
+    "ipm_user", "goalisb_user", "auth_user", "user"
+  ];
+  const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
+
+  // 1. Purge all legacy storage keys on Logout/Exit
+  function purgeAllSessionKeys() {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
+    });
+  }
+
+  const origLogout = window.triggerGoalisbLogout;
+  window.triggerGoalisbLogout = function (e) {
+    purgeAllSessionKeys();
+    if (typeof origLogout === "function") return origLogout(e);
+  };
+  window.handlePostgradLogout = window.triggerGoalisbLogout;
+
+  const origStudentLogout = window.logoutStudent;
+  if (typeof origStudentLogout === "function") {
+    window.logoutStudent = function (e) {
+      purgeAllSessionKeys();
+      return origStudentLogout.apply(this, arguments);
+    };
+  }
+
+  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (url.includes("/api/auth/register-otp/verify") && init && init.body) {
+      try {
+        const parsed = JSON.parse(init.body);
+        const eOtp = String(parsed.email_otp || "").replace(/\D/g, "");
+        if (eOtp.length !== 6) {
+          return new Response(JSON.stringify({ ok: false, error: "Enter the 6-digit Email OTP sent to your inbox." }), {
+            status: 400, headers: { "Content-Type": "application/json" }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const res = await _origFetch(input, init);
+    if (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify") || url.includes("/api/billing/redeem-voucher")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (res.ok && data && data.ok !== false && (data.user || data.token)) {
+          const uObj = data.user || data;
+          const tok = data.token || data.access_token;
+          USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
+          if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
+          window.IPM_USER = uObj;
+          if (uObj.full_name || uObj.name) {
+            localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
+          }
+          const tier = String(uObj.plan_tier || "").toUpperCase();
+          if (tier.includes("DUAL")) {
+            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else if (tier.startsWith("PRO")) {
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else {
+            localStorage.removeItem("goalisb_pro_global_bundle_v1");
+            localStorage.removeItem("goalisb_pro_plan_gre_v1");
+            localStorage.setItem("user_tier", "free");
+          }
+          if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+          if (typeof window.syncGreHeaderAndModalTier === "function") window.syncGreHeaderAndModalTier();
+        }
+      } catch (_) {}
+    }
+    return res;
+  };
+
+  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
+  function enforceGreHeaderConsistency() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
+
+    if (isPro) {
+      document.body.classList.add("gre-pro-or-dual");
+      hdr.querySelectorAll("button, a").forEach(el => {
+        const t = (el.textContent || "").trim();
+        if (t.includes("Go Pro Learner") || t.includes("Free Explorer • Upgrade") || t.includes("Upgrade to Pro")) {
+          el.remove();
+        }
+      });
+    } else {
+      document.body.classList.remove("gre-pro-or-dual");
+    }
+
+    const exitBtns = Array.from(hdr.querySelectorAll("button, a"))
+      .filter(el => /^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test((el.textContent || "").trim()));
+    if (exitBtns.length > 1) {
+      exitBtns.slice(1).forEach(dup => dup.remove());
+    }
+  }
+
+  enforceGreHeaderConsistency();
+  setInterval(enforceGreHeaderConsistency, 300);
+})();
+</script>
 </body>
           </html>
         `);
@@ -4467,6 +4707,126 @@
 
 </script>
 <!-- GRE_CLEAN_DEPLOY_1796211285 -->
+<!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+<style>
+  body.gre-pro-or-dual #plan-upgrade-btn {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__grePilotPass2Lock) return;
+  window.__grePilotPass2Lock = true;
+
+  const USER_KEYS = [
+    "ipm_user_profile", "goalisb_exam_prep_profile_v1", "goalisb_postgrad_profile_v1",
+    "ipm_user", "goalisb_user", "auth_user", "user"
+  ];
+  const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
+
+  // 1. Purge all legacy storage keys on Logout/Exit
+  function purgeAllSessionKeys() {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
+    });
+  }
+
+  const origLogout = window.triggerGoalisbLogout;
+  window.triggerGoalisbLogout = function (e) {
+    purgeAllSessionKeys();
+    if (typeof origLogout === "function") return origLogout(e);
+  };
+  window.handlePostgradLogout = window.triggerGoalisbLogout;
+
+  const origStudentLogout = window.logoutStudent;
+  if (typeof origStudentLogout === "function") {
+    window.logoutStudent = function (e) {
+      purgeAllSessionKeys();
+      return origStudentLogout.apply(this, arguments);
+    };
+  }
+
+  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (url.includes("/api/auth/register-otp/verify") && init && init.body) {
+      try {
+        const parsed = JSON.parse(init.body);
+        const eOtp = String(parsed.email_otp || "").replace(/\D/g, "");
+        if (eOtp.length !== 6) {
+          return new Response(JSON.stringify({ ok: false, error: "Enter the 6-digit Email OTP sent to your inbox." }), {
+            status: 400, headers: { "Content-Type": "application/json" }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const res = await _origFetch(input, init);
+    if (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify") || url.includes("/api/billing/redeem-voucher")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (res.ok && data && data.ok !== false && (data.user || data.token)) {
+          const uObj = data.user || data;
+          const tok = data.token || data.access_token;
+          USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
+          if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
+          window.IPM_USER = uObj;
+          if (uObj.full_name || uObj.name) {
+            localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
+          }
+          const tier = String(uObj.plan_tier || "").toUpperCase();
+          if (tier.includes("DUAL")) {
+            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else if (tier.startsWith("PRO")) {
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else {
+            localStorage.removeItem("goalisb_pro_global_bundle_v1");
+            localStorage.removeItem("goalisb_pro_plan_gre_v1");
+            localStorage.setItem("user_tier", "free");
+          }
+          if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+          if (typeof window.syncGreHeaderAndModalTier === "function") window.syncGreHeaderAndModalTier();
+        }
+      } catch (_) {}
+    }
+    return res;
+  };
+
+  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
+  function enforceGreHeaderConsistency() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
+
+    if (isPro) {
+      document.body.classList.add("gre-pro-or-dual");
+      hdr.querySelectorAll("button, a").forEach(el => {
+        const t = (el.textContent || "").trim();
+        if (t.includes("Go Pro Learner") || t.includes("Free Explorer • Upgrade") || t.includes("Upgrade to Pro")) {
+          el.remove();
+        }
+      });
+    } else {
+      document.body.classList.remove("gre-pro-or-dual");
+    }
+
+    const exitBtns = Array.from(hdr.querySelectorAll("button, a"))
+      .filter(el => /^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test((el.textContent || "").trim()));
+    if (exitBtns.length > 1) {
+      exitBtns.slice(1).forEach(dup => dup.remove());
+    }
+  }
+
+  enforceGreHeaderConsistency();
+  setInterval(enforceGreHeaderConsistency, 300);
+})();
+</script>
 </body>
       </html>
     `);
@@ -5235,7 +5595,127 @@
             <div style="font-weight:800;text-transform:uppercase;font-size:11px;margin-bottom:6px;">Submitted Response (${resultObj.evalData.paragraphs} Paragraphs • ${resultObj.evalData.words} Words)</div>
             <div class="essay-box">${(resultObj.essayText || '(No text submitted)').replace(/</g, '&lt;')}</div>
             <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
-          </body>
+          <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+<style>
+  body.gre-pro-or-dual #plan-upgrade-btn {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__grePilotPass2Lock) return;
+  window.__grePilotPass2Lock = true;
+
+  const USER_KEYS = [
+    "ipm_user_profile", "goalisb_exam_prep_profile_v1", "goalisb_postgrad_profile_v1",
+    "ipm_user", "goalisb_user", "auth_user", "user"
+  ];
+  const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
+
+  // 1. Purge all legacy storage keys on Logout/Exit
+  function purgeAllSessionKeys() {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
+    });
+  }
+
+  const origLogout = window.triggerGoalisbLogout;
+  window.triggerGoalisbLogout = function (e) {
+    purgeAllSessionKeys();
+    if (typeof origLogout === "function") return origLogout(e);
+  };
+  window.handlePostgradLogout = window.triggerGoalisbLogout;
+
+  const origStudentLogout = window.logoutStudent;
+  if (typeof origStudentLogout === "function") {
+    window.logoutStudent = function (e) {
+      purgeAllSessionKeys();
+      return origStudentLogout.apply(this, arguments);
+    };
+  }
+
+  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (url.includes("/api/auth/register-otp/verify") && init && init.body) {
+      try {
+        const parsed = JSON.parse(init.body);
+        const eOtp = String(parsed.email_otp || "").replace(/\D/g, "");
+        if (eOtp.length !== 6) {
+          return new Response(JSON.stringify({ ok: false, error: "Enter the 6-digit Email OTP sent to your inbox." }), {
+            status: 400, headers: { "Content-Type": "application/json" }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const res = await _origFetch(input, init);
+    if (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify") || url.includes("/api/billing/redeem-voucher")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (res.ok && data && data.ok !== false && (data.user || data.token)) {
+          const uObj = data.user || data;
+          const tok = data.token || data.access_token;
+          USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
+          if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
+          window.IPM_USER = uObj;
+          if (uObj.full_name || uObj.name) {
+            localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
+          }
+          const tier = String(uObj.plan_tier || "").toUpperCase();
+          if (tier.includes("DUAL")) {
+            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else if (tier.startsWith("PRO")) {
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else {
+            localStorage.removeItem("goalisb_pro_global_bundle_v1");
+            localStorage.removeItem("goalisb_pro_plan_gre_v1");
+            localStorage.setItem("user_tier", "free");
+          }
+          if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+          if (typeof window.syncGreHeaderAndModalTier === "function") window.syncGreHeaderAndModalTier();
+        }
+      } catch (_) {}
+    }
+    return res;
+  };
+
+  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
+  function enforceGreHeaderConsistency() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
+
+    if (isPro) {
+      document.body.classList.add("gre-pro-or-dual");
+      hdr.querySelectorAll("button, a").forEach(el => {
+        const t = (el.textContent || "").trim();
+        if (t.includes("Go Pro Learner") || t.includes("Free Explorer • Upgrade") || t.includes("Upgrade to Pro")) {
+          el.remove();
+        }
+      });
+    } else {
+      document.body.classList.remove("gre-pro-or-dual");
+    }
+
+    const exitBtns = Array.from(hdr.querySelectorAll("button, a"))
+      .filter(el => /^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test((el.textContent || "").trim()));
+    if (exitBtns.length > 1) {
+      exitBtns.slice(1).forEach(dup => dup.remove());
+    }
+  }
+
+  enforceGreHeaderConsistency();
+  setInterval(enforceGreHeaderConsistency, 300);
+})();
+</script>
+</body>
           </html>
         `);
         win.document.close();
@@ -6989,5 +7469,125 @@
 })();
 </script>
 
+<!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+<style>
+  body.gre-pro-or-dual #plan-upgrade-btn {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__grePilotPass2Lock) return;
+  window.__grePilotPass2Lock = true;
+
+  const USER_KEYS = [
+    "ipm_user_profile", "goalisb_exam_prep_profile_v1", "goalisb_postgrad_profile_v1",
+    "ipm_user", "goalisb_user", "auth_user", "user"
+  ];
+  const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
+
+  // 1. Purge all legacy storage keys on Logout/Exit
+  function purgeAllSessionKeys() {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
+    });
+  }
+
+  const origLogout = window.triggerGoalisbLogout;
+  window.triggerGoalisbLogout = function (e) {
+    purgeAllSessionKeys();
+    if (typeof origLogout === "function") return origLogout(e);
+  };
+  window.handlePostgradLogout = window.triggerGoalisbLogout;
+
+  const origStudentLogout = window.logoutStudent;
+  if (typeof origStudentLogout === "function") {
+    window.logoutStudent = function (e) {
+      purgeAllSessionKeys();
+      return origStudentLogout.apply(this, arguments);
+    };
+  }
+
+  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (url.includes("/api/auth/register-otp/verify") && init && init.body) {
+      try {
+        const parsed = JSON.parse(init.body);
+        const eOtp = String(parsed.email_otp || "").replace(/\D/g, "");
+        if (eOtp.length !== 6) {
+          return new Response(JSON.stringify({ ok: false, error: "Enter the 6-digit Email OTP sent to your inbox." }), {
+            status: 400, headers: { "Content-Type": "application/json" }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const res = await _origFetch(input, init);
+    if (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify") || url.includes("/api/billing/redeem-voucher")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (res.ok && data && data.ok !== false && (data.user || data.token)) {
+          const uObj = data.user || data;
+          const tok = data.token || data.access_token;
+          USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
+          if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
+          window.IPM_USER = uObj;
+          if (uObj.full_name || uObj.name) {
+            localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
+          }
+          const tier = String(uObj.plan_tier || "").toUpperCase();
+          if (tier.includes("DUAL")) {
+            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else if (tier.startsWith("PRO")) {
+            localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
+            localStorage.setItem("user_tier", "paid");
+          } else {
+            localStorage.removeItem("goalisb_pro_global_bundle_v1");
+            localStorage.removeItem("goalisb_pro_plan_gre_v1");
+            localStorage.setItem("user_tier", "free");
+          }
+          if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+          if (typeof window.syncGreHeaderAndModalTier === "function") window.syncGreHeaderAndModalTier();
+        }
+      } catch (_) {}
+    }
+    return res;
+  };
+
+  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
+  function enforceGreHeaderConsistency() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
+
+    if (isPro) {
+      document.body.classList.add("gre-pro-or-dual");
+      hdr.querySelectorAll("button, a").forEach(el => {
+        const t = (el.textContent || "").trim();
+        if (t.includes("Go Pro Learner") || t.includes("Free Explorer • Upgrade") || t.includes("Upgrade to Pro")) {
+          el.remove();
+        }
+      });
+    } else {
+      document.body.classList.remove("gre-pro-or-dual");
+    }
+
+    const exitBtns = Array.from(hdr.querySelectorAll("button, a"))
+      .filter(el => /^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test((el.textContent || "").trim()));
+    if (exitBtns.length > 1) {
+      exitBtns.slice(1).forEach(dup => dup.remove());
+    }
+  }
+
+  enforceGreHeaderConsistency();
+  setInterval(enforceGreHeaderConsistency, 300);
+})();
+</script>
 </body>
 </html>

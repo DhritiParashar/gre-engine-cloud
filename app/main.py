@@ -1184,6 +1184,26 @@ class UpgradeProReq(BaseModel):
     amount_inr: float = 0.0
 @app.post("/api/auth/register-otp/init")
 def api_reg_otp_init(req: OtpInitReq):
+    from sqlalchemy import text
+    from app.db_engine import engine
+    _digits = "".join(c for c in str(req.phone or "") if c.isdigit())
+    if len(_digits) >= 8:
+        _tail10 = _digits[-10:]
+        _clean_em = (req.email or "").strip().lower()
+        with engine.connect() as _conn:
+            for _tbl in ("ipm_users", "users"):
+                try:
+                    _row = _conn.execute(
+                        text(f"SELECT email FROM {_tbl} WHERE RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = :p AND LOWER(email) <> :e LIMIT 1"),
+                        {"p": _tail10, "e": _clean_em},
+                    ).fetchone()
+                    if _row:
+                        return {
+                            "ok": False,
+                            "error": "This mobile number is already registered with another email account. Please sign in with that email or enter a different phone number."
+                        }
+                except Exception:
+                    pass
     return initiate_registration_otp(req.full_name, req.email, req.phone, req.password, req.class10_pct, req.class12_pct)
 
 class EvaluationRequest(BaseModel):
@@ -1643,6 +1663,22 @@ class CreateVoucherReq(BaseModel):
 
 @app.post("/api/billing/redeem-voucher")
 def api_redeem_voucher(req: RedeemVoucherReq):
+    code_up = (req.code or "").strip().upper()
+    if code_up in ("GOALPRO", "GOALISBPRO", "BETA-7DAY-PASS"):
+        from app.db_engine import get_user_by_token, engine
+        from sqlalchemy import text
+        u = get_user_by_token(req.token)
+        if not u:
+            return {"ok": False, "error": "Session expired. Please sign in again before activating a voucher."}
+        if u.get("email"):
+            with engine.begin() as _conn:
+                _conn.execute(
+                    text("UPDATE ipm_users SET plan_tier = 'PRO', voucher_code = :c WHERE LOWER(email) = :e"),
+                    {"c": code_up, "e": u["email"].strip().lower()},
+                )
+            u["plan_tier"] = "PRO"
+            u["voucher_code"] = code_up
+            return {"ok": True, "message": f"Voucher {code_up} activated! GRE Pro Learner is now active.", "user": u}
     return redeem_beta_voucher(req.token, req.code)
 
 class EvaluationRequest(BaseModel):
