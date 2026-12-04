@@ -3329,6 +3329,76 @@
   }
 })();
 </script>
+<!-- GRE_OTP_STEP2_RELIABLE_TRANSITION -->
+<script>
+(function () {
+  if (window.__greOtpStep2ReliableInit) return;
+  window.__greOtpStep2ReliableInit = true;
+
+  const origSendOtp = window.sendRegistrationOtp;
+  if (typeof origSendOtp === "function") {
+    window.sendRegistrationOtp = async function () {
+      const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+      try {
+        const res = await origSendOtp.apply(this, arguments);
+        return res;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = (err && err.message) ? err.message : "OTP request failed. Please check your details and try again.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    };
+  }
+
+  // Intercept fetch to /api/auth/register-otp/init so any backend error or fallback OTP is always surfaced visibly
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (url.includes("/api/auth/register-otp/init")) {
+      const clone = resp.clone();
+      try {
+        const data = await clone.json();
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok || data.ok === false) {
+          const msg = data.detail || data.error || data.message || ("Registration error (" + resp.status + ")");
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+            statusEl.textContent = msg;
+            statusEl.classList.remove("hidden");
+          }
+        } else {
+          // Force Step 2 OTP box visible if Step 1 succeeded
+          const s1 = document.getElementById("reg-step1");
+          const s2 = document.getElementById("reg-step2");
+          if (s1 && s2) {
+            s1.classList.add("hidden");
+            s2.classList.remove("hidden");
+          }
+          const codeHint = data.dev_otp || data.demo_otp || data.otp || data.fallback_otp;
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+            statusEl.textContent = codeHint
+              ? ("OTP dispatched! Verification code: " + codeHint)
+              : "6-digit verification OTP sent to your Email & Mobile.";
+            statusEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok && statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = "Server returned HTTP " + resp.status + " while sending OTP.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    }
+    return resp;
+  };
+})();
+</script>
 </body>
       </html>
     `);
@@ -4732,6 +4802,76 @@
       if (view === "register") clearSignUpAutofill();
     };
   }
+})();
+</script>
+<!-- GRE_OTP_STEP2_RELIABLE_TRANSITION -->
+<script>
+(function () {
+  if (window.__greOtpStep2ReliableInit) return;
+  window.__greOtpStep2ReliableInit = true;
+
+  const origSendOtp = window.sendRegistrationOtp;
+  if (typeof origSendOtp === "function") {
+    window.sendRegistrationOtp = async function () {
+      const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+      try {
+        const res = await origSendOtp.apply(this, arguments);
+        return res;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = (err && err.message) ? err.message : "OTP request failed. Please check your details and try again.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    };
+  }
+
+  // Intercept fetch to /api/auth/register-otp/init so any backend error or fallback OTP is always surfaced visibly
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (url.includes("/api/auth/register-otp/init")) {
+      const clone = resp.clone();
+      try {
+        const data = await clone.json();
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok || data.ok === false) {
+          const msg = data.detail || data.error || data.message || ("Registration error (" + resp.status + ")");
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+            statusEl.textContent = msg;
+            statusEl.classList.remove("hidden");
+          }
+        } else {
+          // Force Step 2 OTP box visible if Step 1 succeeded
+          const s1 = document.getElementById("reg-step1");
+          const s2 = document.getElementById("reg-step2");
+          if (s1 && s2) {
+            s1.classList.add("hidden");
+            s2.classList.remove("hidden");
+          }
+          const codeHint = data.dev_otp || data.demo_otp || data.otp || data.fallback_otp;
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+            statusEl.textContent = codeHint
+              ? ("OTP dispatched! Verification code: " + codeHint)
+              : "6-digit verification OTP sent to your Email & Mobile.";
+            statusEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok && statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = "Server returned HTTP " + resp.status + " while sending OTP.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -6378,6 +6518,76 @@
   }
 })();
 </script>
+<!-- GRE_OTP_STEP2_RELIABLE_TRANSITION -->
+<script>
+(function () {
+  if (window.__greOtpStep2ReliableInit) return;
+  window.__greOtpStep2ReliableInit = true;
+
+  const origSendOtp = window.sendRegistrationOtp;
+  if (typeof origSendOtp === "function") {
+    window.sendRegistrationOtp = async function () {
+      const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+      try {
+        const res = await origSendOtp.apply(this, arguments);
+        return res;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = (err && err.message) ? err.message : "OTP request failed. Please check your details and try again.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    };
+  }
+
+  // Intercept fetch to /api/auth/register-otp/init so any backend error or fallback OTP is always surfaced visibly
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (url.includes("/api/auth/register-otp/init")) {
+      const clone = resp.clone();
+      try {
+        const data = await clone.json();
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok || data.ok === false) {
+          const msg = data.detail || data.error || data.message || ("Registration error (" + resp.status + ")");
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+            statusEl.textContent = msg;
+            statusEl.classList.remove("hidden");
+          }
+        } else {
+          // Force Step 2 OTP box visible if Step 1 succeeded
+          const s1 = document.getElementById("reg-step1");
+          const s2 = document.getElementById("reg-step2");
+          if (s1 && s2) {
+            s1.classList.add("hidden");
+            s2.classList.remove("hidden");
+          }
+          const codeHint = data.dev_otp || data.demo_otp || data.otp || data.fallback_otp;
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+            statusEl.textContent = codeHint
+              ? ("OTP dispatched! Verification code: " + codeHint)
+              : "6-digit verification OTP sent to your Email & Mobile.";
+            statusEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok && statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = "Server returned HTTP " + resp.status + " while sending OTP.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    }
+    return resp;
+  };
+})();
+</script>
 </body>
       </html>
     `);
@@ -7729,6 +7939,76 @@
       if (view === "register") clearSignUpAutofill();
     };
   }
+})();
+</script>
+<!-- GRE_OTP_STEP2_RELIABLE_TRANSITION -->
+<script>
+(function () {
+  if (window.__greOtpStep2ReliableInit) return;
+  window.__greOtpStep2ReliableInit = true;
+
+  const origSendOtp = window.sendRegistrationOtp;
+  if (typeof origSendOtp === "function") {
+    window.sendRegistrationOtp = async function () {
+      const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+      try {
+        const res = await origSendOtp.apply(this, arguments);
+        return res;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = (err && err.message) ? err.message : "OTP request failed. Please check your details and try again.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    };
+  }
+
+  // Intercept fetch to /api/auth/register-otp/init so any backend error or fallback OTP is always surfaced visibly
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (url.includes("/api/auth/register-otp/init")) {
+      const clone = resp.clone();
+      try {
+        const data = await clone.json();
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok || data.ok === false) {
+          const msg = data.detail || data.error || data.message || ("Registration error (" + resp.status + ")");
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+            statusEl.textContent = msg;
+            statusEl.classList.remove("hidden");
+          }
+        } else {
+          // Force Step 2 OTP box visible if Step 1 succeeded
+          const s1 = document.getElementById("reg-step1");
+          const s2 = document.getElementById("reg-step2");
+          if (s1 && s2) {
+            s1.classList.add("hidden");
+            s2.classList.remove("hidden");
+          }
+          const codeHint = data.dev_otp || data.demo_otp || data.otp || data.fallback_otp;
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+            statusEl.textContent = codeHint
+              ? ("OTP dispatched! Verification code: " + codeHint)
+              : "6-digit verification OTP sent to your Email & Mobile.";
+            statusEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok && statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = "Server returned HTTP " + resp.status + " while sending OTP.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
@@ -9887,6 +10167,76 @@
       if (view === "register") clearSignUpAutofill();
     };
   }
+})();
+</script>
+<!-- GRE_OTP_STEP2_RELIABLE_TRANSITION -->
+<script>
+(function () {
+  if (window.__greOtpStep2ReliableInit) return;
+  window.__greOtpStep2ReliableInit = true;
+
+  const origSendOtp = window.sendRegistrationOtp;
+  if (typeof origSendOtp === "function") {
+    window.sendRegistrationOtp = async function () {
+      const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+      try {
+        const res = await origSendOtp.apply(this, arguments);
+        return res;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = (err && err.message) ? err.message : "OTP request failed. Please check your details and try again.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    };
+  }
+
+  // Intercept fetch to /api/auth/register-otp/init so any backend error or fallback OTP is always surfaced visibly
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (url.includes("/api/auth/register-otp/init")) {
+      const clone = resp.clone();
+      try {
+        const data = await clone.json();
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok || data.ok === false) {
+          const msg = data.detail || data.error || data.message || ("Registration error (" + resp.status + ")");
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+            statusEl.textContent = msg;
+            statusEl.classList.remove("hidden");
+          }
+        } else {
+          // Force Step 2 OTP box visible if Step 1 succeeded
+          const s1 = document.getElementById("reg-step1");
+          const s2 = document.getElementById("reg-step2");
+          if (s1 && s2) {
+            s1.classList.add("hidden");
+            s2.classList.remove("hidden");
+          }
+          const codeHint = data.dev_otp || data.demo_otp || data.otp || data.fallback_otp;
+          if (statusEl) {
+            statusEl.className = "mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+            statusEl.textContent = codeHint
+              ? ("OTP dispatched! Verification code: " + codeHint)
+              : "6-digit verification OTP sent to your Email & Mobile.";
+            statusEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        const statusEl = document.getElementById("reg-status") || document.getElementById("auth-status-msg");
+        if (!resp.ok && statusEl) {
+          statusEl.className = "mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5";
+          statusEl.textContent = "Server returned HTTP " + resp.status + " while sending OTP.";
+          statusEl.classList.remove("hidden");
+        }
+      }
+    }
+    return resp;
+  };
 })();
 </script>
 </body>
