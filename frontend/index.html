@@ -3195,7 +3195,7 @@
     });
 
     const topRow = hdr.querySelector("div > div:first-child");
-    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    const actionBox = (topRow && topRow.children.length >= 2) ? topRow.children[topRow.children.length - 1] : null;
     if (!actionBox) return;
 
     const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
@@ -4577,7 +4577,7 @@
     });
 
     const topRow = hdr.querySelector("div > div:first-child");
-    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    const actionBox = (topRow && topRow.children.length >= 2) ? topRow.children[topRow.children.length - 1] : null;
     if (!actionBox) return;
 
     const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
@@ -6198,7 +6198,7 @@
     });
 
     const topRow = hdr.querySelector("div > div:first-child");
-    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    const actionBox = (topRow && topRow.children.length >= 2) ? topRow.children[topRow.children.length - 1] : null;
     if (!actionBox) return;
 
     const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
@@ -7528,7 +7528,7 @@
     });
 
     const topRow = hdr.querySelector("div > div:first-child");
-    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    const actionBox = (topRow && topRow.children.length >= 2) ? topRow.children[topRow.children.length - 1] : null;
     if (!actionBox) return;
 
     const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
@@ -9663,7 +9663,7 @@
     });
 
     const topRow = hdr.querySelector("div > div:first-child");
-    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    const actionBox = (topRow && topRow.children.length >= 2) ? topRow.children[topRow.children.length - 1] : null;
     if (!actionBox) return;
 
     const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
