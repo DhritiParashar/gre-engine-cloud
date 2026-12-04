@@ -222,6 +222,22 @@
     }
   }
 </style>
+<style id="gre-single-row-header-lock">
+  header > div > div:first-child {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  header > div > div:first-child > div:last-child {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    shrink: 0 !important;
+  }
+</style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 <script id="gre-scorecard-v2-upgrade">
@@ -2024,8 +2040,6 @@
               title="Click to update Target Score"
               class="px-3.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs flex items-center gap-1.5 hover:border-indigo-500 transition cursor-pointer">
               <span class="font-bold text-slate-900 dark:text-white">&#128100; ${name}</span>
-              <span class="text-slate-400">|</span>
-              <span class="font-semibold text-indigo-600 dark:text-indigo-300">${telemetry}</span>
             </button>
 
             <button type="button" onclick="if(typeof window.openUpgradeModal==='function') window.openUpgradeModal();"
@@ -2759,7 +2773,7 @@
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
   function purgeAllSessionKeys() {
-    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage", "ipm_mock_history_v1", "gre_mode_analytics_v1", "gre_unified_mock_analytics_v2", "gre_proctored_mocks_v1"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
     window.IPM_USER = null;
@@ -4081,7 +4095,7 @@
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
   function purgeAllSessionKeys() {
-    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage", "ipm_mock_history_v1", "gre_mode_analytics_v1", "gre_unified_mock_analytics_v2", "gre_proctored_mocks_v1"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
     window.IPM_USER = null;
@@ -5642,7 +5656,7 @@
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
   function purgeAllSessionKeys() {
-    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage", "ipm_mock_history_v1", "gre_mode_analytics_v1", "gre_unified_mock_analytics_v2", "gre_proctored_mocks_v1"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
     window.IPM_USER = null;
@@ -6912,7 +6926,7 @@
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
   function purgeAllSessionKeys() {
-    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage", "ipm_mock_history_v1", "gre_mode_analytics_v1", "gre_unified_mock_analytics_v2", "gre_proctored_mocks_v1"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
     window.IPM_USER = null;
@@ -8786,12 +8800,7 @@
           if (allAttempts.length > 0) {
             var latest = allAttempts[allAttempts.length - 1];
             var latestScore = latest.scaledTotal || latest.totalScaled || 260;
-            var targetLabel = "Mocks: " + allAttempts.length + " • Latest Scaled: " + latestScore + "/340";
-            hdr.querySelectorAll("span, div").forEach(function (el) {
-              if (el.children.length === 0 && /Mocks:\s*\d+\s*•\s*Latest Scaled:/i.test(el.textContent || "")) {
-                if (el.textContent !== targetLabel) el.textContent = targetLabel;
-              }
-            });
+            // Header user pill kept clean (name only)
           }
         }
       } catch (_) {}
@@ -9114,7 +9123,7 @@
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
   function purgeAllSessionKeys() {
-    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
+    USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage", "ipm_mock_history_v1", "gre_mode_analytics_v1", "gre_unified_mock_analytics_v2", "gre_proctored_mocks_v1"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
     window.IPM_USER = null;
