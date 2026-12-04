@@ -2163,7 +2163,7 @@ async def api_entitlement_activate(request: Request):
     em = str(body.get("email") or "").strip().lower()
     dual = bool(body.get("dual_pass", False))
     lbl = str(body.get("label") or ("PRO_DUAL_GRAD" if dual else "PRO"))[:55]
-    pt = "PRO_DUAL_GRAD" if dual else "PRO"
+    pt = "PRO"
     if em:
         with engine.begin() as conn:
             for ddl in ["ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS plan_tier VARCHAR(30) DEFAULT 'FREE'", "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS voucher_code VARCHAR(60) DEFAULT ''"]:

@@ -2866,7 +2866,6 @@
           }
           const tier = String(uObj.plan_tier || "").toUpperCase();
           if (tier.includes("DUAL")) {
-            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
             localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
             localStorage.setItem("user_tier", "paid");
           } else if (tier.startsWith("PRO")) {
@@ -2909,7 +2908,7 @@
 
     const hdr = document.querySelector("header");
     if (!hdr) return;
-    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isDual = localStorage.getItem("dual_pass_active") === "true";
     const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
 
     if (isPro) {
@@ -3108,11 +3107,18 @@
 })();
 </script>
 
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
   if (window.__greFreeTrialCountdownInit) return;
   window.__greFreeTrialCountdownInit = true;
+
+  // Purge any leftover Dual Pass storage keys permanently
+  try {
+    localStorage.removeItem("goalisb_pro_global_bundle_v1");
+    localStorage.removeItem("dual_pass_active");
+  } catch (_) {}
 
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -3122,16 +3128,13 @@
     } catch (_) { return null; }
   }
 
-  function isUserProOrDual() {
+  function isUserPro() {
     const u = getActiveUserRecord();
     const tier = String((u && u.plan_tier) || "").toUpperCase();
     return Boolean(
       tier.startsWith("PRO") ||
-      tier.includes("DUAL") ||
-      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
       localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
-      localStorage.getItem("user_tier") === "paid" ||
-      localStorage.getItem("dual_pass_active") === "true"
+      localStorage.getItem("user_tier") === "paid"
     );
   }
 
@@ -3180,7 +3183,17 @@
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    // Locate right-side action container inside row 1
+    // Remove any duplicate or stray PRO Active / Dual Pass pills anywhere in header
+    hdr.querySelectorAll("button, span, div").forEach(el => {
+      if (el.id === "gre-pro-active-pill" || el.id === "gre-free-trial-countdown-pill") return;
+      if (el.children.length === 0) {
+        const txt = (el.textContent || "").trim();
+        if (/Dual Pass Active|PRO Active|Pro Learner Active/i.test(txt)) {
+          el.remove();
+        }
+      }
+    });
+
     const topRow = hdr.querySelector("div > div:first-child");
     const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
     if (!actionBox) return;
@@ -3195,12 +3208,11 @@
       /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
     );
 
-    if (isUserProOrDual()) {
-      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+    if (isUserPro()) {
       if (trialPill) trialPill.remove();
       if (upgBtn) upgBtn.remove();
 
-      if (!proPill || !actionBox.contains(proPill)) {
+      if (!proPill || proPill.parentElement !== actionBox) {
         if (proPill) proPill.remove();
         proPill = document.createElement("span");
         proPill.id = "gre-pro-active-pill";
@@ -3208,7 +3220,7 @@
           "display:inline-flex",
           "align-items:center",
           "gap:5px",
-          "padding:6px 12px",
+          "padding:6px 13px",
           "border-radius:9999px",
           "background:#ecfdf5",
           "border:1.5px solid #6ee7b7",
@@ -3222,7 +3234,6 @@
         else actionBox.appendChild(proPill);
       }
     } else {
-      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
       if (proPill) proPill.remove();
 
       const msLeft = getTrialExpiryMs() - Date.now();
@@ -3230,7 +3241,7 @@
       const mocksRem = Math.max(0, 1 - usedMocks);
       const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
 
-      if (!trialPill || !actionBox.contains(trialPill)) {
+      if (!trialPill || trialPill.parentElement !== actionBox) {
         if (trialPill) trialPill.remove();
         trialPill = document.createElement("span");
         trialPill.id = "gre-free-trial-countdown-pill";
@@ -3272,16 +3283,15 @@
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
     if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
-      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+      if (!isUserPro() && getFullMocksUsedCount() >= 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to PRO or redeem GOALPRO for unlimited adaptive mocks.");
         }
       }
     }
@@ -4238,7 +4248,6 @@
           }
           const tier = String(uObj.plan_tier || "").toUpperCase();
           if (tier.includes("DUAL")) {
-            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
             localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
             localStorage.setItem("user_tier", "paid");
           } else if (tier.startsWith("PRO")) {
@@ -4281,7 +4290,7 @@
 
     const hdr = document.querySelector("header");
     if (!hdr) return;
-    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isDual = localStorage.getItem("dual_pass_active") === "true";
     const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
 
     if (isPro) {
@@ -4480,11 +4489,18 @@
 })();
 </script>
 
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
   if (window.__greFreeTrialCountdownInit) return;
   window.__greFreeTrialCountdownInit = true;
+
+  // Purge any leftover Dual Pass storage keys permanently
+  try {
+    localStorage.removeItem("goalisb_pro_global_bundle_v1");
+    localStorage.removeItem("dual_pass_active");
+  } catch (_) {}
 
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -4494,16 +4510,13 @@
     } catch (_) { return null; }
   }
 
-  function isUserProOrDual() {
+  function isUserPro() {
     const u = getActiveUserRecord();
     const tier = String((u && u.plan_tier) || "").toUpperCase();
     return Boolean(
       tier.startsWith("PRO") ||
-      tier.includes("DUAL") ||
-      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
       localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
-      localStorage.getItem("user_tier") === "paid" ||
-      localStorage.getItem("dual_pass_active") === "true"
+      localStorage.getItem("user_tier") === "paid"
     );
   }
 
@@ -4552,7 +4565,17 @@
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    // Locate right-side action container inside row 1
+    // Remove any duplicate or stray PRO Active / Dual Pass pills anywhere in header
+    hdr.querySelectorAll("button, span, div").forEach(el => {
+      if (el.id === "gre-pro-active-pill" || el.id === "gre-free-trial-countdown-pill") return;
+      if (el.children.length === 0) {
+        const txt = (el.textContent || "").trim();
+        if (/Dual Pass Active|PRO Active|Pro Learner Active/i.test(txt)) {
+          el.remove();
+        }
+      }
+    });
+
     const topRow = hdr.querySelector("div > div:first-child");
     const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
     if (!actionBox) return;
@@ -4567,12 +4590,11 @@
       /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
     );
 
-    if (isUserProOrDual()) {
-      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+    if (isUserPro()) {
       if (trialPill) trialPill.remove();
       if (upgBtn) upgBtn.remove();
 
-      if (!proPill || !actionBox.contains(proPill)) {
+      if (!proPill || proPill.parentElement !== actionBox) {
         if (proPill) proPill.remove();
         proPill = document.createElement("span");
         proPill.id = "gre-pro-active-pill";
@@ -4580,7 +4602,7 @@
           "display:inline-flex",
           "align-items:center",
           "gap:5px",
-          "padding:6px 12px",
+          "padding:6px 13px",
           "border-radius:9999px",
           "background:#ecfdf5",
           "border:1.5px solid #6ee7b7",
@@ -4594,7 +4616,6 @@
         else actionBox.appendChild(proPill);
       }
     } else {
-      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
       if (proPill) proPill.remove();
 
       const msLeft = getTrialExpiryMs() - Date.now();
@@ -4602,7 +4623,7 @@
       const mocksRem = Math.max(0, 1 - usedMocks);
       const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
 
-      if (!trialPill || !actionBox.contains(trialPill)) {
+      if (!trialPill || trialPill.parentElement !== actionBox) {
         if (trialPill) trialPill.remove();
         trialPill = document.createElement("span");
         trialPill.id = "gre-free-trial-countdown-pill";
@@ -4644,16 +4665,15 @@
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
     if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
-      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+      if (!isUserPro() && getFullMocksUsedCount() >= 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to PRO or redeem GOALPRO for unlimited adaptive mocks.");
         }
       }
     }
@@ -5849,7 +5869,6 @@
           }
           const tier = String(uObj.plan_tier || "").toUpperCase();
           if (tier.includes("DUAL")) {
-            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
             localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
             localStorage.setItem("user_tier", "paid");
           } else if (tier.startsWith("PRO")) {
@@ -5892,7 +5911,7 @@
 
     const hdr = document.querySelector("header");
     if (!hdr) return;
-    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isDual = localStorage.getItem("dual_pass_active") === "true";
     const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
 
     if (isPro) {
@@ -6091,11 +6110,18 @@
 })();
 </script>
 
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
   if (window.__greFreeTrialCountdownInit) return;
   window.__greFreeTrialCountdownInit = true;
+
+  // Purge any leftover Dual Pass storage keys permanently
+  try {
+    localStorage.removeItem("goalisb_pro_global_bundle_v1");
+    localStorage.removeItem("dual_pass_active");
+  } catch (_) {}
 
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -6105,16 +6131,13 @@
     } catch (_) { return null; }
   }
 
-  function isUserProOrDual() {
+  function isUserPro() {
     const u = getActiveUserRecord();
     const tier = String((u && u.plan_tier) || "").toUpperCase();
     return Boolean(
       tier.startsWith("PRO") ||
-      tier.includes("DUAL") ||
-      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
       localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
-      localStorage.getItem("user_tier") === "paid" ||
-      localStorage.getItem("dual_pass_active") === "true"
+      localStorage.getItem("user_tier") === "paid"
     );
   }
 
@@ -6163,7 +6186,17 @@
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    // Locate right-side action container inside row 1
+    // Remove any duplicate or stray PRO Active / Dual Pass pills anywhere in header
+    hdr.querySelectorAll("button, span, div").forEach(el => {
+      if (el.id === "gre-pro-active-pill" || el.id === "gre-free-trial-countdown-pill") return;
+      if (el.children.length === 0) {
+        const txt = (el.textContent || "").trim();
+        if (/Dual Pass Active|PRO Active|Pro Learner Active/i.test(txt)) {
+          el.remove();
+        }
+      }
+    });
+
     const topRow = hdr.querySelector("div > div:first-child");
     const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
     if (!actionBox) return;
@@ -6178,12 +6211,11 @@
       /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
     );
 
-    if (isUserProOrDual()) {
-      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+    if (isUserPro()) {
       if (trialPill) trialPill.remove();
       if (upgBtn) upgBtn.remove();
 
-      if (!proPill || !actionBox.contains(proPill)) {
+      if (!proPill || proPill.parentElement !== actionBox) {
         if (proPill) proPill.remove();
         proPill = document.createElement("span");
         proPill.id = "gre-pro-active-pill";
@@ -6191,7 +6223,7 @@
           "display:inline-flex",
           "align-items:center",
           "gap:5px",
-          "padding:6px 12px",
+          "padding:6px 13px",
           "border-radius:9999px",
           "background:#ecfdf5",
           "border:1.5px solid #6ee7b7",
@@ -6205,7 +6237,6 @@
         else actionBox.appendChild(proPill);
       }
     } else {
-      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
       if (proPill) proPill.remove();
 
       const msLeft = getTrialExpiryMs() - Date.now();
@@ -6213,7 +6244,7 @@
       const mocksRem = Math.max(0, 1 - usedMocks);
       const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
 
-      if (!trialPill || !actionBox.contains(trialPill)) {
+      if (!trialPill || trialPill.parentElement !== actionBox) {
         if (trialPill) trialPill.remove();
         trialPill = document.createElement("span");
         trialPill.id = "gre-free-trial-countdown-pill";
@@ -6255,16 +6286,15 @@
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
     if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
-      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+      if (!isUserPro() && getFullMocksUsedCount() >= 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to PRO or redeem GOALPRO for unlimited adaptive mocks.");
         }
       }
     }
@@ -7169,7 +7199,6 @@
           }
           const tier = String(uObj.plan_tier || "").toUpperCase();
           if (tier.includes("DUAL")) {
-            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
             localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
             localStorage.setItem("user_tier", "paid");
           } else if (tier.startsWith("PRO")) {
@@ -7212,7 +7241,7 @@
 
     const hdr = document.querySelector("header");
     if (!hdr) return;
-    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isDual = localStorage.getItem("dual_pass_active") === "true";
     const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
 
     if (isPro) {
@@ -7411,11 +7440,18 @@
 })();
 </script>
 
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
   if (window.__greFreeTrialCountdownInit) return;
   window.__greFreeTrialCountdownInit = true;
+
+  // Purge any leftover Dual Pass storage keys permanently
+  try {
+    localStorage.removeItem("goalisb_pro_global_bundle_v1");
+    localStorage.removeItem("dual_pass_active");
+  } catch (_) {}
 
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -7425,16 +7461,13 @@
     } catch (_) { return null; }
   }
 
-  function isUserProOrDual() {
+  function isUserPro() {
     const u = getActiveUserRecord();
     const tier = String((u && u.plan_tier) || "").toUpperCase();
     return Boolean(
       tier.startsWith("PRO") ||
-      tier.includes("DUAL") ||
-      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
       localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
-      localStorage.getItem("user_tier") === "paid" ||
-      localStorage.getItem("dual_pass_active") === "true"
+      localStorage.getItem("user_tier") === "paid"
     );
   }
 
@@ -7483,7 +7516,17 @@
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    // Locate right-side action container inside row 1
+    // Remove any duplicate or stray PRO Active / Dual Pass pills anywhere in header
+    hdr.querySelectorAll("button, span, div").forEach(el => {
+      if (el.id === "gre-pro-active-pill" || el.id === "gre-free-trial-countdown-pill") return;
+      if (el.children.length === 0) {
+        const txt = (el.textContent || "").trim();
+        if (/Dual Pass Active|PRO Active|Pro Learner Active/i.test(txt)) {
+          el.remove();
+        }
+      }
+    });
+
     const topRow = hdr.querySelector("div > div:first-child");
     const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
     if (!actionBox) return;
@@ -7498,12 +7541,11 @@
       /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
     );
 
-    if (isUserProOrDual()) {
-      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+    if (isUserPro()) {
       if (trialPill) trialPill.remove();
       if (upgBtn) upgBtn.remove();
 
-      if (!proPill || !actionBox.contains(proPill)) {
+      if (!proPill || proPill.parentElement !== actionBox) {
         if (proPill) proPill.remove();
         proPill = document.createElement("span");
         proPill.id = "gre-pro-active-pill";
@@ -7511,7 +7553,7 @@
           "display:inline-flex",
           "align-items:center",
           "gap:5px",
-          "padding:6px 12px",
+          "padding:6px 13px",
           "border-radius:9999px",
           "background:#ecfdf5",
           "border:1.5px solid #6ee7b7",
@@ -7525,7 +7567,6 @@
         else actionBox.appendChild(proPill);
       }
     } else {
-      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
       if (proPill) proPill.remove();
 
       const msLeft = getTrialExpiryMs() - Date.now();
@@ -7533,7 +7574,7 @@
       const mocksRem = Math.max(0, 1 - usedMocks);
       const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
 
-      if (!trialPill || !actionBox.contains(trialPill)) {
+      if (!trialPill || trialPill.parentElement !== actionBox) {
         if (trialPill) trialPill.remove();
         trialPill = document.createElement("span");
         trialPill.id = "gre-free-trial-countdown-pill";
@@ -7575,16 +7616,15 @@
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
     if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
-      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+      if (!isUserPro() && getFullMocksUsedCount() >= 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to PRO or redeem GOALPRO for unlimited adaptive mocks.");
         }
       }
     }
@@ -8907,129 +8947,7 @@
 
 
 
-<script id="gre-unified-tier-sync">
-(function initStableGreHeaderController() {
-  if (window.__greStableHeaderInit) return;
-  window.__greStableHeaderInit = true;
 
-  window.getGreSubscriptionTier = function () {
-    try {
-      if (localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true") return "dual";
-      if (localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid") return "pro";
-    } catch (_) {}
-    return "free";
-  };
-
-  window.setGreSubscriptionTier = function (tier) {
-    try {
-      if (tier === "dual") {
-        localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
-        localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
-        localStorage.setItem("goalisb_pro_plan_gmat_v1", "PRO");
-        localStorage.setItem("user_tier", "paid");
-        localStorage.setItem("dual_pass_active", "true");
-      } else if (tier === "pro") {
-        localStorage.removeItem("goalisb_pro_global_bundle_v1");
-        localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
-        localStorage.setItem("user_tier", "paid");
-        localStorage.setItem("dual_pass_active", "false");
-      } else {
-        localStorage.removeItem("goalisb_pro_global_bundle_v1");
-        localStorage.removeItem("goalisb_pro_plan_gre_v1");
-        localStorage.removeItem("goalisb_pro_plan_gmat_v1");
-        localStorage.setItem("user_tier", "free");
-        localStorage.setItem("dual_pass_active", "false");
-      }
-    } catch (_) {}
-    window.syncGreHeaderAndModalTier();
-  };
-
-  window.syncGreHeaderAndModalTier = function () {
-    // 1. Remove any cross-portal top bar once without layout thrashing
-    document.querySelectorAll("body > div, header > div").forEach(function (el) {
-      if (el.dataset.greCheckedBar) return;
-      el.dataset.greCheckedBar = "1";
-      if (el.textContent && /Global Grad Suite\s*\(GMAT\s*\+\s*GRE\)/i.test(el.textContent) && el.textContent.length < 240) {
-        el.remove();
-      }
-    });
-
-    // 2. Update tier pill ONLY when state changes (prevents DOM flicker)
-    var tier = window.getGreSubscriptionTier();
-    var hdr = document.querySelector("header");
-    if (hdr) {
-      hdr.querySelectorAll("button, span, div").forEach(function (el) {
-        if (el.children.length > 0) return;
-        var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-        if (/Pro Learner Active|Dual Pass Active|GRE Pro Active|Free Explorer|Go Pro Learner/i.test(txt)) {
-          if (el.dataset.greAppliedTier === tier) return;
-          el.dataset.greAppliedTier = tier;
-          el.classList.remove("bg-emerald-500", "bg-emerald-600", "text-white");
-          if (tier === "dual") {
-            el.innerHTML = "&#127760; Dual Pass Active (GMAT+GRE)";
-            el.style.setProperty("background", "#059669", "important");
-            el.style.setProperty("color", "#ffffff", "important");
-            el.style.setProperty("border", "1.5px solid #34d399", "important");
-          } else if (tier === "pro") {
-            el.innerHTML = "&#128081; GRE Pro Active";
-            el.style.setProperty("background", "#059669", "important");
-            el.style.setProperty("color", "#ffffff", "important");
-            el.style.setProperty("border", "1.5px solid #34d399", "important");
-          } else {
-            el.innerHTML = "&#11088; Free Explorer &bull; Upgrade";
-            el.style.setProperty("background", "#fef3c7", "important");
-            el.style.setProperty("color", "#92400e", "important");
-            el.style.setProperty("border", "1.5px solid #f59e0b", "important");
-          }
-        }
-      });
-
-      // 3. Sync Mocks count & Latest Scaled score idempotently
-      try {
-        var raw = localStorage.getItem("gre_unified_mock_analytics_v2") || localStorage.getItem("gre_proctored_mocks_v1");
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          var allAttempts = [];
-          if (parsed && typeof parsed === "object") {
-            Object.keys(parsed).forEach(function (k) {
-              if (parsed[k] && Array.isArray(parsed[k].attempts)) {
-                allAttempts = allAttempts.concat(parsed[k].attempts);
-              }
-            });
-          }
-          if (allAttempts.length > 0) {
-            var latest = allAttempts[allAttempts.length - 1];
-            var latestScore = latest.scaledTotal || latest.totalScaled || 260;
-            // Header user pill kept clean (name only)
-          }
-        }
-      } catch (_) {}
-    }
-
-    // 4. Keep Tab 5 sprint lobby and Tab 1-3 PYQ panels mounted without redundant re-renders
-    if (window._ACTIVE_TAB_NUM === 5 && typeof window.ensureTab5SprintLobbyRendered === "function") {
-      var shell = document.getElementById("gre-tab5-sprint-shell");
-      if (!shell || shell.style.display === "none" || !shell.innerHTML.trim()) {
-        window.ensureTab5SprintLobbyRendered();
-      }
-    }
-    if ((window._ACTIVE_TAB_NUM === 1 || window._ACTIVE_TAB_NUM === 2 || window._ACTIVE_TAB_NUM === 3) && typeof window.renderPgStudioPanel === "function") {
-      var pgMount = document.getElementById("pgStudioLiveMount");
-      if (!pgMount || !document.body.contains(pgMount) || !pgMount.innerHTML.trim()) {
-        window.renderPgStudioPanel();
-      }
-    }
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", window.syncGreHeaderAndModalTier);
-  } else {
-    window.syncGreHeaderAndModalTier();
-  }
-  window.addEventListener("storage", window.syncGreHeaderAndModalTier);
-  setInterval(window.syncGreHeaderAndModalTier, 1000);
-})();
-</script>
 
 <script id="gre-resume-master-controller">
 (function initGreResumeMasterController() {
@@ -9274,7 +9192,7 @@
             el.innerHTML = '&#11088; Free Explorer &bull; Upgrade';
             el.style.cssText = 'padding:8px 16px;border-radius:999px;background:#fef3c7 !important;color:#92400e !important;border:1.5px solid #f59e0b !important;font-size:13px;font-weight:800;cursor:pointer;';
           } else {
-            el.innerHTML = tier === 'dual' ? '&#127760; Dual Pass Active' : '&#128081; GRE Pro Active';
+            el.innerHTML = '&#128081; GRE Pro Active';
             el.style.cssText = 'padding:8px 16px;border-radius:999px;background:#059669 !important;color:#ffffff !important;border:1.5px solid #34d399 !important;font-size:13px;font-weight:800;cursor:pointer;';
           }
         }
@@ -9416,7 +9334,6 @@
           }
           const tier = String(uObj.plan_tier || "").toUpperCase();
           if (tier.includes("DUAL")) {
-            localStorage.setItem("goalisb_pro_global_bundle_v1", "PRO");
             localStorage.setItem("goalisb_pro_plan_gre_v1", "PRO");
             localStorage.setItem("user_tier", "paid");
           } else if (tier.startsWith("PRO")) {
@@ -9459,7 +9376,7 @@
 
     const hdr = document.querySelector("header");
     if (!hdr) return;
-    const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
+    const isDual = localStorage.getItem("dual_pass_active") === "true";
     const isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" || localStorage.getItem("user_tier") === "paid" || (window.IPM_USER && window.IPM_USER.plan_tier === "PRO");
 
     if (isPro) {
@@ -9658,11 +9575,18 @@
 })();
 </script>
 
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
   if (window.__greFreeTrialCountdownInit) return;
   window.__greFreeTrialCountdownInit = true;
+
+  // Purge any leftover Dual Pass storage keys permanently
+  try {
+    localStorage.removeItem("goalisb_pro_global_bundle_v1");
+    localStorage.removeItem("dual_pass_active");
+  } catch (_) {}
 
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -9672,16 +9596,13 @@
     } catch (_) { return null; }
   }
 
-  function isUserProOrDual() {
+  function isUserPro() {
     const u = getActiveUserRecord();
     const tier = String((u && u.plan_tier) || "").toUpperCase();
     return Boolean(
       tier.startsWith("PRO") ||
-      tier.includes("DUAL") ||
-      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
       localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
-      localStorage.getItem("user_tier") === "paid" ||
-      localStorage.getItem("dual_pass_active") === "true"
+      localStorage.getItem("user_tier") === "paid"
     );
   }
 
@@ -9730,7 +9651,17 @@
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    // Locate right-side action container inside row 1
+    // Remove any duplicate or stray PRO Active / Dual Pass pills anywhere in header
+    hdr.querySelectorAll("button, span, div").forEach(el => {
+      if (el.id === "gre-pro-active-pill" || el.id === "gre-free-trial-countdown-pill") return;
+      if (el.children.length === 0) {
+        const txt = (el.textContent || "").trim();
+        if (/Dual Pass Active|PRO Active|Pro Learner Active/i.test(txt)) {
+          el.remove();
+        }
+      }
+    });
+
     const topRow = hdr.querySelector("div > div:first-child");
     const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
     if (!actionBox) return;
@@ -9745,12 +9676,11 @@
       /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
     );
 
-    if (isUserProOrDual()) {
-      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+    if (isUserPro()) {
       if (trialPill) trialPill.remove();
       if (upgBtn) upgBtn.remove();
 
-      if (!proPill || !actionBox.contains(proPill)) {
+      if (!proPill || proPill.parentElement !== actionBox) {
         if (proPill) proPill.remove();
         proPill = document.createElement("span");
         proPill.id = "gre-pro-active-pill";
@@ -9758,7 +9688,7 @@
           "display:inline-flex",
           "align-items:center",
           "gap:5px",
-          "padding:6px 12px",
+          "padding:6px 13px",
           "border-radius:9999px",
           "background:#ecfdf5",
           "border:1.5px solid #6ee7b7",
@@ -9772,7 +9702,6 @@
         else actionBox.appendChild(proPill);
       }
     } else {
-      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
       if (proPill) proPill.remove();
 
       const msLeft = getTrialExpiryMs() - Date.now();
@@ -9780,7 +9709,7 @@
       const mocksRem = Math.max(0, 1 - usedMocks);
       const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
 
-      if (!trialPill || !actionBox.contains(trialPill)) {
+      if (!trialPill || trialPill.parentElement !== actionBox) {
         if (trialPill) trialPill.remove();
         trialPill = document.createElement("span");
         trialPill.id = "gre-free-trial-countdown-pill";
@@ -9822,16 +9751,15 @@
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
     if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
-      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+      if (!isUserPro() && getFullMocksUsedCount() >= 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to PRO or redeem GOALPRO for unlimited adaptive mocks.");
         }
       }
     }
