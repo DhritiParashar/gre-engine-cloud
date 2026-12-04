@@ -3093,6 +3093,148 @@
   };
 })();
 </script>
+<!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
+<script>
+(function () {
+  if (window.__greFreeTrialCountdownInit) return;
+  window.__greFreeTrialCountdownInit = true;
+
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function getActiveUserRecord() {
+    try {
+      return JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_user") || "null");
+    } catch (_) { return null; }
+  }
+
+  function isUserProOrDual() {
+    const u = getActiveUserRecord();
+    const tier = String((u && u.plan_tier) || "").toUpperCase();
+    return Boolean(
+      tier.startsWith("PRO") ||
+      tier.includes("DUAL") ||
+      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+      localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+      localStorage.getItem("user_tier") === "paid" ||
+      localStorage.getItem("dual_pass_active") === "true"
+    );
+  }
+
+  function getTrialExpiryMs() {
+    const u = getActiveUserRecord();
+    if (u && u.trial_expires_at) {
+      const parsed = new Date(u.trial_expires_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    const emailKey = ((u && u.email) || "guest").toLowerCase().trim();
+    const storageKey = "gre_trial_start_ms_" + emailKey;
+    let startMs = Number(localStorage.getItem(storageKey) || 0);
+    if (!startMs) {
+      if (u && u.created_at) {
+        const c = new Date(u.created_at).getTime();
+        if (Number.isFinite(c) && c > 0) startMs = c;
+      }
+      if (!startMs) startMs = Date.now();
+      localStorage.setItem(storageKey, String(startMs));
+    }
+    return startMs + SEVEN_DAYS_MS;
+  }
+
+  function getFullMocksUsedCount() {
+    try {
+      const store = JSON.parse(localStorage.getItem("gre_mode_analytics_v1") || "{}");
+      let total = 0;
+      Object.values(store).forEach(v => {
+        if (v && Array.isArray(v.attempts)) total += v.attempts.length;
+      });
+      return total;
+    } catch (_) { return 0; }
+  }
+
+  function formatRemainingCountdown(msLeft) {
+    if (msLeft <= 0) return "Expired";
+    const totalSec = Math.floor(msLeft / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+  }
+
+  function renderGreTrialBadge() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+
+    const existing = document.getElementById("gre-free-trial-countdown-pill");
+    if (isUserProOrDual()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Find the action bar container holding Go Pro Learner / Exit
+    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    );
+    if (!proBtn || !proBtn.parentElement) return;
+
+    const msLeft = getTrialExpiryMs() - Date.now();
+    const usedMocks = getFullMocksUsedCount();
+    const mocksRem = Math.max(0, 1 - usedMocks);
+    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+    let pill = existing;
+    if (!pill || !hdr.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "gre-free-trial-countdown-pill";
+      pill.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "padding:6px 12px",
+        "border-radius:9999px",
+        "background:#fffbeb",
+        "border:1.5px solid #fcd34d",
+        "color:#92400e",
+        "font-size:11.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "font-variant-numeric:tabular-nums"
+      ].join(";");
+      proBtn.parentElement.insertBefore(pill, proBtn);
+    }
+    if (pill.textContent !== label) {
+      pill.textContent = label;
+    }
+  }
+
+  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  window.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
+      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.openPaymentModal === "function") {
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+        }
+      }
+    }
+  }, true);
+
+  // Re-attach cleanly after renderCleanHeader()
+  const origCleanHeader = window.renderCleanHeader;
+  if (typeof origCleanHeader === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHeader.apply(this, arguments);
+      renderGreTrialBadge();
+    };
+  }
+
+  renderGreTrialBadge();
+  setInterval(renderGreTrialBadge, 1000);
+})();
+</script>
 </body>
       </html>
     `);
@@ -4271,6 +4413,148 @@
       if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
     }
   };
+})();
+</script>
+<!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
+<script>
+(function () {
+  if (window.__greFreeTrialCountdownInit) return;
+  window.__greFreeTrialCountdownInit = true;
+
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function getActiveUserRecord() {
+    try {
+      return JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_user") || "null");
+    } catch (_) { return null; }
+  }
+
+  function isUserProOrDual() {
+    const u = getActiveUserRecord();
+    const tier = String((u && u.plan_tier) || "").toUpperCase();
+    return Boolean(
+      tier.startsWith("PRO") ||
+      tier.includes("DUAL") ||
+      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+      localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+      localStorage.getItem("user_tier") === "paid" ||
+      localStorage.getItem("dual_pass_active") === "true"
+    );
+  }
+
+  function getTrialExpiryMs() {
+    const u = getActiveUserRecord();
+    if (u && u.trial_expires_at) {
+      const parsed = new Date(u.trial_expires_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    const emailKey = ((u && u.email) || "guest").toLowerCase().trim();
+    const storageKey = "gre_trial_start_ms_" + emailKey;
+    let startMs = Number(localStorage.getItem(storageKey) || 0);
+    if (!startMs) {
+      if (u && u.created_at) {
+        const c = new Date(u.created_at).getTime();
+        if (Number.isFinite(c) && c > 0) startMs = c;
+      }
+      if (!startMs) startMs = Date.now();
+      localStorage.setItem(storageKey, String(startMs));
+    }
+    return startMs + SEVEN_DAYS_MS;
+  }
+
+  function getFullMocksUsedCount() {
+    try {
+      const store = JSON.parse(localStorage.getItem("gre_mode_analytics_v1") || "{}");
+      let total = 0;
+      Object.values(store).forEach(v => {
+        if (v && Array.isArray(v.attempts)) total += v.attempts.length;
+      });
+      return total;
+    } catch (_) { return 0; }
+  }
+
+  function formatRemainingCountdown(msLeft) {
+    if (msLeft <= 0) return "Expired";
+    const totalSec = Math.floor(msLeft / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+  }
+
+  function renderGreTrialBadge() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+
+    const existing = document.getElementById("gre-free-trial-countdown-pill");
+    if (isUserProOrDual()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Find the action bar container holding Go Pro Learner / Exit
+    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    );
+    if (!proBtn || !proBtn.parentElement) return;
+
+    const msLeft = getTrialExpiryMs() - Date.now();
+    const usedMocks = getFullMocksUsedCount();
+    const mocksRem = Math.max(0, 1 - usedMocks);
+    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+    let pill = existing;
+    if (!pill || !hdr.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "gre-free-trial-countdown-pill";
+      pill.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "padding:6px 12px",
+        "border-radius:9999px",
+        "background:#fffbeb",
+        "border:1.5px solid #fcd34d",
+        "color:#92400e",
+        "font-size:11.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "font-variant-numeric:tabular-nums"
+      ].join(";");
+      proBtn.parentElement.insertBefore(pill, proBtn);
+    }
+    if (pill.textContent !== label) {
+      pill.textContent = label;
+    }
+  }
+
+  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  window.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
+      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.openPaymentModal === "function") {
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+        }
+      }
+    }
+  }, true);
+
+  // Re-attach cleanly after renderCleanHeader()
+  const origCleanHeader = window.renderCleanHeader;
+  if (typeof origCleanHeader === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHeader.apply(this, arguments);
+      renderGreTrialBadge();
+    };
+  }
+
+  renderGreTrialBadge();
+  setInterval(renderGreTrialBadge, 1000);
 })();
 </script>
 </body>
@@ -5692,6 +5976,148 @@
   };
 })();
 </script>
+<!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
+<script>
+(function () {
+  if (window.__greFreeTrialCountdownInit) return;
+  window.__greFreeTrialCountdownInit = true;
+
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function getActiveUserRecord() {
+    try {
+      return JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_user") || "null");
+    } catch (_) { return null; }
+  }
+
+  function isUserProOrDual() {
+    const u = getActiveUserRecord();
+    const tier = String((u && u.plan_tier) || "").toUpperCase();
+    return Boolean(
+      tier.startsWith("PRO") ||
+      tier.includes("DUAL") ||
+      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+      localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+      localStorage.getItem("user_tier") === "paid" ||
+      localStorage.getItem("dual_pass_active") === "true"
+    );
+  }
+
+  function getTrialExpiryMs() {
+    const u = getActiveUserRecord();
+    if (u && u.trial_expires_at) {
+      const parsed = new Date(u.trial_expires_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    const emailKey = ((u && u.email) || "guest").toLowerCase().trim();
+    const storageKey = "gre_trial_start_ms_" + emailKey;
+    let startMs = Number(localStorage.getItem(storageKey) || 0);
+    if (!startMs) {
+      if (u && u.created_at) {
+        const c = new Date(u.created_at).getTime();
+        if (Number.isFinite(c) && c > 0) startMs = c;
+      }
+      if (!startMs) startMs = Date.now();
+      localStorage.setItem(storageKey, String(startMs));
+    }
+    return startMs + SEVEN_DAYS_MS;
+  }
+
+  function getFullMocksUsedCount() {
+    try {
+      const store = JSON.parse(localStorage.getItem("gre_mode_analytics_v1") || "{}");
+      let total = 0;
+      Object.values(store).forEach(v => {
+        if (v && Array.isArray(v.attempts)) total += v.attempts.length;
+      });
+      return total;
+    } catch (_) { return 0; }
+  }
+
+  function formatRemainingCountdown(msLeft) {
+    if (msLeft <= 0) return "Expired";
+    const totalSec = Math.floor(msLeft / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+  }
+
+  function renderGreTrialBadge() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+
+    const existing = document.getElementById("gre-free-trial-countdown-pill");
+    if (isUserProOrDual()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Find the action bar container holding Go Pro Learner / Exit
+    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    );
+    if (!proBtn || !proBtn.parentElement) return;
+
+    const msLeft = getTrialExpiryMs() - Date.now();
+    const usedMocks = getFullMocksUsedCount();
+    const mocksRem = Math.max(0, 1 - usedMocks);
+    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+    let pill = existing;
+    if (!pill || !hdr.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "gre-free-trial-countdown-pill";
+      pill.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "padding:6px 12px",
+        "border-radius:9999px",
+        "background:#fffbeb",
+        "border:1.5px solid #fcd34d",
+        "color:#92400e",
+        "font-size:11.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "font-variant-numeric:tabular-nums"
+      ].join(";");
+      proBtn.parentElement.insertBefore(pill, proBtn);
+    }
+    if (pill.textContent !== label) {
+      pill.textContent = label;
+    }
+  }
+
+  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  window.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
+      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.openPaymentModal === "function") {
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+        }
+      }
+    }
+  }, true);
+
+  // Re-attach cleanly after renderCleanHeader()
+  const origCleanHeader = window.renderCleanHeader;
+  if (typeof origCleanHeader === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHeader.apply(this, arguments);
+      renderGreTrialBadge();
+    };
+  }
+
+  renderGreTrialBadge();
+  setInterval(renderGreTrialBadge, 1000);
+})();
+</script>
 </body>
       </html>
     `);
@@ -6818,6 +7244,148 @@
       if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
     }
   };
+})();
+</script>
+<!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
+<script>
+(function () {
+  if (window.__greFreeTrialCountdownInit) return;
+  window.__greFreeTrialCountdownInit = true;
+
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function getActiveUserRecord() {
+    try {
+      return JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_user") || "null");
+    } catch (_) { return null; }
+  }
+
+  function isUserProOrDual() {
+    const u = getActiveUserRecord();
+    const tier = String((u && u.plan_tier) || "").toUpperCase();
+    return Boolean(
+      tier.startsWith("PRO") ||
+      tier.includes("DUAL") ||
+      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+      localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+      localStorage.getItem("user_tier") === "paid" ||
+      localStorage.getItem("dual_pass_active") === "true"
+    );
+  }
+
+  function getTrialExpiryMs() {
+    const u = getActiveUserRecord();
+    if (u && u.trial_expires_at) {
+      const parsed = new Date(u.trial_expires_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    const emailKey = ((u && u.email) || "guest").toLowerCase().trim();
+    const storageKey = "gre_trial_start_ms_" + emailKey;
+    let startMs = Number(localStorage.getItem(storageKey) || 0);
+    if (!startMs) {
+      if (u && u.created_at) {
+        const c = new Date(u.created_at).getTime();
+        if (Number.isFinite(c) && c > 0) startMs = c;
+      }
+      if (!startMs) startMs = Date.now();
+      localStorage.setItem(storageKey, String(startMs));
+    }
+    return startMs + SEVEN_DAYS_MS;
+  }
+
+  function getFullMocksUsedCount() {
+    try {
+      const store = JSON.parse(localStorage.getItem("gre_mode_analytics_v1") || "{}");
+      let total = 0;
+      Object.values(store).forEach(v => {
+        if (v && Array.isArray(v.attempts)) total += v.attempts.length;
+      });
+      return total;
+    } catch (_) { return 0; }
+  }
+
+  function formatRemainingCountdown(msLeft) {
+    if (msLeft <= 0) return "Expired";
+    const totalSec = Math.floor(msLeft / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+  }
+
+  function renderGreTrialBadge() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+
+    const existing = document.getElementById("gre-free-trial-countdown-pill");
+    if (isUserProOrDual()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Find the action bar container holding Go Pro Learner / Exit
+    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    );
+    if (!proBtn || !proBtn.parentElement) return;
+
+    const msLeft = getTrialExpiryMs() - Date.now();
+    const usedMocks = getFullMocksUsedCount();
+    const mocksRem = Math.max(0, 1 - usedMocks);
+    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+    let pill = existing;
+    if (!pill || !hdr.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "gre-free-trial-countdown-pill";
+      pill.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "padding:6px 12px",
+        "border-radius:9999px",
+        "background:#fffbeb",
+        "border:1.5px solid #fcd34d",
+        "color:#92400e",
+        "font-size:11.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "font-variant-numeric:tabular-nums"
+      ].join(";");
+      proBtn.parentElement.insertBefore(pill, proBtn);
+    }
+    if (pill.textContent !== label) {
+      pill.textContent = label;
+    }
+  }
+
+  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  window.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
+      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.openPaymentModal === "function") {
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+        }
+      }
+    }
+  }, true);
+
+  // Re-attach cleanly after renderCleanHeader()
+  const origCleanHeader = window.renderCleanHeader;
+  if (typeof origCleanHeader === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHeader.apply(this, arguments);
+      renderGreTrialBadge();
+    };
+  }
+
+  renderGreTrialBadge();
+  setInterval(renderGreTrialBadge, 1000);
 })();
 </script>
 </body>
@@ -8878,6 +9446,148 @@
       if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
     }
   };
+})();
+</script>
+<!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
+<script>
+(function () {
+  if (window.__greFreeTrialCountdownInit) return;
+  window.__greFreeTrialCountdownInit = true;
+
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function getActiveUserRecord() {
+    try {
+      return JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_user") || "null");
+    } catch (_) { return null; }
+  }
+
+  function isUserProOrDual() {
+    const u = getActiveUserRecord();
+    const tier = String((u && u.plan_tier) || "").toUpperCase();
+    return Boolean(
+      tier.startsWith("PRO") ||
+      tier.includes("DUAL") ||
+      localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
+      localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
+      localStorage.getItem("user_tier") === "paid" ||
+      localStorage.getItem("dual_pass_active") === "true"
+    );
+  }
+
+  function getTrialExpiryMs() {
+    const u = getActiveUserRecord();
+    if (u && u.trial_expires_at) {
+      const parsed = new Date(u.trial_expires_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    const emailKey = ((u && u.email) || "guest").toLowerCase().trim();
+    const storageKey = "gre_trial_start_ms_" + emailKey;
+    let startMs = Number(localStorage.getItem(storageKey) || 0);
+    if (!startMs) {
+      if (u && u.created_at) {
+        const c = new Date(u.created_at).getTime();
+        if (Number.isFinite(c) && c > 0) startMs = c;
+      }
+      if (!startMs) startMs = Date.now();
+      localStorage.setItem(storageKey, String(startMs));
+    }
+    return startMs + SEVEN_DAYS_MS;
+  }
+
+  function getFullMocksUsedCount() {
+    try {
+      const store = JSON.parse(localStorage.getItem("gre_mode_analytics_v1") || "{}");
+      let total = 0;
+      Object.values(store).forEach(v => {
+        if (v && Array.isArray(v.attempts)) total += v.attempts.length;
+      });
+      return total;
+    } catch (_) { return 0; }
+  }
+
+  function formatRemainingCountdown(msLeft) {
+    if (msLeft <= 0) return "Expired";
+    const totalSec = Math.floor(msLeft / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+  }
+
+  function renderGreTrialBadge() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+
+    const existing = document.getElementById("gre-free-trial-countdown-pill");
+    if (isUserProOrDual()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Find the action bar container holding Go Pro Learner / Exit
+    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    );
+    if (!proBtn || !proBtn.parentElement) return;
+
+    const msLeft = getTrialExpiryMs() - Date.now();
+    const usedMocks = getFullMocksUsedCount();
+    const mocksRem = Math.max(0, 1 - usedMocks);
+    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+    let pill = existing;
+    if (!pill || !hdr.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "gre-free-trial-countdown-pill";
+      pill.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "padding:6px 12px",
+        "border-radius:9999px",
+        "background:#fffbeb",
+        "border:1.5px solid #fcd34d",
+        "color:#92400e",
+        "font-size:11.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "font-variant-numeric:tabular-nums"
+      ].join(";");
+      proBtn.parentElement.insertBefore(pill, proBtn);
+    }
+    if (pill.textContent !== label) {
+      pill.textContent = label;
+    }
+  }
+
+  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  window.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (/Start Proctored Mock/i.test((btn.textContent || "").trim())) {
+      if (!isUserProOrDual() && getFullMocksUsedCount() >= 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.openPaymentModal === "function") {
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+        }
+      }
+    }
+  }, true);
+
+  // Re-attach cleanly after renderCleanHeader()
+  const origCleanHeader = window.renderCleanHeader;
+  if (typeof origCleanHeader === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHeader.apply(this, arguments);
+      renderGreTrialBadge();
+    };
+  }
+
+  renderGreTrialBadge();
+  setInterval(renderGreTrialBadge, 1000);
 })();
 </script>
 </body>
