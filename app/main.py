@@ -1,3 +1,16 @@
+# UNIFIED_NEON_ENV_BOOTSTRAP
+import os, pathlib
+try:
+    from dotenv import load_dotenv
+    load_dotenv(pathlib.Path(__file__).resolve().parents[1] / '.env', override=False)
+except Exception:
+    _ef = pathlib.Path(__file__).resolve().parents[1] / '.env'
+    if _ef.exists():
+        for _ln in _ef.read_text(encoding='utf-8', errors='ignore').splitlines():
+            if '=' in _ln and not _ln.strip().startswith('#'):
+                _k, _v = _ln.split('=', 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 # GRE_OTP_SAFE_DISPATCH
 from fastapi import Request
 from typing import Any, Dict, List, Optional
@@ -2312,24 +2325,23 @@ async def _admin_purge_neon_users(secret: str = ""):
     if secret != "GOALISB_RESET_2026":
         return {"ok": False, "error": "Invalid reset secret"}
     db_url = (os.getenv("DATABASE_URL") or "").strip()
+    db_url = db_url.replace("postgresql+asyncpg://", "postgresql://")
     if db_url.startswith("postgres://"):
         db_url = "postgresql://" + db_url[len("postgres://"):]
     if not db_url:
-        return {"ok": False, "error": "DATABASE_URL not set in Render environment"}
+        return {"ok": False, "error": "DATABASE_URL not set"}
     eng = create_engine(db_url)
-    existing = set(inspect(eng).get_table_names())
-    targets = [
-        "user_sessions", "otp_challenges", "password_reset_challenges",
-        "mock_attempts", "student_sessions", "student_users", "ipm_users", "users"
-    ]
+    existing = inspect(eng).get_table_names()
+    keep_kw = ("question", "chapter", "module", "pyq", "syllabus", "ncert", "trap")
+    wipe_kw = ("user", "otp", "session", "reset", "challenge", "mock", "auth", "account", "learner", "student")
     cleared = {}
     with eng.begin() as conn:
-        for tbl in targets:
-            if tbl in existing:
-                cnt = conn.execute(text(f"SELECT COUNT(*) FROM {tbl}")).scalar() or 0
-                if db_url.startswith("postgresql"):
-                    conn.execute(text(f"TRUNCATE TABLE {tbl} RESTART IDENTITY CASCADE"))
-                else:
-                    conn.execute(text(f"DELETE FROM {tbl}"))
+        for tbl in existing:
+            low = tbl.lower()
+            if any(k in low for k in keep_kw):
+                continue
+            if any(k in low for k in wipe_kw):
+                cnt = conn.execute(text(f'SELECT COUNT(*) FROM "{tbl}"')).scalar() or 0
+                conn.execute(text(f'TRUNCATE TABLE "{tbl}" RESTART IDENTITY CASCADE'))
                 cleared[tbl] = cnt
-    return {"ok": True, "purged": cleared}
+    return {"ok": True, "all_tables": existing, "purged": cleared}

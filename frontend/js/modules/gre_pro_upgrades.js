@@ -148,7 +148,7 @@
 
     var isGre = /GRE/i.test(document.title || "") || window.location.port === "8007";
     var portalTitle = isGre ? "GRE Master (260–340)" : "GMAT Master (205–805)";
-    var savedName = "Senapati Roy";
+    var savedName = "Student";
     try {
       var prof = JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_exam_prep_profile_v1") || "null");
       if (prof && prof.name) savedName = prof.name;
@@ -192,7 +192,7 @@
     };
 
     document.getElementById("goalisb-relogin-submit").onclick = function () {
-      var nameVal = (document.getElementById("goalisb-relogin-name").value || "Senapati Roy").trim();
+      var nameVal = (document.getElementById("goalisb-relogin-name").value || "Student").trim();
       var tierVal = document.getElementById("goalisb-relogin-tier").value;
       localStorage.setItem("goalisb_candidate_name", nameVal);
 
@@ -218,8 +218,8 @@
       var hdr = null /* locked: document.querySelector("header") */;
       if (hdr) {
         hdr.querySelectorAll("span, div, button").forEach(function (el) {
-          if (el.children.length === 0 && /Senapati Roy|Candidate/i.test(el.textContent || "")) {
-            el.textContent = el.textContent.replace(/Senapati Roy|Candidate/i, nameVal);
+          if (el.children.length === 0 && /Student|Candidate/i.test(el.textContent || "")) {
+            el.textContent = el.textContent.replace(/Student|Candidate/i, nameVal);
           }
           if (el.children.length === 0 && /Dual Pass Active|Free Explorer|Free Explorer|Go Pro Learner/i.test(el.textContent || "")) {
             el.textContent = tierVal === "dual" ? "🌐 Dual Pass Active" : (tierVal === "pro" ? "👑 Free Explorer" : "⭐ Free Explorer Plan");
@@ -257,7 +257,7 @@
       try { closeExamOverlay(false); } catch (_) {}
     }
 
-    var savedName = "Senapati Roy";
+    var savedName = "Student";
     try {
       var prof = JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_exam_prep_profile_v1") || "null");
       if (prof && prof.name) savedName = prof.name;
@@ -301,7 +301,7 @@
     };
 
     document.getElementById("goalisb-relogin-submit").onclick = function () {
-      var nameVal = (document.getElementById("goalisb-relogin-name").value || "Senapati Roy").trim();
+      var nameVal = (document.getElementById("goalisb-relogin-name").value || "Student").trim();
       var tierVal = document.getElementById("goalisb-relogin-tier").value;
       localStorage.setItem("goalisb_candidate_name", nameVal);
 
@@ -327,8 +327,8 @@
       var hdr = null /* locked: document.querySelector("header") */;
       if (hdr) {
         hdr.querySelectorAll("span, div, button").forEach(function (el) {
-          if (el.children.length === 0 && /Senapati Roy|Candidate/i.test(el.textContent || "")) {
-            el.textContent = el.textContent.replace(/Senapati Roy|Candidate/i, nameVal);
+          if (el.children.length === 0 && /Student|Candidate/i.test(el.textContent || "")) {
+            el.textContent = el.textContent.replace(/Student|Candidate/i, nameVal);
           }
           if (el.children.length === 0 && /Dual Pass Active|Free Explorer|Free Explorer|Go Pro Learner/i.test(el.textContent || "")) {
             el.textContent = tierVal === "dual" ? "\uD83C\uDF10 Dual Pass Active" : (tierVal === "pro" ? "\uD83D\uDC51 Free Explorer" : "\u2B50 Free Explorer Plan");
