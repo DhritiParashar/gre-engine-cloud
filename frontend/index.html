@@ -502,7 +502,34 @@
     };
     window.applyTheme(localStorage.getItem("gre_tutor_theme") || "light");
   </script>
-        <!-- UNIVERSAL LIGHT-MODE SPLIT-SCREEN PORTAL ACCESS CONSOLE (GRE) -->
+        <style id="gre-universal-viewport-lock">
+  @media (min-width: 1024px) {
+    #login-dashboard-gate {
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+    }
+    #login-dashboard-gate > div:nth-child(2) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.32fr) minmax(400px, 460px) !important;
+      gap: 2.25rem !important;
+      align-items: center !important;
+      padding-top: 1.25rem !important;
+      padding-bottom: 1.25rem !important;
+      overflow: hidden !important;
+    }
+    #login-dashboard-gate > div:nth-child(2) > div:first-child {
+      grid-column: 1 / 2 !important;
+    }
+    #login-dashboard-gate > div:nth-child(2) > div:last-child {
+      grid-column: 2 / 3 !important;
+      max-height: calc(100vh - 86px) !important;
+      overflow-y: auto !important;
+      padding: 1.35rem 1.5rem !important;
+    }
+  }
+</style>
+  <!-- UNIVERSAL LIGHT-MODE SPLIT-SCREEN PORTAL ACCESS CONSOLE (GRE) -->
 <div id="login-dashboard-gate" class="fixed inset-0 z-50 bg-slate-50 text-slate-900 overflow-y-auto flex flex-col">
 <!-- Top Brand Header Strip -->
 <div class="w-full bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shrink-0">
