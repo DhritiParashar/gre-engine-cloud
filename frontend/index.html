@@ -261,7 +261,7 @@
 <style id="gre-prepaint-stability-css">
   html.gre-unauthenticated #login-dashboard-gate { display: flex !important; }
   html:not(.gre-unauthenticated) #login-dashboard-gate { display: none !important; }
-  html.gre-unauthenticated header, html.gre-unauthenticated main { visibility: hidden !important; }
+  html.gre-unauthenticated header, html.gre-unauthenticated main, html:not(.gre-header-ready) header { visibility: hidden !important; }
 </style>
 </head>
 <body class="light-mode bg-slate-100 text-slate-900 min-h-screen font-sans">
@@ -2103,7 +2103,7 @@
     `;
   }
 
-  window.renderCleanHeader = renderCleanHeader;
+  window.renderCleanHeader = function () { renderCleanHeader(); document.documentElement.classList.add('gre-header-ready'); };
   window.addEventListener("DOMContentLoaded", renderCleanHeader);
   // Event-driven header rendering (zero polling CPU)
 })();
@@ -2715,6 +2715,48 @@
         <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
       
 
+<!-- GRE_ZERO_RELOAD_TRANSITION_GUARD -->
+<script>
+(function () {
+  if (window.__greZeroReloadGuard) return;
+  window.__greZeroReloadGuard = true;
+
+  // Mark header ready once renderCleanHeader populates it so raw dark header never flashes
+  const origCleanHdr = window.renderCleanHeader;
+  if (typeof origCleanHdr === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHdr.apply(this, arguments);
+      document.documentElement.classList.add("gre-header-ready");
+    };
+  }
+
+  // Intercept successful login/verify responses and block redundant page reloads for 3 seconds
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify"))) {
+      window.__greSuppressReloadUntil = Date.now() + 3000;
+      setTimeout(() => {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        document.documentElement.classList.add("gre-header-ready");
+      }, 50);
+    }
+    return resp;
+  };
+
+  try {
+    const origReload = window.location.reload.bind(window.location);
+    window.location.reload = function () {
+      if (window.__greSuppressReloadUntil && Date.now() < window.__greSuppressReloadUntil) {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        return;
+      }
+      origReload();
+    };
+  } catch (_) {}
+})();
+</script>
 </body>
       </html>
     `);
@@ -3484,6 +3526,48 @@
             <div class="essay-box">${(resultObj.essayText || '(No text submitted)').replace(/</g, '&lt;')}</div>
             <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
           
+<!-- GRE_ZERO_RELOAD_TRANSITION_GUARD -->
+<script>
+(function () {
+  if (window.__greZeroReloadGuard) return;
+  window.__greZeroReloadGuard = true;
+
+  // Mark header ready once renderCleanHeader populates it so raw dark header never flashes
+  const origCleanHdr = window.renderCleanHeader;
+  if (typeof origCleanHdr === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHdr.apply(this, arguments);
+      document.documentElement.classList.add("gre-header-ready");
+    };
+  }
+
+  // Intercept successful login/verify responses and block redundant page reloads for 3 seconds
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify"))) {
+      window.__greSuppressReloadUntil = Date.now() + 3000;
+      setTimeout(() => {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        document.documentElement.classList.add("gre-header-ready");
+      }, 50);
+    }
+    return resp;
+  };
+
+  try {
+    const origReload = window.location.reload.bind(window.location);
+    window.location.reload = function () {
+      if (window.__greSuppressReloadUntil && Date.now() < window.__greSuppressReloadUntil) {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        return;
+      }
+      origReload();
+    };
+  } catch (_) {}
+})();
+</script>
 </body>
       </html>
     `);
@@ -5284,7 +5368,14 @@
           }
           const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
           ["ipm_auth_token", "ipm_token", "goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
-          window.location.href = window.location.pathname;
+          window.__grePendingOtpChallenge = null;
+      document.documentElement.classList.remove("gre-unauthenticated");
+      document.body.classList.remove("gre-unauthenticated");
+      const gateEl = document.getElementById("login-dashboard-gate");
+      if (gateEl) { gateEl.classList.add("hidden"); gateEl.style.setProperty("display", "none", "important"); }
+      if (window.location.search.includes("signed_out")) window.history.replaceState({}, "", window.location.pathname);
+      if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+      if (typeof window.selectUnifiedTab === "function") window.selectUnifiedTab(1);
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
           msgEl.textContent = e.message || "OTP verification failed.";
@@ -5374,6 +5465,48 @@
     }
     return resp;
   };
+})();
+</script>
+<!-- GRE_ZERO_RELOAD_TRANSITION_GUARD -->
+<script>
+(function () {
+  if (window.__greZeroReloadGuard) return;
+  window.__greZeroReloadGuard = true;
+
+  // Mark header ready once renderCleanHeader populates it so raw dark header never flashes
+  const origCleanHdr = window.renderCleanHeader;
+  if (typeof origCleanHdr === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHdr.apply(this, arguments);
+      document.documentElement.classList.add("gre-header-ready");
+    };
+  }
+
+  // Intercept successful login/verify responses and block redundant page reloads for 3 seconds
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify"))) {
+      window.__greSuppressReloadUntil = Date.now() + 3000;
+      setTimeout(() => {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        document.documentElement.classList.add("gre-header-ready");
+      }, 50);
+    }
+    return resp;
+  };
+
+  try {
+    const origReload = window.location.reload.bind(window.location);
+    window.location.reload = function () {
+      if (window.__greSuppressReloadUntil && Date.now() < window.__greSuppressReloadUntil) {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        return;
+      }
+      origReload();
+    };
+  } catch (_) {}
 })();
 </script>
 </body>
@@ -6885,7 +7018,14 @@
           }
           const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
           ["ipm_auth_token", "ipm_token", "goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
-          window.location.href = window.location.pathname;
+          window.__grePendingOtpChallenge = null;
+      document.documentElement.classList.remove("gre-unauthenticated");
+      document.body.classList.remove("gre-unauthenticated");
+      const gateEl = document.getElementById("login-dashboard-gate");
+      if (gateEl) { gateEl.classList.add("hidden"); gateEl.style.setProperty("display", "none", "important"); }
+      if (window.location.search.includes("signed_out")) window.history.replaceState({}, "", window.location.pathname);
+      if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+      if (typeof window.selectUnifiedTab === "function") window.selectUnifiedTab(1);
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
           msgEl.textContent = e.message || "OTP verification failed.";
@@ -6975,6 +7115,48 @@
     }
     return resp;
   };
+})();
+</script>
+<!-- GRE_ZERO_RELOAD_TRANSITION_GUARD -->
+<script>
+(function () {
+  if (window.__greZeroReloadGuard) return;
+  window.__greZeroReloadGuard = true;
+
+  // Mark header ready once renderCleanHeader populates it so raw dark header never flashes
+  const origCleanHdr = window.renderCleanHeader;
+  if (typeof origCleanHdr === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHdr.apply(this, arguments);
+      document.documentElement.classList.add("gre-header-ready");
+    };
+  }
+
+  // Intercept successful login/verify responses and block redundant page reloads for 3 seconds
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify"))) {
+      window.__greSuppressReloadUntil = Date.now() + 3000;
+      setTimeout(() => {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        document.documentElement.classList.add("gre-header-ready");
+      }, 50);
+    }
+    return resp;
+  };
+
+  try {
+    const origReload = window.location.reload.bind(window.location);
+    window.location.reload = function () {
+      if (window.__greSuppressReloadUntil && Date.now() < window.__greSuppressReloadUntil) {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        return;
+      }
+      origReload();
+    };
+  } catch (_) {}
 })();
 </script>
 </body>
@@ -9291,7 +9473,14 @@
           }
           const tok = d.token || d.access_token || d.session_token || ("session_" + Date.now());
           ["ipm_auth_token", "ipm_token", "goalisb_auth_token", "gre_auth_token", "auth_token", "access_token", "session_token"].forEach(k => localStorage.setItem(k, tok));
-          window.location.href = window.location.pathname;
+          window.__grePendingOtpChallenge = null;
+      document.documentElement.classList.remove("gre-unauthenticated");
+      document.body.classList.remove("gre-unauthenticated");
+      const gateEl = document.getElementById("login-dashboard-gate");
+      if (gateEl) { gateEl.classList.add("hidden"); gateEl.style.setProperty("display", "none", "important"); }
+      if (window.location.search.includes("signed_out")) window.history.replaceState({}, "", window.location.pathname);
+      if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+      if (typeof window.selectUnifiedTab === "function") window.selectUnifiedTab(1);
         } catch (e) {
           msgEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
           msgEl.textContent = e.message || "OTP verification failed.";
@@ -9381,6 +9570,48 @@
     }
     return resp;
   };
+})();
+</script>
+<!-- GRE_ZERO_RELOAD_TRANSITION_GUARD -->
+<script>
+(function () {
+  if (window.__greZeroReloadGuard) return;
+  window.__greZeroReloadGuard = true;
+
+  // Mark header ready once renderCleanHeader populates it so raw dark header never flashes
+  const origCleanHdr = window.renderCleanHeader;
+  if (typeof origCleanHdr === "function") {
+    window.renderCleanHeader = function () {
+      origCleanHdr.apply(this, arguments);
+      document.documentElement.classList.add("gre-header-ready");
+    };
+  }
+
+  // Intercept successful login/verify responses and block redundant page reloads for 3 seconds
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch.apply(this, arguments);
+    if (resp.ok && (url.includes("/api/auth/login") || url.includes("/api/auth/register-otp/verify"))) {
+      window.__greSuppressReloadUntil = Date.now() + 3000;
+      setTimeout(() => {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        document.documentElement.classList.add("gre-header-ready");
+      }, 50);
+    }
+    return resp;
+  };
+
+  try {
+    const origReload = window.location.reload.bind(window.location);
+    window.location.reload = function () {
+      if (window.__greSuppressReloadUntil && Date.now() < window.__greSuppressReloadUntil) {
+        if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+        return;
+      }
+      origReload();
+    };
+  } catch (_) {}
 })();
 </script>
 </body>
