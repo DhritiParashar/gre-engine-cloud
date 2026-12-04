@@ -753,22 +753,43 @@
       </div>
     </div>
 
-    <!-- 3. FORGOT PASSWORD VIEW -->
+            <!-- 3. FORGOT / RESET PASSWORD VIEW (2-STEP OTP RECOVERY) -->
     <div id="dash-forgot-box" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-amber-700">&#128274; Account Password Recovery</span>
+        <button type="button" onclick="window.switchDashboardView('login')" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">
+          &larr; Back to Sign In
+        </button>
+      </div>
+
       <div id="fp-step1" class="space-y-2.5">
-        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Registered Email</label>
-        <input id="fp-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
-        <button type="button" onclick="window.handleForgotStep1()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Enter your registered email address to receive a 6-digit password recovery OTP.
+        </p>
+        <div>
+          <label class="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Registered Email Address</label>
+          <input id="fp-email" type="email" placeholder="student@example.com" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+        </div>
+        <button id="fp-send-btn" type="button" onclick="window.handleForgotStep1()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer">
           Send Password Reset OTP &rarr;
         </button>
       </div>
+
       <div id="fp-step2" class="hidden space-y-2.5">
-        <div id="fp-otp-banner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold"></div>
-        <input id="fp-otp" type="text" maxlength="6" placeholder="6-Digit Reset OTP" class="rounded-xl bg-slate-50 border border-amber-400 p-2.5 text-sm font-mono text-center text-slate-900">
-        <input id="fp-new-pass" type="password" placeholder="New Password (Min 6 Characters)" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
-        <button type="button" onclick="window.handleForgotStep2()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">
+        <div id="fp-otp-banner" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold leading-relaxed"></div>
+        <div>
+          <label class="block text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">6-Digit Reset OTP</label>
+          <input id="fp-otp" type="text" maxlength="6" placeholder="123456" class="rounded-xl bg-slate-50 border-2 border-amber-400 p-2.5 text-base font-mono font-bold tracking-widest text-center text-slate-900 outline-none">
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">New Password (Min 6 Characters)</label>
+          <input id="fp-new-pass" type="password" placeholder="••••••••••••" class="rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-indigo-600">
+        </div>
+        <button id="fp-confirm-btn" type="button" onclick="window.handleForgotStep2()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-md cursor-pointer">
           Confirm OTP &amp; Update Password &rarr;
         </button>
+      </div>
+    </div>
       </div>
     </div>
   </div>
@@ -2931,6 +2952,147 @@
   };
 })();
 </script>
+<!-- GRE_FORGOT_PASSWORD_CONTROLLER -->
+<script>
+(function () {
+  window.switchDashboardView = function (view) {
+    const boxes = {
+      login: document.getElementById("dash-login-box"),
+      register: document.getElementById("dash-reg-box"),
+      forgot: document.getElementById("dash-forgot-box")
+    };
+    Object.entries(boxes).forEach(([k, el]) => {
+      if (!el) return;
+      if (k === view) {
+        el.classList.remove("hidden");
+        el.style.display = "block";
+      } else {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    const msg = document.getElementById("dash-msg");
+    if (msg) msg.textContent = "";
+
+    if (view === "register") {
+      const s1 = document.getElementById("reg-step1");
+      const s2 = document.getElementById("reg-step2");
+      if (s1) { s1.classList.remove("hidden"); s1.style.display = "block"; }
+      if (s2) { s2.classList.add("hidden"); s2.style.display = "none"; }
+    }
+    if (view === "forgot") {
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.remove("hidden"); f1.style.display = "block"; }
+      if (f2) { f2.classList.add("hidden"); f2.style.display = "none"; }
+      const loginEm = (document.getElementById("login-email")?.value || "").trim();
+      const fpEm = document.getElementById("fp-email");
+      if (loginEm && fpEm && !fpEm.value) fpEm.value = loginEm;
+    }
+
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
+
+    const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
+    Object.entries(map).forEach(([k, id]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = (k === view)
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
+    });
+  };
+
+  window.handleForgotStep1 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-send-btn");
+    const email = (document.getElementById("fp-email")?.value || "").trim().toLowerCase();
+    if (!email) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Please enter your registered email address."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending Reset OTP..."; }
+    if (msg) msg.textContent = "";
+    try {
+      const r = await fetch("/api/auth/forgot-password/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "No account found with this email address."; }
+        return;
+      }
+      window.IPM_RESET_CHALLENGE_ID = data.challenge_id;
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.add("hidden"); f1.style.display = "none"; }
+      if (f2) { f2.classList.remove("hidden"); f2.style.display = "block"; }
+      const banner = document.getElementById("fp-otp-banner");
+      if (banner) {
+        banner.innerHTML = `6-digit recovery OTP sent to <u>${data.email || email}</u>.` +
+          (data.demo_reset_otp ? ` <span style="color:#b45309;">Sandbox OTP: <strong>${data.demo_reset_otp}</strong></span>` : "");
+      }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Network error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Password Reset OTP →"; }
+    }
+  };
+
+  window.handleForgotStep2 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-confirm-btn");
+    const otp = (document.getElementById("fp-otp")?.value || "").trim();
+    const newPass = document.getElementById("fp-new-pass")?.value || "";
+    if (otp.length !== 6 || newPass.length < 6) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Enter the 6-digit OTP and a new password (min 6 characters)."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Updating Password..."; }
+    try {
+      const r = await fetch("/api/auth/forgot-password/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challenge_id: window.IPM_RESET_CHALLENGE_ID,
+          reset_otp: otp,
+          new_password: newPass
+        })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "Invalid or expired reset OTP."; }
+        return;
+      }
+      window.switchDashboardView("login");
+      const loginEm = document.getElementById("login-email");
+      const loginPw = document.getElementById("login-pass");
+      if (loginEm && data.email) loginEm.value = data.email;
+      if (loginPw) loginPw.value = newPass;
+      if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Password updated! Click 'Sign In to Workspace' below."; }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Reset error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
+    }
+  };
+})();
+</script>
 </body>
       </html>
     `);
@@ -3967,6 +4129,147 @@
         ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
         : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
+  };
+})();
+</script>
+<!-- GRE_FORGOT_PASSWORD_CONTROLLER -->
+<script>
+(function () {
+  window.switchDashboardView = function (view) {
+    const boxes = {
+      login: document.getElementById("dash-login-box"),
+      register: document.getElementById("dash-reg-box"),
+      forgot: document.getElementById("dash-forgot-box")
+    };
+    Object.entries(boxes).forEach(([k, el]) => {
+      if (!el) return;
+      if (k === view) {
+        el.classList.remove("hidden");
+        el.style.display = "block";
+      } else {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    const msg = document.getElementById("dash-msg");
+    if (msg) msg.textContent = "";
+
+    if (view === "register") {
+      const s1 = document.getElementById("reg-step1");
+      const s2 = document.getElementById("reg-step2");
+      if (s1) { s1.classList.remove("hidden"); s1.style.display = "block"; }
+      if (s2) { s2.classList.add("hidden"); s2.style.display = "none"; }
+    }
+    if (view === "forgot") {
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.remove("hidden"); f1.style.display = "block"; }
+      if (f2) { f2.classList.add("hidden"); f2.style.display = "none"; }
+      const loginEm = (document.getElementById("login-email")?.value || "").trim();
+      const fpEm = document.getElementById("fp-email");
+      if (loginEm && fpEm && !fpEm.value) fpEm.value = loginEm;
+    }
+
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
+
+    const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
+    Object.entries(map).forEach(([k, id]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = (k === view)
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
+    });
+  };
+
+  window.handleForgotStep1 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-send-btn");
+    const email = (document.getElementById("fp-email")?.value || "").trim().toLowerCase();
+    if (!email) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Please enter your registered email address."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending Reset OTP..."; }
+    if (msg) msg.textContent = "";
+    try {
+      const r = await fetch("/api/auth/forgot-password/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "No account found with this email address."; }
+        return;
+      }
+      window.IPM_RESET_CHALLENGE_ID = data.challenge_id;
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.add("hidden"); f1.style.display = "none"; }
+      if (f2) { f2.classList.remove("hidden"); f2.style.display = "block"; }
+      const banner = document.getElementById("fp-otp-banner");
+      if (banner) {
+        banner.innerHTML = `6-digit recovery OTP sent to <u>${data.email || email}</u>.` +
+          (data.demo_reset_otp ? ` <span style="color:#b45309;">Sandbox OTP: <strong>${data.demo_reset_otp}</strong></span>` : "");
+      }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Network error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Password Reset OTP →"; }
+    }
+  };
+
+  window.handleForgotStep2 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-confirm-btn");
+    const otp = (document.getElementById("fp-otp")?.value || "").trim();
+    const newPass = document.getElementById("fp-new-pass")?.value || "";
+    if (otp.length !== 6 || newPass.length < 6) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Enter the 6-digit OTP and a new password (min 6 characters)."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Updating Password..."; }
+    try {
+      const r = await fetch("/api/auth/forgot-password/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challenge_id: window.IPM_RESET_CHALLENGE_ID,
+          reset_otp: otp,
+          new_password: newPass
+        })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "Invalid or expired reset OTP."; }
+        return;
+      }
+      window.switchDashboardView("login");
+      const loginEm = document.getElementById("login-email");
+      const loginPw = document.getElementById("login-pass");
+      if (loginEm && data.email) loginEm.value = data.email;
+      if (loginPw) loginPw.value = newPass;
+      if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Password updated! Click 'Sign In to Workspace' below."; }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Reset error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
+    }
   };
 })();
 </script>
@@ -5248,6 +5551,147 @@
   };
 })();
 </script>
+<!-- GRE_FORGOT_PASSWORD_CONTROLLER -->
+<script>
+(function () {
+  window.switchDashboardView = function (view) {
+    const boxes = {
+      login: document.getElementById("dash-login-box"),
+      register: document.getElementById("dash-reg-box"),
+      forgot: document.getElementById("dash-forgot-box")
+    };
+    Object.entries(boxes).forEach(([k, el]) => {
+      if (!el) return;
+      if (k === view) {
+        el.classList.remove("hidden");
+        el.style.display = "block";
+      } else {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    const msg = document.getElementById("dash-msg");
+    if (msg) msg.textContent = "";
+
+    if (view === "register") {
+      const s1 = document.getElementById("reg-step1");
+      const s2 = document.getElementById("reg-step2");
+      if (s1) { s1.classList.remove("hidden"); s1.style.display = "block"; }
+      if (s2) { s2.classList.add("hidden"); s2.style.display = "none"; }
+    }
+    if (view === "forgot") {
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.remove("hidden"); f1.style.display = "block"; }
+      if (f2) { f2.classList.add("hidden"); f2.style.display = "none"; }
+      const loginEm = (document.getElementById("login-email")?.value || "").trim();
+      const fpEm = document.getElementById("fp-email");
+      if (loginEm && fpEm && !fpEm.value) fpEm.value = loginEm;
+    }
+
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
+
+    const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
+    Object.entries(map).forEach(([k, id]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = (k === view)
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
+    });
+  };
+
+  window.handleForgotStep1 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-send-btn");
+    const email = (document.getElementById("fp-email")?.value || "").trim().toLowerCase();
+    if (!email) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Please enter your registered email address."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending Reset OTP..."; }
+    if (msg) msg.textContent = "";
+    try {
+      const r = await fetch("/api/auth/forgot-password/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "No account found with this email address."; }
+        return;
+      }
+      window.IPM_RESET_CHALLENGE_ID = data.challenge_id;
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.add("hidden"); f1.style.display = "none"; }
+      if (f2) { f2.classList.remove("hidden"); f2.style.display = "block"; }
+      const banner = document.getElementById("fp-otp-banner");
+      if (banner) {
+        banner.innerHTML = `6-digit recovery OTP sent to <u>${data.email || email}</u>.` +
+          (data.demo_reset_otp ? ` <span style="color:#b45309;">Sandbox OTP: <strong>${data.demo_reset_otp}</strong></span>` : "");
+      }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Network error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Password Reset OTP →"; }
+    }
+  };
+
+  window.handleForgotStep2 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-confirm-btn");
+    const otp = (document.getElementById("fp-otp")?.value || "").trim();
+    const newPass = document.getElementById("fp-new-pass")?.value || "";
+    if (otp.length !== 6 || newPass.length < 6) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Enter the 6-digit OTP and a new password (min 6 characters)."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Updating Password..."; }
+    try {
+      const r = await fetch("/api/auth/forgot-password/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challenge_id: window.IPM_RESET_CHALLENGE_ID,
+          reset_otp: otp,
+          new_password: newPass
+        })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "Invalid or expired reset OTP."; }
+        return;
+      }
+      window.switchDashboardView("login");
+      const loginEm = document.getElementById("login-email");
+      const loginPw = document.getElementById("login-pass");
+      if (loginEm && data.email) loginEm.value = data.email;
+      if (loginPw) loginPw.value = newPass;
+      if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Password updated! Click 'Sign In to Workspace' below."; }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Reset error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
+    }
+  };
+})();
+</script>
 </body>
       </html>
     `);
@@ -6232,6 +6676,147 @@
         ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
         : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
+  };
+})();
+</script>
+<!-- GRE_FORGOT_PASSWORD_CONTROLLER -->
+<script>
+(function () {
+  window.switchDashboardView = function (view) {
+    const boxes = {
+      login: document.getElementById("dash-login-box"),
+      register: document.getElementById("dash-reg-box"),
+      forgot: document.getElementById("dash-forgot-box")
+    };
+    Object.entries(boxes).forEach(([k, el]) => {
+      if (!el) return;
+      if (k === view) {
+        el.classList.remove("hidden");
+        el.style.display = "block";
+      } else {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    const msg = document.getElementById("dash-msg");
+    if (msg) msg.textContent = "";
+
+    if (view === "register") {
+      const s1 = document.getElementById("reg-step1");
+      const s2 = document.getElementById("reg-step2");
+      if (s1) { s1.classList.remove("hidden"); s1.style.display = "block"; }
+      if (s2) { s2.classList.add("hidden"); s2.style.display = "none"; }
+    }
+    if (view === "forgot") {
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.remove("hidden"); f1.style.display = "block"; }
+      if (f2) { f2.classList.add("hidden"); f2.style.display = "none"; }
+      const loginEm = (document.getElementById("login-email")?.value || "").trim();
+      const fpEm = document.getElementById("fp-email");
+      if (loginEm && fpEm && !fpEm.value) fpEm.value = loginEm;
+    }
+
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
+
+    const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
+    Object.entries(map).forEach(([k, id]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = (k === view)
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
+    });
+  };
+
+  window.handleForgotStep1 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-send-btn");
+    const email = (document.getElementById("fp-email")?.value || "").trim().toLowerCase();
+    if (!email) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Please enter your registered email address."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending Reset OTP..."; }
+    if (msg) msg.textContent = "";
+    try {
+      const r = await fetch("/api/auth/forgot-password/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "No account found with this email address."; }
+        return;
+      }
+      window.IPM_RESET_CHALLENGE_ID = data.challenge_id;
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.add("hidden"); f1.style.display = "none"; }
+      if (f2) { f2.classList.remove("hidden"); f2.style.display = "block"; }
+      const banner = document.getElementById("fp-otp-banner");
+      if (banner) {
+        banner.innerHTML = `6-digit recovery OTP sent to <u>${data.email || email}</u>.` +
+          (data.demo_reset_otp ? ` <span style="color:#b45309;">Sandbox OTP: <strong>${data.demo_reset_otp}</strong></span>` : "");
+      }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Network error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Password Reset OTP →"; }
+    }
+  };
+
+  window.handleForgotStep2 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-confirm-btn");
+    const otp = (document.getElementById("fp-otp")?.value || "").trim();
+    const newPass = document.getElementById("fp-new-pass")?.value || "";
+    if (otp.length !== 6 || newPass.length < 6) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Enter the 6-digit OTP and a new password (min 6 characters)."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Updating Password..."; }
+    try {
+      const r = await fetch("/api/auth/forgot-password/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challenge_id: window.IPM_RESET_CHALLENGE_ID,
+          reset_otp: otp,
+          new_password: newPass
+        })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "Invalid or expired reset OTP."; }
+        return;
+      }
+      window.switchDashboardView("login");
+      const loginEm = document.getElementById("login-email");
+      const loginPw = document.getElementById("login-pass");
+      if (loginEm && data.email) loginEm.value = data.email;
+      if (loginPw) loginPw.value = newPass;
+      if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Password updated! Click 'Sign In to Workspace' below."; }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Reset error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
+    }
   };
 })();
 </script>
@@ -8151,6 +8736,147 @@
         ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
         : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
     });
+  };
+})();
+</script>
+<!-- GRE_FORGOT_PASSWORD_CONTROLLER -->
+<script>
+(function () {
+  window.switchDashboardView = function (view) {
+    const boxes = {
+      login: document.getElementById("dash-login-box"),
+      register: document.getElementById("dash-reg-box"),
+      forgot: document.getElementById("dash-forgot-box")
+    };
+    Object.entries(boxes).forEach(([k, el]) => {
+      if (!el) return;
+      if (k === view) {
+        el.classList.remove("hidden");
+        el.style.display = "block";
+      } else {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    const msg = document.getElementById("dash-msg");
+    if (msg) msg.textContent = "";
+
+    if (view === "register") {
+      const s1 = document.getElementById("reg-step1");
+      const s2 = document.getElementById("reg-step2");
+      if (s1) { s1.classList.remove("hidden"); s1.style.display = "block"; }
+      if (s2) { s2.classList.add("hidden"); s2.style.display = "none"; }
+    }
+    if (view === "forgot") {
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.remove("hidden"); f1.style.display = "block"; }
+      if (f2) { f2.classList.add("hidden"); f2.style.display = "none"; }
+      const loginEm = (document.getElementById("login-email")?.value || "").trim();
+      const fpEm = document.getElementById("fp-email");
+      if (loginEm && fpEm && !fpEm.value) fpEm.value = loginEm;
+    }
+
+    const h = document.getElementById("console-main-heading");
+    const sub = document.getElementById("console-sub-heading");
+    if (h && sub) {
+      if (view === "register") {
+        h.textContent = "Start Your 7-Day Free Trial";
+        sub.textContent = "Enroll for full GRE General access & 1 Proctored Adaptive Mock.";
+      } else if (view === "forgot") {
+        h.textContent = "Reset Account Password";
+        sub.textContent = "Verify your registered email with a 6-digit recovery OTP.";
+      } else {
+        h.textContent = "Sign In to Your Workspace";
+        sub.textContent = "Access your GRE Quantitative, Verbal, AWA & mock analytics.";
+      }
+    }
+
+    const map = { login: "tab-btn-login", register: "tab-btn-reg", forgot: "tab-btn-forgot" };
+    Object.entries(map).forEach(([k, id]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = (k === view)
+        ? "bg-indigo-600 text-white font-extrabold shadow-sm cursor-pointer"
+        : "text-slate-700 hover:text-slate-900 font-bold cursor-pointer";
+    });
+  };
+
+  window.handleForgotStep1 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-send-btn");
+    const email = (document.getElementById("fp-email")?.value || "").trim().toLowerCase();
+    if (!email) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Please enter your registered email address."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending Reset OTP..."; }
+    if (msg) msg.textContent = "";
+    try {
+      const r = await fetch("/api/auth/forgot-password/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "No account found with this email address."; }
+        return;
+      }
+      window.IPM_RESET_CHALLENGE_ID = data.challenge_id;
+      const f1 = document.getElementById("fp-step1");
+      const f2 = document.getElementById("fp-step2");
+      if (f1) { f1.classList.add("hidden"); f1.style.display = "none"; }
+      if (f2) { f2.classList.remove("hidden"); f2.style.display = "block"; }
+      const banner = document.getElementById("fp-otp-banner");
+      if (banner) {
+        banner.innerHTML = `6-digit recovery OTP sent to <u>${data.email || email}</u>.` +
+          (data.demo_reset_otp ? ` <span style="color:#b45309;">Sandbox OTP: <strong>${data.demo_reset_otp}</strong></span>` : "");
+      }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Network error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Password Reset OTP →"; }
+    }
+  };
+
+  window.handleForgotStep2 = async function () {
+    const msg = document.getElementById("dash-msg");
+    const btn = document.getElementById("fp-confirm-btn");
+    const otp = (document.getElementById("fp-otp")?.value || "").trim();
+    const newPass = document.getElementById("fp-new-pass")?.value || "";
+    if (otp.length !== 6 || newPass.length < 6) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Enter the 6-digit OTP and a new password (min 6 characters)."; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Updating Password..."; }
+    try {
+      const r = await fetch("/api/auth/forgot-password/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challenge_id: window.IPM_RESET_CHALLENGE_ID,
+          reset_otp: otp,
+          new_password: newPass
+        })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        if (msg) { msg.style.color = "#be123c"; msg.textContent = data.error || data.detail || "Invalid or expired reset OTP."; }
+        return;
+      }
+      window.switchDashboardView("login");
+      const loginEm = document.getElementById("login-email");
+      const loginPw = document.getElementById("login-pass");
+      if (loginEm && data.email) loginEm.value = data.email;
+      if (loginPw) loginPw.value = newPass;
+      if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Password updated! Click 'Sign In to Workspace' below."; }
+    } catch (err) {
+      if (msg) { msg.style.color = "#be123c"; msg.textContent = "Reset error: " + (err.message || err); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Confirm OTP & Update Password →"; }
+    }
   };
 })();
 </script>
