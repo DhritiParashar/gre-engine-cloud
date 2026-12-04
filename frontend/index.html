@@ -831,10 +831,10 @@
       <div class="p-3.5 rounded-xl bg-indigo-950/60 border border-indigo-500/40 flex flex-wrap items-center justify-between gap-2">
         <div class="text-xs">
           <div class="font-bold text-indigo-200">&#129514; Beta Testing Approval Voucher</div>
-          <div class="text-[11px] text-slate-400">Have a time-bound approval code? Redeem for instant full Pro access (Try: <code class="text-amber-300">BETA-7DAY-PASS</code>)</div>
+          <div class="text-[11px] text-slate-400">Have a time-bound approval code? Redeem for instant full Pro access (Try: <code class="text-amber-300">GOALPRO</code>)</div>
         </div>
         <div class="flex items-center gap-2">
-          <input id="beta-voucher-input" type="text" placeholder="e.g. BETA-7DAY-PASS" class="rounded-xl bg-slate-950 border border-indigo-500/50 px-3 py-2 text-xs font-mono uppercase text-white">
+          <input id="beta-voucher-input" type="text" placeholder="e.g. GOALPRO" class="rounded-xl bg-slate-950 border border-indigo-500/50 px-3 py-2 text-xs font-mono uppercase text-white">
           <button onclick="window.redeemBetaVoucherCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow">
             Activate Voucher
           </button>
@@ -3107,6 +3107,7 @@
   };
 })();
 </script>
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
@@ -3175,53 +3176,103 @@
     return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
   }
 
-  function renderGreTrialBadge() {
+  function renderGreUnifiedTierBar() {
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    const existing = document.getElementById("gre-free-trial-countdown-pill");
-    if (isUserProOrDual()) {
-      if (existing) existing.remove();
-      return;
-    }
+    // Locate right-side action container inside row 1
+    const topRow = hdr.querySelector("div > div:first-child");
+    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    if (!actionBox) return;
 
-    // Find the action bar container holding Go Pro Learner / Exit
-    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
-      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Exit|Logout/i.test((el.textContent || "").trim())
     );
-    if (!proBtn || !proBtn.parentElement) return;
 
-    const msLeft = getTrialExpiryMs() - Date.now();
-    const usedMocks = getFullMocksUsedCount();
-    const mocksRem = Math.max(0, 1 - usedMocks);
-    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+    let trialPill = document.getElementById("gre-free-trial-countdown-pill");
+    let proPill = document.getElementById("gre-pro-active-pill");
+    let upgBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
+    );
 
-    let pill = existing;
-    if (!pill || !hdr.contains(pill)) {
-      if (pill) pill.remove();
-      pill = document.createElement("span");
-      pill.id = "gre-free-trial-countdown-pill";
-      pill.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "padding:6px 12px",
-        "border-radius:9999px",
-        "background:#fffbeb",
-        "border:1.5px solid #fcd34d",
-        "color:#92400e",
-        "font-size:11.5px",
-        "font-weight:800",
-        "white-space:nowrap",
-        "font-variant-numeric:tabular-nums"
-      ].join(";");
-      proBtn.parentElement.insertBefore(pill, proBtn);
-    }
-    if (pill.textContent !== label) {
-      pill.textContent = label;
+    if (isUserProOrDual()) {
+      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+      if (trialPill) trialPill.remove();
+      if (upgBtn) upgBtn.remove();
+
+      if (!proPill || !actionBox.contains(proPill)) {
+        if (proPill) proPill.remove();
+        proPill = document.createElement("span");
+        proPill.id = "gre-pro-active-pill";
+        proPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:5px",
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:#ecfdf5",
+          "border:1.5px solid #6ee7b7",
+          "color:#047857",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap"
+        ].join(";");
+        proPill.innerHTML = "&#128081; PRO Active";
+        if (exitBtn) actionBox.insertBefore(proPill, exitBtn);
+        else actionBox.appendChild(proPill);
+      }
+    } else {
+      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
+      if (proPill) proPill.remove();
+
+      const msLeft = getTrialExpiryMs() - Date.now();
+      const usedMocks = getFullMocksUsedCount();
+      const mocksRem = Math.max(0, 1 - usedMocks);
+      const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+      if (!trialPill || !actionBox.contains(trialPill)) {
+        if (trialPill) trialPill.remove();
+        trialPill = document.createElement("span");
+        trialPill.id = "gre-free-trial-countdown-pill";
+        trialPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "padding:5px 11px",
+          "border-radius:9999px",
+          "background:#fffbeb",
+          "border:1.5px solid #fcd34d",
+          "color:#92400e",
+          "font-size:11.5px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "font-variant-numeric:tabular-nums"
+        ].join(";");
+        if (upgBtn) actionBox.insertBefore(trialPill, upgBtn);
+        else if (exitBtn) actionBox.insertBefore(trialPill, exitBtn);
+        else actionBox.appendChild(trialPill);
+      }
+      if (trialPill.textContent !== label) {
+        trialPill.textContent = label;
+      }
+
+      if (upgBtn) {
+        upgBtn.innerHTML = "&#9889; Upgrade";
+        upgBtn.style.cssText = [
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:linear-gradient(to right,#f59e0b,#f97316)",
+          "color:#0f172a",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "border:none",
+          "cursor:pointer"
+        ].join(";");
+      }
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -3230,23 +3281,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
         }
       }
     }
   }, true);
 
-  // Re-attach cleanly after renderCleanHeader()
   const origCleanHeader = window.renderCleanHeader;
   if (typeof origCleanHeader === "function") {
     window.renderCleanHeader = function () {
       origCleanHeader.apply(this, arguments);
-      renderGreTrialBadge();
+      renderGreUnifiedTierBar();
     };
   }
 
-  renderGreTrialBadge();
-  setInterval(renderGreTrialBadge, 1000);
+  renderGreUnifiedTierBar();
+  setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
 </body>
@@ -4429,6 +4479,7 @@
   };
 })();
 </script>
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
@@ -4497,53 +4548,103 @@
     return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
   }
 
-  function renderGreTrialBadge() {
+  function renderGreUnifiedTierBar() {
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    const existing = document.getElementById("gre-free-trial-countdown-pill");
-    if (isUserProOrDual()) {
-      if (existing) existing.remove();
-      return;
-    }
+    // Locate right-side action container inside row 1
+    const topRow = hdr.querySelector("div > div:first-child");
+    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    if (!actionBox) return;
 
-    // Find the action bar container holding Go Pro Learner / Exit
-    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
-      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Exit|Logout/i.test((el.textContent || "").trim())
     );
-    if (!proBtn || !proBtn.parentElement) return;
 
-    const msLeft = getTrialExpiryMs() - Date.now();
-    const usedMocks = getFullMocksUsedCount();
-    const mocksRem = Math.max(0, 1 - usedMocks);
-    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+    let trialPill = document.getElementById("gre-free-trial-countdown-pill");
+    let proPill = document.getElementById("gre-pro-active-pill");
+    let upgBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
+    );
 
-    let pill = existing;
-    if (!pill || !hdr.contains(pill)) {
-      if (pill) pill.remove();
-      pill = document.createElement("span");
-      pill.id = "gre-free-trial-countdown-pill";
-      pill.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "padding:6px 12px",
-        "border-radius:9999px",
-        "background:#fffbeb",
-        "border:1.5px solid #fcd34d",
-        "color:#92400e",
-        "font-size:11.5px",
-        "font-weight:800",
-        "white-space:nowrap",
-        "font-variant-numeric:tabular-nums"
-      ].join(";");
-      proBtn.parentElement.insertBefore(pill, proBtn);
-    }
-    if (pill.textContent !== label) {
-      pill.textContent = label;
+    if (isUserProOrDual()) {
+      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+      if (trialPill) trialPill.remove();
+      if (upgBtn) upgBtn.remove();
+
+      if (!proPill || !actionBox.contains(proPill)) {
+        if (proPill) proPill.remove();
+        proPill = document.createElement("span");
+        proPill.id = "gre-pro-active-pill";
+        proPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:5px",
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:#ecfdf5",
+          "border:1.5px solid #6ee7b7",
+          "color:#047857",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap"
+        ].join(";");
+        proPill.innerHTML = "&#128081; PRO Active";
+        if (exitBtn) actionBox.insertBefore(proPill, exitBtn);
+        else actionBox.appendChild(proPill);
+      }
+    } else {
+      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
+      if (proPill) proPill.remove();
+
+      const msLeft = getTrialExpiryMs() - Date.now();
+      const usedMocks = getFullMocksUsedCount();
+      const mocksRem = Math.max(0, 1 - usedMocks);
+      const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+      if (!trialPill || !actionBox.contains(trialPill)) {
+        if (trialPill) trialPill.remove();
+        trialPill = document.createElement("span");
+        trialPill.id = "gre-free-trial-countdown-pill";
+        trialPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "padding:5px 11px",
+          "border-radius:9999px",
+          "background:#fffbeb",
+          "border:1.5px solid #fcd34d",
+          "color:#92400e",
+          "font-size:11.5px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "font-variant-numeric:tabular-nums"
+        ].join(";");
+        if (upgBtn) actionBox.insertBefore(trialPill, upgBtn);
+        else if (exitBtn) actionBox.insertBefore(trialPill, exitBtn);
+        else actionBox.appendChild(trialPill);
+      }
+      if (trialPill.textContent !== label) {
+        trialPill.textContent = label;
+      }
+
+      if (upgBtn) {
+        upgBtn.innerHTML = "&#9889; Upgrade";
+        upgBtn.style.cssText = [
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:linear-gradient(to right,#f59e0b,#f97316)",
+          "color:#0f172a",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "border:none",
+          "cursor:pointer"
+        ].join(";");
+      }
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -4552,23 +4653,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
         }
       }
     }
   }, true);
 
-  // Re-attach cleanly after renderCleanHeader()
   const origCleanHeader = window.renderCleanHeader;
   if (typeof origCleanHeader === "function") {
     window.renderCleanHeader = function () {
       origCleanHeader.apply(this, arguments);
-      renderGreTrialBadge();
+      renderGreUnifiedTierBar();
     };
   }
 
-  renderGreTrialBadge();
-  setInterval(renderGreTrialBadge, 1000);
+  renderGreUnifiedTierBar();
+  setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
 </body>
@@ -5990,6 +6090,7 @@
   };
 })();
 </script>
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
@@ -6058,53 +6159,103 @@
     return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
   }
 
-  function renderGreTrialBadge() {
+  function renderGreUnifiedTierBar() {
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    const existing = document.getElementById("gre-free-trial-countdown-pill");
-    if (isUserProOrDual()) {
-      if (existing) existing.remove();
-      return;
-    }
+    // Locate right-side action container inside row 1
+    const topRow = hdr.querySelector("div > div:first-child");
+    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    if (!actionBox) return;
 
-    // Find the action bar container holding Go Pro Learner / Exit
-    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
-      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Exit|Logout/i.test((el.textContent || "").trim())
     );
-    if (!proBtn || !proBtn.parentElement) return;
 
-    const msLeft = getTrialExpiryMs() - Date.now();
-    const usedMocks = getFullMocksUsedCount();
-    const mocksRem = Math.max(0, 1 - usedMocks);
-    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+    let trialPill = document.getElementById("gre-free-trial-countdown-pill");
+    let proPill = document.getElementById("gre-pro-active-pill");
+    let upgBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
+    );
 
-    let pill = existing;
-    if (!pill || !hdr.contains(pill)) {
-      if (pill) pill.remove();
-      pill = document.createElement("span");
-      pill.id = "gre-free-trial-countdown-pill";
-      pill.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "padding:6px 12px",
-        "border-radius:9999px",
-        "background:#fffbeb",
-        "border:1.5px solid #fcd34d",
-        "color:#92400e",
-        "font-size:11.5px",
-        "font-weight:800",
-        "white-space:nowrap",
-        "font-variant-numeric:tabular-nums"
-      ].join(";");
-      proBtn.parentElement.insertBefore(pill, proBtn);
-    }
-    if (pill.textContent !== label) {
-      pill.textContent = label;
+    if (isUserProOrDual()) {
+      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+      if (trialPill) trialPill.remove();
+      if (upgBtn) upgBtn.remove();
+
+      if (!proPill || !actionBox.contains(proPill)) {
+        if (proPill) proPill.remove();
+        proPill = document.createElement("span");
+        proPill.id = "gre-pro-active-pill";
+        proPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:5px",
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:#ecfdf5",
+          "border:1.5px solid #6ee7b7",
+          "color:#047857",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap"
+        ].join(";");
+        proPill.innerHTML = "&#128081; PRO Active";
+        if (exitBtn) actionBox.insertBefore(proPill, exitBtn);
+        else actionBox.appendChild(proPill);
+      }
+    } else {
+      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
+      if (proPill) proPill.remove();
+
+      const msLeft = getTrialExpiryMs() - Date.now();
+      const usedMocks = getFullMocksUsedCount();
+      const mocksRem = Math.max(0, 1 - usedMocks);
+      const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+      if (!trialPill || !actionBox.contains(trialPill)) {
+        if (trialPill) trialPill.remove();
+        trialPill = document.createElement("span");
+        trialPill.id = "gre-free-trial-countdown-pill";
+        trialPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "padding:5px 11px",
+          "border-radius:9999px",
+          "background:#fffbeb",
+          "border:1.5px solid #fcd34d",
+          "color:#92400e",
+          "font-size:11.5px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "font-variant-numeric:tabular-nums"
+        ].join(";");
+        if (upgBtn) actionBox.insertBefore(trialPill, upgBtn);
+        else if (exitBtn) actionBox.insertBefore(trialPill, exitBtn);
+        else actionBox.appendChild(trialPill);
+      }
+      if (trialPill.textContent !== label) {
+        trialPill.textContent = label;
+      }
+
+      if (upgBtn) {
+        upgBtn.innerHTML = "&#9889; Upgrade";
+        upgBtn.style.cssText = [
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:linear-gradient(to right,#f59e0b,#f97316)",
+          "color:#0f172a",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "border:none",
+          "cursor:pointer"
+        ].join(";");
+      }
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -6113,23 +6264,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
         }
       }
     }
   }, true);
 
-  // Re-attach cleanly after renderCleanHeader()
   const origCleanHeader = window.renderCleanHeader;
   if (typeof origCleanHeader === "function") {
     window.renderCleanHeader = function () {
       origCleanHeader.apply(this, arguments);
-      renderGreTrialBadge();
+      renderGreUnifiedTierBar();
     };
   }
 
-  renderGreTrialBadge();
-  setInterval(renderGreTrialBadge, 1000);
+  renderGreUnifiedTierBar();
+  setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
 </body>
@@ -7260,6 +7410,7 @@
   };
 })();
 </script>
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
@@ -7328,53 +7479,103 @@
     return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
   }
 
-  function renderGreTrialBadge() {
+  function renderGreUnifiedTierBar() {
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    const existing = document.getElementById("gre-free-trial-countdown-pill");
-    if (isUserProOrDual()) {
-      if (existing) existing.remove();
-      return;
-    }
+    // Locate right-side action container inside row 1
+    const topRow = hdr.querySelector("div > div:first-child");
+    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    if (!actionBox) return;
 
-    // Find the action bar container holding Go Pro Learner / Exit
-    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
-      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Exit|Logout/i.test((el.textContent || "").trim())
     );
-    if (!proBtn || !proBtn.parentElement) return;
 
-    const msLeft = getTrialExpiryMs() - Date.now();
-    const usedMocks = getFullMocksUsedCount();
-    const mocksRem = Math.max(0, 1 - usedMocks);
-    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+    let trialPill = document.getElementById("gre-free-trial-countdown-pill");
+    let proPill = document.getElementById("gre-pro-active-pill");
+    let upgBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
+    );
 
-    let pill = existing;
-    if (!pill || !hdr.contains(pill)) {
-      if (pill) pill.remove();
-      pill = document.createElement("span");
-      pill.id = "gre-free-trial-countdown-pill";
-      pill.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "padding:6px 12px",
-        "border-radius:9999px",
-        "background:#fffbeb",
-        "border:1.5px solid #fcd34d",
-        "color:#92400e",
-        "font-size:11.5px",
-        "font-weight:800",
-        "white-space:nowrap",
-        "font-variant-numeric:tabular-nums"
-      ].join(";");
-      proBtn.parentElement.insertBefore(pill, proBtn);
-    }
-    if (pill.textContent !== label) {
-      pill.textContent = label;
+    if (isUserProOrDual()) {
+      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+      if (trialPill) trialPill.remove();
+      if (upgBtn) upgBtn.remove();
+
+      if (!proPill || !actionBox.contains(proPill)) {
+        if (proPill) proPill.remove();
+        proPill = document.createElement("span");
+        proPill.id = "gre-pro-active-pill";
+        proPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:5px",
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:#ecfdf5",
+          "border:1.5px solid #6ee7b7",
+          "color:#047857",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap"
+        ].join(";");
+        proPill.innerHTML = "&#128081; PRO Active";
+        if (exitBtn) actionBox.insertBefore(proPill, exitBtn);
+        else actionBox.appendChild(proPill);
+      }
+    } else {
+      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
+      if (proPill) proPill.remove();
+
+      const msLeft = getTrialExpiryMs() - Date.now();
+      const usedMocks = getFullMocksUsedCount();
+      const mocksRem = Math.max(0, 1 - usedMocks);
+      const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+      if (!trialPill || !actionBox.contains(trialPill)) {
+        if (trialPill) trialPill.remove();
+        trialPill = document.createElement("span");
+        trialPill.id = "gre-free-trial-countdown-pill";
+        trialPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "padding:5px 11px",
+          "border-radius:9999px",
+          "background:#fffbeb",
+          "border:1.5px solid #fcd34d",
+          "color:#92400e",
+          "font-size:11.5px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "font-variant-numeric:tabular-nums"
+        ].join(";");
+        if (upgBtn) actionBox.insertBefore(trialPill, upgBtn);
+        else if (exitBtn) actionBox.insertBefore(trialPill, exitBtn);
+        else actionBox.appendChild(trialPill);
+      }
+      if (trialPill.textContent !== label) {
+        trialPill.textContent = label;
+      }
+
+      if (upgBtn) {
+        upgBtn.innerHTML = "&#9889; Upgrade";
+        upgBtn.style.cssText = [
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:linear-gradient(to right,#f59e0b,#f97316)",
+          "color:#0f172a",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "border:none",
+          "cursor:pointer"
+        ].join(";");
+      }
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -7383,23 +7584,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
         }
       }
     }
   }, true);
 
-  // Re-attach cleanly after renderCleanHeader()
   const origCleanHeader = window.renderCleanHeader;
   if (typeof origCleanHeader === "function") {
     window.renderCleanHeader = function () {
       origCleanHeader.apply(this, arguments);
-      renderGreTrialBadge();
+      renderGreUnifiedTierBar();
     };
   }
 
-  renderGreTrialBadge();
-  setInterval(renderGreTrialBadge, 1000);
+  renderGreUnifiedTierBar();
+  setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
 </body>
@@ -9457,6 +9657,7 @@
   };
 })();
 </script>
+
 <!-- GRE_FREE_TRIAL_COUNTDOWN_AND_MOCK_CAP -->
 <script>
 (function () {
@@ -9525,53 +9726,103 @@
     return `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
   }
 
-  function renderGreTrialBadge() {
+  function renderGreUnifiedTierBar() {
     const hdr = document.querySelector("header");
     if (!hdr) return;
 
-    const existing = document.getElementById("gre-free-trial-countdown-pill");
-    if (isUserProOrDual()) {
-      if (existing) existing.remove();
-      return;
-    }
+    // Locate right-side action container inside row 1
+    const topRow = hdr.querySelector("div > div:first-child");
+    const actionBox = topRow ? topRow.querySelector("div:last-child") : null;
+    if (!actionBox) return;
 
-    // Find the action bar container holding Go Pro Learner / Exit
-    const proBtn = Array.from(hdr.querySelectorAll("button, a")).find(el =>
-      /Go Pro Learner|Free Explorer/i.test((el.textContent || "").trim())
+    const exitBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Exit|Logout/i.test((el.textContent || "").trim())
     );
-    if (!proBtn || !proBtn.parentElement) return;
 
-    const msLeft = getTrialExpiryMs() - Date.now();
-    const usedMocks = getFullMocksUsedCount();
-    const mocksRem = Math.max(0, 1 - usedMocks);
-    const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+    let trialPill = document.getElementById("gre-free-trial-countdown-pill");
+    let proPill = document.getElementById("gre-pro-active-pill");
+    let upgBtn = Array.from(actionBox.querySelectorAll("button, a")).find(el =>
+      /Go Pro Learner|Upgrade/i.test((el.textContent || "").trim())
+    );
 
-    let pill = existing;
-    if (!pill || !hdr.contains(pill)) {
-      if (pill) pill.remove();
-      pill = document.createElement("span");
-      pill.id = "gre-free-trial-countdown-pill";
-      pill.style.cssText = [
-        "display:inline-flex",
-        "align-items:center",
-        "padding:6px 12px",
-        "border-radius:9999px",
-        "background:#fffbeb",
-        "border:1.5px solid #fcd34d",
-        "color:#92400e",
-        "font-size:11.5px",
-        "font-weight:800",
-        "white-space:nowrap",
-        "font-variant-numeric:tabular-nums"
-      ].join(";");
-      proBtn.parentElement.insertBefore(pill, proBtn);
-    }
-    if (pill.textContent !== label) {
-      pill.textContent = label;
+    if (isUserProOrDual()) {
+      // PRO STATE: Remove Free Trial pill & Upgrade button; show crisp "👑 PRO Active" pill
+      if (trialPill) trialPill.remove();
+      if (upgBtn) upgBtn.remove();
+
+      if (!proPill || !actionBox.contains(proPill)) {
+        if (proPill) proPill.remove();
+        proPill = document.createElement("span");
+        proPill.id = "gre-pro-active-pill";
+        proPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:5px",
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:#ecfdf5",
+          "border:1.5px solid #6ee7b7",
+          "color:#047857",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap"
+        ].join(";");
+        proPill.innerHTML = "&#128081; PRO Active";
+        if (exitBtn) actionBox.insertBefore(proPill, exitBtn);
+        else actionBox.appendChild(proPill);
+      }
+    } else {
+      // FREE TRIAL STATE: Remove PRO Active pill; show live 7-Day Free Trial pill + compact "⚡ Upgrade" button
+      if (proPill) proPill.remove();
+
+      const msLeft = getTrialExpiryMs() - Date.now();
+      const usedMocks = getFullMocksUsedCount();
+      const mocksRem = Math.max(0, 1 - usedMocks);
+      const label = `⏳ Free Trial: ${formatRemainingCountdown(msLeft)} • ${mocksRem}/1 Full Mock`;
+
+      if (!trialPill || !actionBox.contains(trialPill)) {
+        if (trialPill) trialPill.remove();
+        trialPill = document.createElement("span");
+        trialPill.id = "gre-free-trial-countdown-pill";
+        trialPill.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "padding:5px 11px",
+          "border-radius:9999px",
+          "background:#fffbeb",
+          "border:1.5px solid #fcd34d",
+          "color:#92400e",
+          "font-size:11.5px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "font-variant-numeric:tabular-nums"
+        ].join(";");
+        if (upgBtn) actionBox.insertBefore(trialPill, upgBtn);
+        else if (exitBtn) actionBox.insertBefore(trialPill, exitBtn);
+        else actionBox.appendChild(trialPill);
+      }
+      if (trialPill.textContent !== label) {
+        trialPill.textContent = label;
+      }
+
+      if (upgBtn) {
+        upgBtn.innerHTML = "&#9889; Upgrade";
+        upgBtn.style.cssText = [
+          "padding:6px 12px",
+          "border-radius:9999px",
+          "background:linear-gradient(to right,#f59e0b,#f97316)",
+          "color:#0f172a",
+          "font-size:12px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "border:none",
+          "cursor:pointer"
+        ].join(";");
+      }
     }
   }
 
-  // Enforce 1 Full Mock cap on Free Trial when clicking Start Proctored Mock
+  // Enforce 1 Full Mock cap on Free Trial
   window.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -9580,23 +9831,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (typeof window.openPaymentModal === "function") {
-          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO / BETA-7DAY-PASS for unlimited full-length adaptive mocks.");
+          window.openPaymentModal("Your 7-Day Free Trial includes 1 Full Proctored Mock (1/1 used). Upgrade to GRE Pro Learner or redeem GOALPRO for unlimited full-length adaptive mocks.");
         }
       }
     }
   }, true);
 
-  // Re-attach cleanly after renderCleanHeader()
   const origCleanHeader = window.renderCleanHeader;
   if (typeof origCleanHeader === "function") {
     window.renderCleanHeader = function () {
       origCleanHeader.apply(this, arguments);
-      renderGreTrialBadge();
+      renderGreUnifiedTierBar();
     };
   }
 
-  renderGreTrialBadge();
-  setInterval(renderGreTrialBadge, 1000);
+  renderGreUnifiedTierBar();
+  setInterval(renderGreUnifiedTierBar, 1000);
 })();
 </script>
 </body>
