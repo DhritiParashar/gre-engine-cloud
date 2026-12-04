@@ -2588,10 +2588,18 @@
 })();
 <\/script>
 
+
 <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
 <style>
   body.gre-pro-or-dual #plan-upgrade-btn {
     display: none !important;
+  }
+  body.gre-unauthenticated #login-dashboard-gate {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 99999 !important;
   }
 </style>
 <script>
@@ -2605,29 +2613,67 @@
   ];
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
-  // 1. Purge all legacy storage keys on Logout/Exit
   function purgeAllSessionKeys() {
     USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
+    window.IPM_USER = null;
   }
 
-  const origLogout = window.triggerGoalisbLogout;
-  window.triggerGoalisbLogout = function (e) {
+  // 1. On fresh load: if no real auth token exists (or stale Dina Shah/Senapati Roy cache), purge & lock to Login/Register Gate
+  const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+  let storedUser = null;
+  try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
+  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+
+  if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
-    if (typeof origLogout === "function") return origLogout(e);
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-
-  const origStudentLogout = window.logoutStudent;
-  if (typeof origStudentLogout === "function") {
-    window.logoutStudent = function (e) {
-      purgeAllSessionKeys();
-      return origStudentLogout.apply(this, arguments);
-    };
+    document.documentElement.classList.add("gre-unauthenticated");
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("gre-unauthenticated");
+      if (typeof window.openPostgradAuthGate === "function") {
+        window.openPostgradAuthGate("LOGIN");
+      }
+    });
   }
 
-  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  // 2. Real Exit / Logout: purge everything, remove any legacy logout modal, and reload cleanly to the Mandatory Auth Gate
+  function performRealGreLogout(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    }
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+    if (activeTok) {
+      try {
+        fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: activeTok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    purgeAllSessionKeys();
+    window.location.replace(window.location.pathname + "?signed_out=" + Date.now());
+  }
+
+  window.triggerGoalisbLogout = performRealGreLogout;
+  window.handlePostgradLogout = performRealGreLogout;
+  window.logoutStudent = performRealGreLogout;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label)) {
+      performRealGreLogout(e);
+    }
+  }, true);
+
+  // 3. Sync signed-in user across all storage keys + block empty-OTP verify
   const _origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -2654,6 +2700,8 @@
           USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
           if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
           window.IPM_USER = uObj;
+          document.documentElement.classList.remove("gre-unauthenticated");
+          document.body.classList.remove("gre-unauthenticated");
           if (uObj.full_name || uObj.name) {
             localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
           }
@@ -2678,8 +2726,28 @@
     return res;
   };
 
-  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
-  function enforceGreHeaderConsistency() {
+  // 4. Enforce single Exit/Logout button, hide Upgrade when PRO/Dual Pass active, and keep gate locked if unauthenticated
+  function enforceGreHeaderAndGate() {
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+
+    const tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+    const gate = document.getElementById("login-dashboard-gate");
+    if (!tok) {
+      document.body.classList.add("gre-unauthenticated");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.setProperty("display", "flex", "important");
+      }
+      return;
+    } else {
+      document.body.classList.remove("gre-unauthenticated");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.style.setProperty("display", "none", "important");
+      }
+    }
+
     const hdr = document.querySelector("header");
     if (!hdr) return;
     const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
@@ -2704,8 +2772,8 @@
     }
   }
 
-  enforceGreHeaderConsistency();
-  setInterval(enforceGreHeaderConsistency, 300);
+  enforceGreHeaderAndGate();
+  setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
 </body>
@@ -3528,10 +3596,18 @@
 })();
 <\/script>
 
+
 <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
 <style>
   body.gre-pro-or-dual #plan-upgrade-btn {
     display: none !important;
+  }
+  body.gre-unauthenticated #login-dashboard-gate {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 99999 !important;
   }
 </style>
 <script>
@@ -3545,29 +3621,67 @@
   ];
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
-  // 1. Purge all legacy storage keys on Logout/Exit
   function purgeAllSessionKeys() {
     USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
+    window.IPM_USER = null;
   }
 
-  const origLogout = window.triggerGoalisbLogout;
-  window.triggerGoalisbLogout = function (e) {
+  // 1. On fresh load: if no real auth token exists (or stale Dina Shah/Senapati Roy cache), purge & lock to Login/Register Gate
+  const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+  let storedUser = null;
+  try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
+  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+
+  if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
-    if (typeof origLogout === "function") return origLogout(e);
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-
-  const origStudentLogout = window.logoutStudent;
-  if (typeof origStudentLogout === "function") {
-    window.logoutStudent = function (e) {
-      purgeAllSessionKeys();
-      return origStudentLogout.apply(this, arguments);
-    };
+    document.documentElement.classList.add("gre-unauthenticated");
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("gre-unauthenticated");
+      if (typeof window.openPostgradAuthGate === "function") {
+        window.openPostgradAuthGate("LOGIN");
+      }
+    });
   }
 
-  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  // 2. Real Exit / Logout: purge everything, remove any legacy logout modal, and reload cleanly to the Mandatory Auth Gate
+  function performRealGreLogout(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    }
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+    if (activeTok) {
+      try {
+        fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: activeTok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    purgeAllSessionKeys();
+    window.location.replace(window.location.pathname + "?signed_out=" + Date.now());
+  }
+
+  window.triggerGoalisbLogout = performRealGreLogout;
+  window.handlePostgradLogout = performRealGreLogout;
+  window.logoutStudent = performRealGreLogout;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label)) {
+      performRealGreLogout(e);
+    }
+  }, true);
+
+  // 3. Sync signed-in user across all storage keys + block empty-OTP verify
   const _origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -3594,6 +3708,8 @@
           USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
           if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
           window.IPM_USER = uObj;
+          document.documentElement.classList.remove("gre-unauthenticated");
+          document.body.classList.remove("gre-unauthenticated");
           if (uObj.full_name || uObj.name) {
             localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
           }
@@ -3618,8 +3734,28 @@
     return res;
   };
 
-  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
-  function enforceGreHeaderConsistency() {
+  // 4. Enforce single Exit/Logout button, hide Upgrade when PRO/Dual Pass active, and keep gate locked if unauthenticated
+  function enforceGreHeaderAndGate() {
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+
+    const tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+    const gate = document.getElementById("login-dashboard-gate");
+    if (!tok) {
+      document.body.classList.add("gre-unauthenticated");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.setProperty("display", "flex", "important");
+      }
+      return;
+    } else {
+      document.body.classList.remove("gre-unauthenticated");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.style.setProperty("display", "none", "important");
+      }
+    }
+
     const hdr = document.querySelector("header");
     if (!hdr) return;
     const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
@@ -3644,8 +3780,8 @@
     }
   }
 
-  enforceGreHeaderConsistency();
-  setInterval(enforceGreHeaderConsistency, 300);
+  enforceGreHeaderAndGate();
+  setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
 </body>
@@ -4707,10 +4843,18 @@
 
 </script>
 <!-- GRE_CLEAN_DEPLOY_1796211285 -->
+
 <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
 <style>
   body.gre-pro-or-dual #plan-upgrade-btn {
     display: none !important;
+  }
+  body.gre-unauthenticated #login-dashboard-gate {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 99999 !important;
   }
 </style>
 <script>
@@ -4724,29 +4868,67 @@
   ];
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
-  // 1. Purge all legacy storage keys on Logout/Exit
   function purgeAllSessionKeys() {
     USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
+    window.IPM_USER = null;
   }
 
-  const origLogout = window.triggerGoalisbLogout;
-  window.triggerGoalisbLogout = function (e) {
+  // 1. On fresh load: if no real auth token exists (or stale Dina Shah/Senapati Roy cache), purge & lock to Login/Register Gate
+  const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+  let storedUser = null;
+  try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
+  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+
+  if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
-    if (typeof origLogout === "function") return origLogout(e);
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-
-  const origStudentLogout = window.logoutStudent;
-  if (typeof origStudentLogout === "function") {
-    window.logoutStudent = function (e) {
-      purgeAllSessionKeys();
-      return origStudentLogout.apply(this, arguments);
-    };
+    document.documentElement.classList.add("gre-unauthenticated");
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("gre-unauthenticated");
+      if (typeof window.openPostgradAuthGate === "function") {
+        window.openPostgradAuthGate("LOGIN");
+      }
+    });
   }
 
-  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  // 2. Real Exit / Logout: purge everything, remove any legacy logout modal, and reload cleanly to the Mandatory Auth Gate
+  function performRealGreLogout(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    }
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+    if (activeTok) {
+      try {
+        fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: activeTok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    purgeAllSessionKeys();
+    window.location.replace(window.location.pathname + "?signed_out=" + Date.now());
+  }
+
+  window.triggerGoalisbLogout = performRealGreLogout;
+  window.handlePostgradLogout = performRealGreLogout;
+  window.logoutStudent = performRealGreLogout;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label)) {
+      performRealGreLogout(e);
+    }
+  }, true);
+
+  // 3. Sync signed-in user across all storage keys + block empty-OTP verify
   const _origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -4773,6 +4955,8 @@
           USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
           if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
           window.IPM_USER = uObj;
+          document.documentElement.classList.remove("gre-unauthenticated");
+          document.body.classList.remove("gre-unauthenticated");
           if (uObj.full_name || uObj.name) {
             localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
           }
@@ -4797,8 +4981,28 @@
     return res;
   };
 
-  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
-  function enforceGreHeaderConsistency() {
+  // 4. Enforce single Exit/Logout button, hide Upgrade when PRO/Dual Pass active, and keep gate locked if unauthenticated
+  function enforceGreHeaderAndGate() {
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+
+    const tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+    const gate = document.getElementById("login-dashboard-gate");
+    if (!tok) {
+      document.body.classList.add("gre-unauthenticated");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.setProperty("display", "flex", "important");
+      }
+      return;
+    } else {
+      document.body.classList.remove("gre-unauthenticated");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.style.setProperty("display", "none", "important");
+      }
+    }
+
     const hdr = document.querySelector("header");
     if (!hdr) return;
     const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
@@ -4823,8 +5027,8 @@
     }
   }
 
-  enforceGreHeaderConsistency();
-  setInterval(enforceGreHeaderConsistency, 300);
+  enforceGreHeaderAndGate();
+  setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
 </body>
@@ -5595,10 +5799,18 @@
             <div style="font-weight:800;text-transform:uppercase;font-size:11px;margin-bottom:6px;">Submitted Response (${resultObj.evalData.paragraphs} Paragraphs • ${resultObj.evalData.words} Words)</div>
             <div class="essay-box">${(resultObj.essayText || '(No text submitted)').replace(/</g, '&lt;')}</div>
             <scr\x69pt>window.onload = function(){ window.print(); };</scr\x69pt>
-          <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
+          
+<!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
 <style>
   body.gre-pro-or-dual #plan-upgrade-btn {
     display: none !important;
+  }
+  body.gre-unauthenticated #login-dashboard-gate {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 99999 !important;
   }
 </style>
 <script>
@@ -5612,29 +5824,67 @@
   ];
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
-  // 1. Purge all legacy storage keys on Logout/Exit
   function purgeAllSessionKeys() {
     USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
+    window.IPM_USER = null;
   }
 
-  const origLogout = window.triggerGoalisbLogout;
-  window.triggerGoalisbLogout = function (e) {
+  // 1. On fresh load: if no real auth token exists (or stale Dina Shah/Senapati Roy cache), purge & lock to Login/Register Gate
+  const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+  let storedUser = null;
+  try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
+  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+
+  if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
-    if (typeof origLogout === "function") return origLogout(e);
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-
-  const origStudentLogout = window.logoutStudent;
-  if (typeof origStudentLogout === "function") {
-    window.logoutStudent = function (e) {
-      purgeAllSessionKeys();
-      return origStudentLogout.apply(this, arguments);
-    };
+    document.documentElement.classList.add("gre-unauthenticated");
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("gre-unauthenticated");
+      if (typeof window.openPostgradAuthGate === "function") {
+        window.openPostgradAuthGate("LOGIN");
+      }
+    });
   }
 
-  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  // 2. Real Exit / Logout: purge everything, remove any legacy logout modal, and reload cleanly to the Mandatory Auth Gate
+  function performRealGreLogout(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    }
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+    if (activeTok) {
+      try {
+        fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: activeTok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    purgeAllSessionKeys();
+    window.location.replace(window.location.pathname + "?signed_out=" + Date.now());
+  }
+
+  window.triggerGoalisbLogout = performRealGreLogout;
+  window.handlePostgradLogout = performRealGreLogout;
+  window.logoutStudent = performRealGreLogout;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label)) {
+      performRealGreLogout(e);
+    }
+  }, true);
+
+  // 3. Sync signed-in user across all storage keys + block empty-OTP verify
   const _origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -5661,6 +5911,8 @@
           USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
           if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
           window.IPM_USER = uObj;
+          document.documentElement.classList.remove("gre-unauthenticated");
+          document.body.classList.remove("gre-unauthenticated");
           if (uObj.full_name || uObj.name) {
             localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
           }
@@ -5685,8 +5937,28 @@
     return res;
   };
 
-  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
-  function enforceGreHeaderConsistency() {
+  // 4. Enforce single Exit/Logout button, hide Upgrade when PRO/Dual Pass active, and keep gate locked if unauthenticated
+  function enforceGreHeaderAndGate() {
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+
+    const tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+    const gate = document.getElementById("login-dashboard-gate");
+    if (!tok) {
+      document.body.classList.add("gre-unauthenticated");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.setProperty("display", "flex", "important");
+      }
+      return;
+    } else {
+      document.body.classList.remove("gre-unauthenticated");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.style.setProperty("display", "none", "important");
+      }
+    }
+
     const hdr = document.querySelector("header");
     if (!hdr) return;
     const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
@@ -5711,8 +5983,8 @@
     }
   }
 
-  enforceGreHeaderConsistency();
-  setInterval(enforceGreHeaderConsistency, 300);
+  enforceGreHeaderAndGate();
+  setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
 </body>
@@ -7016,61 +7288,7 @@
 </script>
 <!-- END ETS GRE ON-SCREEN CALCULATOR -->
 
-<script id="gre-main-clean-logout">
-(function installGreMainCleanLogout() {
-  if (window.__greMainCleanLogout) return;
-  window.__greMainCleanLogout = true;
 
-  window.triggerGoalisbLogout = function (e) {
-    if (e) { e.preventDefault(); e.stopPropagation(); if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation(); }
-    var savedName = "Senapati Roy";
-    try {
-      var prof = JSON.parse(localStorage.getItem("ipm_user_profile") || localStorage.getItem("goalisb_exam_prep_profile_v1") || "null");
-      if (prof && prof.name) savedName = prof.name;
-      else if (localStorage.getItem("goalisb_candidate_name")) savedName = localStorage.getItem("goalisb_candidate_name");
-    } catch (_) {}
-    var isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO";
-    var isPro = isDual || localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO";
-    var ov = document.getElementById("goalisb-auth-logout-modal");
-    if (!ov) { ov = document.createElement("div"); ov.id = "goalisb-auth-logout-modal"; document.body.appendChild(ov); }
-    ov.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.85);backdrop-filter:blur(4px);display:flex !important;align-items:center;justify-content:center;padding:20px;");
-    ov.innerHTML =
-      '<div style="max-width:450px;width:100%;background:#ffffff;border-radius:18px;border:1.5px solid #cbd5e1;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,0.4);font-family:Segoe UI,system-ui,sans-serif;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-          '<span style="padding:4px 10px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;text-transform:uppercase;">Session Signed Out</span>' +
-          '<button id="goalisb-relogin-close" type="button" style="border:none;background:none;font-size:20px;color:#64748b;cursor:pointer;line-height:1;">&times;</button>' +
-        '</div>' +
-        '<h2 style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;">GOALisB GRE Master (260–340)</h2>' +
-        '<p style="margin:0 0 16px;font-size:13px;color:#475569;line-height:1.45;">Your active workspace session is paused. Sign back in below, switch between Paid / Dual Pass and Free Explorer, or jump to another portal.</p>' +
-        '<label style="display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase;margin-bottom:4px;">Candidate Name</label>' +
-        '<input id="goalisb-relogin-name" type="text" value="' + savedName.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #94a3b8;font-size:13.5px;font-weight:600;color:#0f172a;margin-bottom:12px;" />' +
-        '<label style="display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase;margin-bottom:4px;">Active Subscription Tier</label>' +
-        '<select id="goalisb-relogin-tier" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #94a3b8;font-size:13.5px;font-weight:700;color:#0f172a;background:#fff;margin-bottom:16px;">' +
-          '<option value="dual" ' + (isDual ? "selected" : "") + '>Dual Pass Active (GMAT + GRE &bull; Paid Tier)</option>' +
-          '<option value="pro" ' + (!isDual && isPro ? "selected" : "") + '>GRE Pro Active (Paid Tier)</option>' +
-          '<option value="free" ' + (!isPro ? "selected" : "") + '>Free Explorer Plan (Standard Heuristic Mode)</option>' +
-        '</select>' +
-        '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
-          '<button id="goalisb-relogin-submit" type="button" style="flex:1;padding:11px 16px;border-radius:11px;border:none;background:#4f46e5;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;">Sign In to Workspace &rarr;</button>' +
-          '<a href="http://127.0.0.1:8005" style="padding:11px 14px;border-radius:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">CAT Portal (8005)</a>' +
-        '</div>' +
-      '</div>';
-    document.getElementById("goalisb-relogin-close").onclick = function () { ov.style.setProperty("display", "none", "important"); };
-    document.getElementById("goalisb-relogin-submit").onclick = function () {
-      var nameVal = (document.getElementById("goalisb-relogin-name").value || "Senapati Roy").trim();
-      var tierVal = document.getElementById("goalisb-relogin-tier").value;
-      localStorage.setItem("goalisb_candidate_name", nameVal);
-      if (typeof window.setGreSubscriptionTier === "function") window.setGreSubscriptionTier(tierVal);
-      ov.style.setProperty("display", "none", "important");
-    };
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-  window.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
-    if (btn && /Exit\s*\/\s*Logout/i.test((btn.textContent || "").replace(/\s+/g, " ").trim())) window.triggerGoalisbLogout(e);
-  }, true);
-})();
-</script>
 
 
 
@@ -7469,10 +7687,18 @@
 })();
 </script>
 
+
 <!-- GRE_PILOT_PASS2_CONSISTENCY_LOCK -->
 <style>
   body.gre-pro-or-dual #plan-upgrade-btn {
     display: none !important;
+  }
+  body.gre-unauthenticated #login-dashboard-gate {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 99999 !important;
   }
 </style>
 <script>
@@ -7486,29 +7712,67 @@
   ];
   const TOKEN_KEYS = ["ipm_auth_token", "ipm_token", "goalisb_token", "auth_token", "token"];
 
-  // 1. Purge all legacy storage keys on Logout/Exit
   function purgeAllSessionKeys() {
     USER_KEYS.concat(TOKEN_KEYS, ["goalisb_candidate_name", "ipm_demo_usage"]).forEach(k => {
       try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
     });
+    window.IPM_USER = null;
   }
 
-  const origLogout = window.triggerGoalisbLogout;
-  window.triggerGoalisbLogout = function (e) {
+  // 1. On fresh load: if no real auth token exists (or stale Dina Shah/Senapati Roy cache), purge & lock to Login/Register Gate
+  const activeTok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+  let storedUser = null;
+  try { storedUser = JSON.parse(localStorage.getItem("ipm_user_profile") || "null"); } catch (_) {}
+  const staleName = storedUser && /Dina Shah|Senapati Roy|Guest Aspirant/i.test(storedUser.full_name || storedUser.name || "");
+
+  if (!activeTok || !storedUser || !storedUser.email || staleName) {
     purgeAllSessionKeys();
-    if (typeof origLogout === "function") return origLogout(e);
-  };
-  window.handlePostgradLogout = window.triggerGoalisbLogout;
-
-  const origStudentLogout = window.logoutStudent;
-  if (typeof origStudentLogout === "function") {
-    window.logoutStudent = function (e) {
-      purgeAllSessionKeys();
-      return origStudentLogout.apply(this, arguments);
-    };
+    document.documentElement.classList.add("gre-unauthenticated");
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("gre-unauthenticated");
+      if (typeof window.openPostgradAuthGate === "function") {
+        window.openPostgradAuthGate("LOGIN");
+      }
+    });
   }
 
-  // 2. Sync signed-in user & ipm_auth_token across all storage keys + block premature empty-OTP verify
+  // 2. Real Exit / Logout: purge everything, remove any legacy logout modal, and reload cleanly to the Mandatory Auth Gate
+  function performRealGreLogout(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    }
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+    if (activeTok) {
+      try {
+        fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: activeTok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    purgeAllSessionKeys();
+    window.location.replace(window.location.pathname + "?signed_out=" + Date.now());
+  }
+
+  window.triggerGoalisbLogout = performRealGreLogout;
+  window.handlePostgradLogout = performRealGreLogout;
+  window.logoutStudent = performRealGreLogout;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label)) {
+      performRealGreLogout(e);
+    }
+  }, true);
+
+  // 3. Sync signed-in user across all storage keys + block empty-OTP verify
   const _origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -7535,6 +7799,8 @@
           USER_KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(uObj)));
           if (tok) TOKEN_KEYS.forEach(k => localStorage.setItem(k, tok));
           window.IPM_USER = uObj;
+          document.documentElement.classList.remove("gre-unauthenticated");
+          document.body.classList.remove("gre-unauthenticated");
           if (uObj.full_name || uObj.name) {
             localStorage.setItem("goalisb_candidate_name", uObj.full_name || uObj.name);
           }
@@ -7559,8 +7825,28 @@
     return res;
   };
 
-  // 3. Enforce single Exit/Logout button & hide Upgrade button when PRO/Dual Pass is active
-  function enforceGreHeaderConsistency() {
+  // 4. Enforce single Exit/Logout button, hide Upgrade when PRO/Dual Pass active, and keep gate locked if unauthenticated
+  function enforceGreHeaderAndGate() {
+    const fakeModal = document.getElementById("goalisb-auth-logout-modal");
+    if (fakeModal) fakeModal.remove();
+
+    const tok = localStorage.getItem("ipm_auth_token") || localStorage.getItem("ipm_token") || "";
+    const gate = document.getElementById("login-dashboard-gate");
+    if (!tok) {
+      document.body.classList.add("gre-unauthenticated");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.setProperty("display", "flex", "important");
+      }
+      return;
+    } else {
+      document.body.classList.remove("gre-unauthenticated");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.style.setProperty("display", "none", "important");
+      }
+    }
+
     const hdr = document.querySelector("header");
     if (!hdr) return;
     const isDual = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" || localStorage.getItem("dual_pass_active") === "true";
@@ -7585,8 +7871,8 @@
     }
   }
 
-  enforceGreHeaderConsistency();
-  setInterval(enforceGreHeaderConsistency, 300);
+  enforceGreHeaderAndGate();
+  setInterval(enforceGreHeaderAndGate, 250);
 })();
 </script>
 </body>
