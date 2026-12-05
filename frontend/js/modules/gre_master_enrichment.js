@@ -114,7 +114,7 @@
     const isPaid = localStorage.getItem("goalisb_pro_global_bundle_v1") === "PRO" ||
                    localStorage.getItem("goalisb_pro_plan_gre_v1") === "PRO" ||
                    localStorage.getItem("user_tier") === "paid" ||
-                   /Dual Pass Active|Pro Learner Active/i.test(hdrTxt);
+                   /⚡ Upgrade|Pro Learner Active/i.test(hdrTxt);
     const tier = isPaid ? "paid" : "free";
 
     out.classList.remove("hidden");
