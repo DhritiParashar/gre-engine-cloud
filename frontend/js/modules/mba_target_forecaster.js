@@ -249,7 +249,7 @@
         unit: "Marks",
         fullMinQs: 66,
         bpIndex: 0,
-        fullBpTitle: "Full CAT Official Simulation (66 Qs • 120 Mins)",
+        fullBpTitle: "Full GOALisB CAT Simulation (66 Qs • 120 Mins)",
         fullBpDesc: "VARC (24 Qs • 40m) + DILR (20 Qs • 40m) + QA (22 Qs • 40m) on the 198-mark scale with +3/-1 MCQ & zero-penalty TITA.",
         fullMins: 120,
         sprints: [
@@ -616,7 +616,7 @@
                     <td class="py-2.5 px-3 font-mono font-extrabold text-indigo-600">${h.serialId}</td>
                     <td class="py-2.5 px-3 text-slate-500">${h.date || ""} ${h.time || ""}</td>
                     <td class="py-2.5 px-3 font-bold">${h.blueprint}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore}</td>
+                    <td class="py-2.5 px-3 font-extrabold text-emerald-600">${(h.score ?? h.netScore ?? 0)} / ${(h.maxScore || h.totalMarks || h.maxMarks || ((Array.isArray(h.questions) ? h.questions.length : 66) * (String(h.blueprint || "").includes("CAT") ? 3 : 1)))}</td>
                     <td class="py-2.5 px-3 font-bold">${h.accuracy}%</td>
                     <td class="py-2.5 px-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5 justify-end">
@@ -1402,7 +1402,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>GRE_Marksheet_${rec.serialId.replace(/#/g, "")}_${candidate.replace(/\s+/g, "_")}_${ts}</title>
+  <title>GOALisB_GRE_Score_Report_${rec.serialId.replace(/#/g, "")}_${candidate.replace(/\s+/g, "_")}_${ts}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"><\/script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"><\/script>
@@ -1439,11 +1439,11 @@
   <div class="top">
     <div>
       <div class="eng">GOALisB GRE EVALUATION ENGINE</div>
-      <div class="ttl">GRE Format DIAGNOSTIC MARKSHEET</div>
+      <div class="ttl">GRE Format DIAGNOSTIC SCORE REPORT</div>
       <div class="meta"><strong>Candidate:</strong> ${candidate} &nbsp;|&nbsp; <strong>Assessment Serial ID:</strong> ${rec.serialId} &nbsp;|&nbsp; <strong>Date:</strong> ${rec.date}</div>
     </div>
     <div class="right">
-      <div class="big">SCORE AWARDED: ${rec.score} / ${rec.maxScore}</div>
+      <div class="big">SCORE AWARDED: ${(rec.score ?? rec.netScore ?? 0)} / ${(rec.maxScore || rec.totalMarks || rec.maxMarks || ((Array.isArray(rec.questions) ? rec.questions.length : 66) * (String(rec.blueprint || "").includes("CAT") ? 3 : 1)))}</div>
       <div class="sub"><strong>ACCURACY:</strong> ${rec.accuracy}% (${cCnt}C / ${wCnt}W / ${uCnt}U)</div>
       <div class="sub"><strong>PACE PER Q:</strong> ${rec.pacePerQ || "0.1"}s/Q &nbsp;|&nbsp; <strong>VERDICT:</strong> ${rec.pacingVerdict || "Rushed (High Risk of Operational Slips)"}</div>
     </div>

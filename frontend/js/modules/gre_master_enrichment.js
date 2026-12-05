@@ -762,7 +762,7 @@
                     <td class="py-2.5 px-3 font-mono font-extrabold text-indigo-600">${h.serialId}</td>
                     <td class="py-2.5 px-3 text-slate-500">${h.date || ""} ${h.time || ""}</td>
                     <td class="py-2.5 px-3 font-bold">${h.blueprint}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore} (${h.scaled340 || 322}/340)</td>
+                    <td class="py-2.5 px-3 font-extrabold text-emerald-600">${(h.score ?? h.netScore ?? 0)} / ${(h.maxScore || h.totalMarks || h.maxMarks || ((Array.isArray(h.questions) ? h.questions.length : 66) * (String(h.blueprint || "").includes("CAT") ? 3 : 1)))} (${h.scaled340 || 322}/340)</td>
                     <td class="py-2.5 px-3 font-bold">${h.accuracy}%</td><td class="py-2.5 px-3"><button type="button" onclick="window.downloadGreMarksheetPdf('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold cursor-pointer">&#128196; Download PDF</button></td>
                   </tr>
                 `).join("") : `<tr><td colspan="6" class="py-5 text-center text-xs text-slate-400">No Full-Length 54-Question GRE Mocks logged yet. Complete Blueprint 1 above to generate your GRE-2026-XXXX Serial ID.</td></tr>`}
@@ -909,7 +909,7 @@
           <div class="card"><div class="lbl">Total GRE Score</div><div class="val">${rec.scaled340 || 260} / 340</div></div>
           <div class="card"><div class="lbl">Quant (130–170)</div><div class="val">${rec.quant170 || 130} / 170</div></div>
           <div class="card"><div class="lbl">Verbal (130–170)</div><div class="val">${rec.verbal170 || 130} / 170</div></div><div class="card"><div class="lbl">AWA Issue (0–6)</div><div class="val">${rec.awaScore || "4.5"} / 6.0</div></div>
-          <div class="card"><div class="lbl">Raw &amp; Accuracy</div><div class="val">${rec.score}/${rec.maxScore} (${rec.accuracy}%)</div></div>
+          <div class="card"><div class="lbl">Raw &amp; Accuracy</div><div class="val">${(rec.score ?? rec.netScore ?? 0)} / ${(rec.maxScore || rec.totalMarks || rec.maxMarks || ((Array.isArray(rec.questions) ? rec.questions.length : 66) * (String(rec.blueprint || "").includes("CAT") ? 3 : 1)))} (${rec.accuracy}%)</div></div>
         </div>
         ${rowsHtml ? `<h3>Question-by-Question Audit</h3><table><thead><tr><th>#</th><th>Prompt</th><th>Your Choice</th><th>Correct</th><th>Status</th></tr></thead><tbody id="gre-full-ledger-body">${rowsHtml}</tbody></table>` : ""}
         <script>window.onload = function(){ window.print(); };</script>
@@ -979,7 +979,7 @@
             <td class="py-2.5 px-3 font-mono font-extrabold text-indigo-600">${h.serialId}</td>
             <td class="py-2.5 px-3 text-slate-500">${h.date || ""} ${h.time || ""}</td>
             <td class="py-2.5 px-3 font-bold">${h.blueprint}</td>
-            <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore} (${h.scaled340 || 322}/340)</td>
+            <td class="py-2.5 px-3 font-extrabold text-emerald-600">${(h.score ?? h.netScore ?? 0)} / ${(h.maxScore || h.totalMarks || h.maxMarks || ((Array.isArray(h.questions) ? h.questions.length : 66) * (String(h.blueprint || "").includes("CAT") ? 3 : 1)))} (${h.scaled340 || 322}/340)</td>
             <td class="py-2.5 px-3 font-bold">${h.accuracy}%</td><td class="py-2.5 px-3"><button type="button" onclick="window.downloadGreMarksheetPdf('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold cursor-pointer">&#128196; Download PDF</button></td>
           </tr>
         `).join("");
@@ -1572,7 +1572,7 @@
     if (aSlider) aSlider.value = aScore.toFixed(1);
 
     if (statusEl) {
-      statusEl.textContent = `Synced Actuals from ${latest.serialId} (${latest.score}/${latest.maxScore}) → Q${qScore} • V${vScore} • AWA ${aScore.toFixed(1)} (${qScore + vScore}/340)`;
+      statusEl.textContent = `Synced Actuals from ${latest.serialId} (${(latest.score ?? latest.netScore ?? 0)} / ${(latest.maxScore || latest.totalMarks || latest.maxMarks || ((Array.isArray(latest.questions) ? latest.questions.length : 66) * (String(latest.blueprint || "").includes("CAT") ? 3 : 1)))}) → Q${qScore} • V${vScore} • AWA ${aScore.toFixed(1)} (${qScore + vScore}/340)`;
       statusEl.className = "text-xs font-extrabold text-emerald-600";
     }
     window.updateGreWhatIfView();
