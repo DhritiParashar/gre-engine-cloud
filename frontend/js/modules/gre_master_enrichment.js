@@ -1090,7 +1090,7 @@
     // Update "Shortcuts & 3 Practice Drills" button label
     ws.querySelectorAll("button").forEach(b => {
       if ((b.textContent || "").includes("Practice Drills")) {
-        b.textContent = `Shortcuts & ${drills.length} GRE Practice Drills`;
+        b.textContent = `Shortcuts & ${drills.length} Practice Drills`;
       }
     });
 
@@ -1169,7 +1169,7 @@
     const GRE_QUANT_MODULES = [
     {
       id: "gre_q1",
-      kicker: "QUANTITATIVE COMPARISON (GRE FORMAT) • PILLAR 1 OF 5",
+      kicker: "QUANTITATIVE COMPARISON • PILLAR 1 OF 5",
       title: "Quantitative Comparison (QC): Boundary Testing & Algebraic Cancellation",
       sub: "High Yield • 10–11 Qs across 2 Adaptive Sections (130–170 Scale)",
       weight: "10–11 Qs / 27 (~38% of Quant)",
@@ -1400,7 +1400,7 @@
             </button>
             <button type="button" onclick="window._GRE_T1_SUB='DRILLS'; window.renderGreQuantTab1();"
               class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${window._GRE_T1_SUB === "DRILLS" ? "bg-indigo-600 text-white shadow-sm" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"}">
-              Shortcuts &amp; ${allDrills.length} GRE Practice Drills
+              Shortcuts &amp; ${allDrills.length} Practice Drills
             </button>
           </div>
 

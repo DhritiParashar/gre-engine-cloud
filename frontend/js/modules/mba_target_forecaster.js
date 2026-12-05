@@ -1074,7 +1074,7 @@
   // PERSISTENT 7-TAB HEADER BAR (IMMUNE TO renderCleanHeader OVERWRITES)
   // ----------------------------------------------------------------------------
   const TAB7_LABELS = PORTAL === "GRE"
-    ? ["1. Quantitative Reasoning (QC & PS)", "2. Data Interpretation & AWA Lab", "3. Verbal Studio (TC, SE & RC)", "4. Proctored GRE Mock", "5. Sectional & Sprint Mocks", "6. Trap Doctor & AI Doubts", "7. GRE Score & Target Forecaster"]
+    ? ["1. Quantitative Reasoning (QC & PS)", "2. Data Interpretation & AWA Lab", "3. Verbal Studio (TC, SE & RC)", "4. Proctored Full Mock", "5. Sectional & Sprint Mocks", "6. Trap Doctor & AI Doubts", "7. 340 Score & Target Forecaster"]
     : (PORTAL === "GMAT"
       ? ["1. Quantitative Reasoning (Zero Geo)", "2. Data Insights (DS & TPA)", "3. Verbal Studio (CR & RC)", "4. Proctored GMAT Mock", "5. Sectional & Sprint Mocks", "6. Trap Doctor & AI Doubts", "7. Score & Target Forecaster"]
       : ["1. Quantitative Aptitude (QA)", "2. DILR Caselet Lab", "3. VARC Studio (RC & TITA)", "4. Proctored Mock Simulator", "5. Sectional & Sprint Mocks", "6. Trap Doctor & AI Doubts", "7. Score & Target Forecaster"]);

@@ -1,14 +1,14 @@
 // ==============================================================================
 // GOALisB GRE GENERAL (130-170 QUANT SCALE) — 12x12 MASTER STUDY & DRILL ENGINE
 // - 5 Modules x 12 Graded GRE Worked Examples = 60 Step-by-Step Walkthroughs
-// - 5 Modules x 12 Interactive GRE Practice Drills = 60 Drills (+1 / 0 Scoring)
+// - 5 Modules x 12 Interactive Practice Drills = 60 Drills (+1 / 0 Scoring)
 // - Eliminates legacy CAT 95%ile / 99.5%ile badges, (+4/-1) labels & 'undefined'
 // ==============================================================================
 (function () {
   const GRE_12X12_MODULES = [
     {
       id: "gre_q1",
-      kicker: "QUANTITATIVE COMPARISON (GRE FORMAT) • PILLAR 1 OF 5",
+      kicker: "QUANTITATIVE COMPARISON • PILLAR 1 OF 5",
       title: "Quantitative Comparison (QC): Boundary Testing & Algebraic Cancellation",
       sub: "High Yield • 10–11 Qs across 2 Adaptive Sections (130–170 Scale)",
       weight: "10–11 Qs / 27 (~38% of Quant)",
@@ -291,7 +291,7 @@
 
     const modIdx = Math.min(GRE_12X12_MODULES.length - 1, Math.max(0, Number(window._GRE_12_MOD || 0)));
     const m = GRE_12X12_MODULES[modIdx];
-    const allDrills = m.drills; // Exact 12 GRE Practice Drills per module
+    const allDrills = m.drills; // Exact 12 Practice Drills per module
     const qIdx = Math.min(allDrills.length - 1, Math.max(0, Number(window._GRE_12_QIDX || 0)));
     const curDrill = allDrills[qIdx];
 
@@ -329,7 +329,7 @@
             </button>
             <button type="button" onclick="window._GRE_12_SUB='DRILLS'; window.renderGreQuant12x12();"
               class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${window._GRE_12_SUB === "DRILLS" ? "bg-indigo-600 text-white shadow-sm" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"}">
-              Shortcuts &amp; 12 GRE Practice Drills
+              Shortcuts &amp; 12 Practice Drills
             </button>
           </div>
 

@@ -240,7 +240,7 @@ window.IPM_REFRESHERS["GRE-MOD-PS"] = {
 window.IPM_QUANT_CORE = [
   {
     id: "GRE-MOD-QC",
-    pillar: "QUANTITATIVE COMPARISON (GRE FORMAT)",
+    pillar: "QUANTITATIVE COMPARISON",
     title: "Quantitative Comparison (Quantity A vs. Quantity B)",
     weightage: "High Yield • 10–11 Qs across 2 Adaptive Sections",
     concepts: [
@@ -484,7 +484,7 @@ window.IPM_CHAPTER_REFRESHERS["GRE-MOD-DATA"] = {
 window.IPM_QUANT_CORE = [
   {
     "id": "GRE-MOD-QC",
-    "pillar": "QUANTITATIVE COMPARISON (GRE FORMAT) • PILLAR 1",
+    "pillar": "QUANTITATIVE COMPARISON • PILLAR 1",
     "title": "Quantitative Comparison (QC): Boundary Testing & Algebraic Cancellation",
     "weightage": "High Yield • 10–11 Qs across 2 Adaptive Sections (130–170 Scale)",
     "concepts": [
