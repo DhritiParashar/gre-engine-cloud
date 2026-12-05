@@ -408,7 +408,7 @@
                   `).join("")}
                 </div>
                 <div id="gre-12-sol" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                  <strong>Official GRE Solution:</strong> ${curDrill.exp}
+                  <strong>GRE Format Solution:</strong> ${curDrill.exp}
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                   <button type="button" onclick="if(window._GRE_12_QIDX>0){window._GRE_12_QIDX--; window.renderGreQuant12x12();}" class="px-3.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer">&larr; Previous</button>

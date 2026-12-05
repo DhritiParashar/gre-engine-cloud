@@ -1003,7 +1003,7 @@
             <div class="p-3 rounded-xl bg-white border"><div class="text-slate-400 font-bold">ACCURACY</div><div class="text-lg font-extrabold">${accuracy}%</div></div>
           </div>
           <div class="flex flex-wrap gap-2.5">
-            <button type="button" onclick="window.downloadGreMarksheetPdf('${record.serialId}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">&#128196; Print / Save Official GRE Marksheet PDF</button>
+            <button type="button" onclick="window.downloadGreMarksheetPdf('${record.serialId}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">&#128196; Print / Save GRE Format Marksheet PDF</button>
             <button type="button" onclick="window.renderGreMockSimulator4();" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">Return to GRE Blueprint Lobby</button>
           </div>
         </div>
@@ -1142,7 +1142,7 @@
               `).join("")}
             </div>
             <div id="gre-t1-exp" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-              <strong>Official GRE Solution:</strong> ${d.exp}
+              <strong>GRE Format Solution:</strong> ${d.exp}
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onclick="window.renderGreTab1DrillCard(${window._GRE_T1_CUR_DRILL - 1})" class="px-3.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer">&larr; Previous</button>
@@ -1477,7 +1477,7 @@
                   `).join("")}
                 </div>
                 <div id="gre-t1-sol" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                  <strong>Official GRE Solution:</strong> ${curDrill.exp}
+                  <strong>GRE Format Solution:</strong> ${curDrill.exp}
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                   <button type="button" onclick="if(window._GRE_T1_QIDX>0){window._GRE_T1_QIDX--; window.renderGreQuantTab1();}" class="px-3.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer">&larr; Previous</button>
