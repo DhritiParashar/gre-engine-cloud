@@ -1,5 +1,5 @@
 // ==============================================================================
-// GOALisB GRE GENERAL (130-170 QUANT SCALE) — 12x12 MASTER STUDY & DRILL ENGINE
+// GOALisB GRE® GENERAL (130-170 QUANT SCALE) — 12x12 MASTER STUDY & DRILL ENGINE
 // - 5 Modules x 12 Graded GRE Worked Examples = 60 Step-by-Step Walkthroughs
 // - 5 Modules x 12 Interactive Practice Drills = 60 Drills (+1 / 0 Scoring)
 // - Eliminates legacy CAT 95%ile / 99.5%ile badges, (+4/-1) labels & 'undefined'

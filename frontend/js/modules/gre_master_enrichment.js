@@ -1,5 +1,5 @@
 // ==============================================================================
-// GOALisB GRE GENERAL (260-340) MASTER ENRICHMENT SUITE
+// GOALisB GRE® GENERAL (260-340) MASTER ENRICHMENT SUITE
 // - Replaces legacy CAT 95%ile / 99.5%ile badges with GRE 155+ / 165+ / 170 bands
 // - Enriches Tab 1 (QC & PS), Tab 2 (DI & 30-Min AWA Lab), Tab 3 (7-Chapter TC/SE/RC)
 // - Enriches Tab 4 (5-Blueprint Section-Adaptive Mock + Palette + PDF Marksheet)
@@ -578,7 +578,7 @@
         </div>
 
         <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">ETS GRE GENERAL (130–170 VERBAL SCALE) • CHAPTER ${window._GRE_VR_IDX + 1} OF 7</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">ETS GRE® GENERAL (130–170 VERBAL SCALE) • CHAPTER ${window._GRE_VR_IDX + 1} OF 7</span>
           <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">${ch.title}</h2>
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
             <div class="flex items-center justify-between"><span class="font-extrabold uppercase text-[11px] text-indigo-600">COMPREHENSIVE VERBAL OVERVIEW &amp; CONCEPT BRIDGE</span><span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Master Study Guide</span></div>
@@ -897,7 +897,7 @@
       <body>
         <div class="hdr">
           <div>
-            <div style="font-size:11px;font-weight:800;color:#4338ca;">GOALisB GRE GENERAL (260–340 SCALE) • OFFICIAL DIAGNOSTIC REPORT</div>
+            <div style="font-size:11px;font-weight:800;color:#4338ca;">GOALisB GRE® GENERAL (260–340 SCALE) • OFFICIAL DIAGNOSTIC REPORT</div>
             <h1 style="margin:4px 0 0 0;font-size:20px;">${rec.blueprint}</h1>
           </div>
           <div style="text-align:right;font-size:12px;">
@@ -1603,7 +1603,7 @@
           <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">GRE GENERAL 260–340 DIAGNOSTIC ENGINE</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">GRE® GENERAL 260–340 DIAGNOSTIC ENGINE</div>
                 <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Section-Adaptive Score &amp; Routing Forecaster</h2>
               </div>
               <button type="button" onclick="window.syncGreFullMockToSliders();"

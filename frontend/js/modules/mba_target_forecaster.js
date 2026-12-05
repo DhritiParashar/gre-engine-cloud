@@ -27,8 +27,8 @@
       const configs = {
         STANDARD: {
           key: "goalisb_gre_target_STANDARD_v1",
-          badge: "GRE GENERAL STANDARD",
-          kicker: "GRE GENERAL 260–340 DIAGNOSTIC ENGINE",
+          badge: "GRE® GENERAL STANDARD",
+          kicker: "GRE® GENERAL 260–340 DIAGNOSTIC ENGINE",
           title: "Section-Adaptive Score & Target Forecaster",
           unit: "GRE Pts",
           fullMinQs: 54,
