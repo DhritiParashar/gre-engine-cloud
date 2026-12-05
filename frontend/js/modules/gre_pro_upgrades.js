@@ -37,7 +37,7 @@
       bar.style.cssText = "background:#0f172a;color:#e2e8f0;border-bottom:1px solid #1e293b;padding:6px 16px;font-size:11px;position:relative;z-index:50;";
       h.parentNode.insertBefore(bar, h);
     }
-    bar.innerHTML = `<div style="max-width:80rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:6px;font-weight:800;color:#cbd5e1;"><span style="padding:2px 8px;border-radius:4px;background:#4f46e5;color:#fff;font-size:10px;">GOALisB</span><span>7-Engine Cloud Suite:</span></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">${E.map(e => {
+    bar.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">${E.map(e => {
       const act = e.k === cur;
       const sfx = (dual && (e.k === "GMAT" || e.k === "GRE") && !act) ? "?dual_pass_sync=1" : "";
       const bg = act ? "background:#10b981;color:#020617;" : "background:#1e293b;color:#e2e8f0;border:1px solid #334155;";
