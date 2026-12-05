@@ -1439,7 +1439,7 @@
   <div class="top">
     <div>
       <div class="eng">GOALisB GRE EVALUATION ENGINE</div>
-      <div class="ttl">OFFICIAL GRE DIAGNOSTIC MARKSHEET</div>
+      <div class="ttl">GRE Format DIAGNOSTIC MARKSHEET</div>
       <div class="meta"><strong>Candidate:</strong> ${candidate} &nbsp;|&nbsp; <strong>Assessment Serial ID:</strong> ${rec.serialId} &nbsp;|&nbsp; <strong>Date:</strong> ${rec.date}</div>
     </div>
     <div class="right">

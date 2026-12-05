@@ -1169,7 +1169,7 @@
     const GRE_QUANT_MODULES = [
     {
       id: "gre_q1",
-      kicker: "ETS QUANTITATIVE COMPARISON • PILLAR 1 OF 5",
+      kicker: "QUANTITATIVE COMPARISON (GRE FORMAT) • PILLAR 1 OF 5",
       title: "Quantitative Comparison (QC): Boundary Testing & Algebraic Cancellation",
       sub: "High Yield • 10–11 Qs across 2 Adaptive Sections (130–170 Scale)",
       weight: "10–11 Qs / 27 (~38% of Quant)",
