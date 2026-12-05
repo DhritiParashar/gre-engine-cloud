@@ -1389,7 +1389,7 @@
           <div class="q-prompt">${q.q}</div>
           <div class="resp">
             <div><strong>Your Submitted Response:</strong> ${q.userChoice || "(No response submitted)"}</div>
-            <div style="margin-top:4px;"><strong style="color:#065f46;">Official Answer:</strong> ${q.correctChoice}</div>
+            <div style="margin-top:4px;"><strong style="color:#065f46;">Correct Answer:</strong> ${q.correctChoice}</div>
             ${q.rationale ? `<div style="margin-top:4px;color:#334155;"><strong>Solution:</strong> ${q.rationale}</div>` : ""}
           </div>
         </div>
