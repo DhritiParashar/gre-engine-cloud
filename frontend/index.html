@@ -1889,7 +1889,7 @@
     modes: [
   {
     "id": "STANDARD",
-    "label": "GRE General Standard (54 Qs + AWA)",
+    "label": "GOALisB 340 Exam Simulator (54 Qs + AWA)",
     "sub": "(260–340 Scale)",
     "sections": "Quant (27 Qs • 47m) &bull; Verbal (27 Qs • 41m) &bull; AWA (30m) &bull; 260–340 Scale",
     "pattern": "54 Qs + AWA | 118 Mins | Section-Adaptive Routing",
@@ -1898,7 +1898,7 @@
   },
   {
     "id": "Q170",
-    "label": "Quant 170 Perfection Sprint",
+    "label": "GOALisB Quant 170 Mastery Sprint",
     "sub": "(130–170 Q)",
     "sections": "Stage 1 (12 Qs • 21m) + Hard Stage 2 (15 Qs • 26m) • QC, PS & Numeric Entry",
     "pattern": "Need ≥10/12 in Stage 1 to Unlock Hard Stage-2 (170 Ceiling)",
@@ -1907,7 +1907,7 @@
   },
   {
     "id": "V165",
-    "label": "Verbal 165+ & AWA 5.5 Studio",
+    "label": "GOALisB Verbal 165+ & AWA 5.5 Studio",
     "sub": "(TC / SE / RC)",
     "sections": "Text Completion (12 Qs) &bull; Sentence Equivalence (6 Qs) &bull; Reading Comp (9 Qs) + 30m Issue Essay",
     "pattern": "Stage 1 (12 Qs • 18m) + Hard Stage 2 (15 Qs • 23m)",
@@ -2378,9 +2378,9 @@
   let isSyncing = false;
 
   const MODES = [
-    { key: 'STANDARD', match: /GRE General Standard/i, label: 'GRE General Standard (54 Qs + AWA)', shortLabel: 'GRE GENERAL STANDARD', totalQs: 54, totalMins: 88, scaleMin: 260, scaleMax: 340, defaultTarget: 332, unit: 'pts' },
-    { key: 'Q170', match: /Quant 170/i, label: 'Quant 170 Perfection Sprint (130–170)', shortLabel: 'QUANT 170 SPRINT', totalQs: 27, totalMins: 47, scaleMin: 130, scaleMax: 170, defaultTarget: 168, unit: 'pts' },
-    { key: 'V165', match: /Verbal 165/i, label: 'Verbal 165+ & AWA 5.5 Studio (130–170)', shortLabel: 'VERBAL 165+ STUDIO', totalQs: 27, totalMins: 41, scaleMin: 130, scaleMax: 170, defaultTarget: 165, unit: 'pts' }
+    { key: 'STANDARD', match: /GOALisB 340 Exam Simulator/i, label: 'GOALisB 340 Exam Simulator (54 Qs + AWA)', shortLabel: 'GRE GENERAL STANDARD', totalQs: 54, totalMins: 88, scaleMin: 260, scaleMax: 340, defaultTarget: 332, unit: 'pts' },
+    { key: 'Q170', match: /Quant 170/i, label: 'GOALisB Quant 170 Mastery Sprint (130–170)', shortLabel: 'QUANT 170 SPRINT', totalQs: 27, totalMins: 47, scaleMin: 130, scaleMax: 170, defaultTarget: 168, unit: 'pts' },
+    { key: 'V165', match: /Verbal 165/i, label: 'GOALisB Verbal 165+ & AWA 5.5 Studio (130–170)', shortLabel: 'VERBAL 165+ STUDIO', totalQs: 27, totalMins: 41, scaleMin: 130, scaleMax: 170, defaultTarget: 165, unit: 'pts' }
   ];
 
   function getStore() {
@@ -3103,6 +3103,7 @@
   }, 4000);
 })();
 </script>
+
 
 
 <footer style="margin-top:28px;padding:12px 16px;text-align:center;font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;">GRE® and ETS® are registered trademarks of Educational Testing Service (ETS). GOALisB is an independent test-preparation platform and is not affiliated with, endorsed, or approved by ETS. All practice items, worked examples, and simulators are original GOALisB creations.</footer>

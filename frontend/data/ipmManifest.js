@@ -5,7 +5,7 @@ window.IPM_MANIFEST = {
   examModes: {
     ALL_IIM_MASTER: {
       id: "ALL_IIM_MASTER",
-      label: "GRE General Standard (54 Qs + AWA)",
+      label: "GOALisB 340 Exam Simulator (54 Qs + AWA)",
       badge: "260–340 Scale",
       campuses: [
         "MIT", "Stanford", "UC Berkeley", "Carnegie Mellon",
@@ -26,7 +26,7 @@ window.IPM_MANIFEST = {
     },
     GRE_QUANT_170: {
       id: "GRE_QUANT_170",
-      label: "Quant 170 Perfection Sprint",
+      label: "GOALisB Quant 170 Mastery Sprint",
       badge: "130–170 Q",
       campuses: ["MIT EECS", "Stanford MSCS", "CMU SCS", "UC Berkeley"],
       programTypes: ["Quantitative Comparison", "Numeric Entry", "Data Analysis"],
@@ -42,7 +42,7 @@ window.IPM_MANIFEST = {
     },
     GRE_VERBAL_165_AWA: {
       id: "GRE_VERBAL_165_AWA",
-      label: "Verbal 165+ & AWA 5.5 Studio",
+      label: "GOALisB Verbal 165+ & AWA 5.5 Studio",
       badge: "TC / SE / RC",
       campuses: ["Ivy League PhD / MA", "Oxford", "Cambridge", "LSE"],
       programTypes: ["Text Completion", "Sentence Equivalence", "Issue Essay"],
